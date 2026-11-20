@@ -30,24 +30,35 @@
 
 extern "C" void DebugException(unsigned int type, unsigned int address) {
     __sync_synchronize();
-	
-	puts(ansi::Colours::Fg::kRed);
+
+    puts(ansi::Colours::Fg::kRed);
 
     if (type == 0) {
         printf("\nUndefined exception at address: %p\n", (void*)address);
     } else if (type == 1) {
         printf("\nPrefetch abort at address: %p\n", (void*)address);
     } else if (type == 2) {
-        volatile unsigned int datafaultaddr;
-        asm volatile("mrc p15, 0, %[dfa], c6, c0, 0\n\t" : [dfa] "=r"(datafaultaddr));
-        printf("\nData abort at address: %p -> %p\n", (void*)address, (void*)datafaultaddr);
+        uint32_t dfar;
+        uint32_t dfsr;
+        uint32_t sctlr;
+
+        asm volatile("mrc p15, 0, %0, c6, c0, 0" : "=r"(dfar));
+        asm volatile("mrc p15, 0, %0, c5, c0, 0" : "=r"(dfsr));
+        asm volatile("mrc p15, 0, %0, c1, c0, 0" : "=r"(sctlr));
+
+        printf("\nData abort at PC: %p\n", reinterpret_cast<void*>(address));
+
+        printf("DFAR  = 0x%08x\n", static_cast<unsigned>(dfar));
+        printf("DFSR  = 0x%08x\n", static_cast<unsigned>(dfsr));
+        printf("SCTLR = 0x%08x\n", static_cast<unsigned>(sctlr));
     } else {
         printf("\nUnknown exception! [%u]\n", type);
     }
 
-	puts(ansi::Colours::Fg::kDefault);
+    puts(ansi::Colours::Fg::kDefault);
 
     H3_TIMER->WDOG0_MODE = 0;
 
-    for (;;);
+    for (;;) {
+    }
 }
