@@ -23,9 +23,9 @@
  * THE SOFTWARE.
  */
 
-#if defined(__clang__)
+#ifdef __clang__
 # pragma GCC diagnostic ignored "-Wunused-private-field"
-#endif
+#endif // __clang__
 
 #include "tftp/tftpfileserver.h"
 

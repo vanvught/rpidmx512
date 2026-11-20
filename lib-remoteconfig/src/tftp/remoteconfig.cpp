@@ -1,4 +1,4 @@
-#if defined(ENABLE_TFTP_SERVER)
+#ifdef ENABLE_TFTP_SERVER
 /**
  * @file remoteconfig.cpp
  *
@@ -25,6 +25,7 @@
  */
 
 #include <cstdint>
+#include <span>
 #include <cassert>
 
 #include "remoteconfig.h"
@@ -50,7 +51,7 @@ void RemoteConfig::PlatformHandleTftpSet() {
         auto succes = true;
 
         if (tftp_file_server_->IsDone()) {
-            succes = FlashCodeInstall::Get()->WriteFirmware(s_tftp_buffer, kFileSize);
+            succes = FlashCodeInstall::Get()->WriteFirmware(std::span{s_tftp_buffer}.first(kFileSize));
 
             if (!succes) {
                 Display::Get()->TextStatus("Error: TFTP", ansi::Colours::Colour::kRed);
@@ -73,4 +74,4 @@ void RemoteConfig::PlatformHandleTftpGet() {
 
     REMOTECONFIG_DEBUG_EXIT();
 }
-#endif
+#endif // ENABLE_TFTP_SERVER

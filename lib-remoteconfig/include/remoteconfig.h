@@ -28,21 +28,23 @@
 
 #include <cstdint>
 
-#if defined(ENABLE_TFTP_SERVER)
+#ifdef ENABLE_TFTP_SERVER
 #include "tftp/tftpfileserver.h"
-#endif
-#if defined(ENABLE_HTTPD)
+#endif // ENABLE_TFTP_SERVER
+#ifdef ENABLE_HTTPD
 #include "httpd/httpd.h"
-#endif
+#endif // ENABLE_HTTPD
 #include "network.h"
 #include "configstore.h"
 
 #ifdef DEBUG_REMOTECONFIG
+inline constexpr bool kDebugRemoteConfigEnabled = true;
 #define REMOTECONFIG_DEBUG_ENTRY() DEBUG_ENTRY()
 #define REMOTECONFIG_DEBUG_EXIT() DEBUG_EXIT()
 #define REMOTECONFIG_DEBUG_PRINTF(...) DEBUG_PRINTF(__VA_ARGS__)
 #define REMOTECONFIG_DEBUG_PUTS(...) DEBUG_PUTS(__VA_ARGS__)
 #else
+inline constexpr bool kDebugRemoteConfigEnabled = false;
 #define REMOTECONFIG_DEBUG_ENTRY() \
     do {                           \
     } while (false)
@@ -55,7 +57,7 @@
 #define REMOTECONFIG_DEBUG_PUTS(...) \
     do {                             \
     } while (false)
-#endif
+#endif // DEBUG_REMOTECONFIG
 
 namespace remoteconfig {
 namespace udp {
@@ -107,9 +109,9 @@ class RemoteConfig {
     void HandleReboot();
     void HandleFactory();
     void HandleList();
-#if !defined(CONFIG_REMOTECONFIG_MINIMUM)
+#ifndef CONFIG_REMOTECONFIG_MINIMUM
     void HandleUptime();
-#endif
+#endif // CONFIG_REMOTECONFIG_MINIMUM
     void HandleVersion();
 
     void HandleDisplaySet();
@@ -146,14 +148,14 @@ class RemoteConfig {
 
     bool is_reboot_{false};
 
-#if defined(ENABLE_TFTP_SERVER)
+#ifdef ENABLE_TFTP_SERVER
     TFTPFileServer* tftp_file_server_{nullptr};
-#endif
+#endif // ENABLE_TFTP_SERVER
     bool enable_tftp_{false};
 
-#if defined(ENABLE_HTTPD)
+#ifdef ENABLE_HTTPD
     HttpDaemon* http_daemon_{nullptr};
-#endif
+#endif // ENABLE_HTTPD
 
     void static StaticCallbackFunction(const uint8_t* buffer, uint32_t size, uint32_t from_ip, uint16_t from_port) { RemoteConfig::Get()->Input(buffer, size, from_ip, from_port); }
 

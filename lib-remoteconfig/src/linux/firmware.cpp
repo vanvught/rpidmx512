@@ -25,7 +25,7 @@
 
 #ifdef NDEBUG
 # undef NDEBUG
-#endif
+#endif // NDEBUG
 
 #include <cstdint>
 #include <cassert>
@@ -63,10 +63,10 @@ bool firmware_install_start(const uint8_t *pBuffer, const uint32_t nBufferSize) 
 		return false;
 	}
 
-	const uint32_t nFirmwareChunk = nBufferSize - sizeof(struct TImageHeader);
+	const auto nFirmwareChunk = nBufferSize - sizeof(struct TImageHeader);
 
 	if (nFirmwareChunk > 0) {
-		DEBUG_PRINTF("Firmware: Chunk = %u", nFirmwareChunk);
+		DEBUG_PRINTF("Firmware: Chunk = %u", static_cast<unsigned>(nFirmwareChunk));
 
 		const auto *pFirmware = pBuffer + sizeof(struct TImageHeader);
 

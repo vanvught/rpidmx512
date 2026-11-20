@@ -48,9 +48,9 @@ UBootHeader::UBootHeader(const uint8_t *pHeader): header_(pHeader) {
 
 	is_compressed_ = (pImageHeader->ih_comp == IH_COMP_GZIP);
 
-#if !defined (CONFIG_UBOOT_COMPRESSED)
+#ifndef CONFIG_UBOOT_COMPRESSED
 	is_valid_ &= !is_compressed_;
-#endif
+#endif // CONFIG_UBOOT_COMPRESSED
 
 	TImageHeader ih;
 	memcpy(&ih, pImageHeader, sizeof(struct TImageHeader));
