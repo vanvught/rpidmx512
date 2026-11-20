@@ -40,7 +40,7 @@ using TimerCallbackFunction_t = void (*)(TimerHandle_t);
 
 inline constexpr TimerHandle_t kTimerIdNone = -1;
 
-TimerHandle_t SoftwareTimerAdd(uint32_t interval_millis,  TimerCallbackFunction_t k_callback);
+TimerHandle_t SoftwareTimerAdd(uint32_t interval_millis, TimerCallbackFunction_t k_callback_function);
 bool SoftwareTimerDelete(TimerHandle_t& handle);
 bool SoftwareTimerChange(TimerHandle_t handle, uint32_t interval_millis);
 

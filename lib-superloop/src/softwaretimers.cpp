@@ -35,33 +35,31 @@
 
 #include "softwaretimers.h"
 #include "timing.h" // IWYU pragma: keep
-#include "ansi_colour.h"
+#include "firmware/ansi_colour.h"
+#include "common/utils/utils_print.h"
+#include "firmware/debug/debug_debug.h"
 
-#ifdef DEBUG_HAL_TIMERS
-#define HAL_TIMERS_DEBUG_ENTRY() DEBUG_ENTRY()
-#define HAL_TIMERS_DEBUG_EXIT() DEBUG_EXIT()
-#define HAL_TIMERS_DEBUG_PRINTF(...) HAL_TIMERS_DEBUG_PRINTF(__VA_ARGS__)
-#define HAL_TIMERS_DEBUG_PUTS(...) DEBUG_PUTS(__VA_ARGS__)
+#ifdef DEBUG_SUPERLOOP_TIMERS
+#define SUPERLOOP_TIMERS_DEBUG_ENTRY() DEBUG_ENTRY()
+#define SUPERLOOP_TIMERS_DEBUG_EXIT() DEBUG_EXIT()
+#define SUPERLOOP_TIMERS_DEBUG_PRINTF(...) DEBUG_PRINTF(__VA_ARGS__)
+#define SUPERLOOP_TIMERS_DEBUG_PUTS(...) DEBUG_PUTS(__VA_ARGS__)
 #else
-#define HAL_TIMERS_DEBUG_ENTRY() \
-    do {                         \
+#define SUPERLOOP_TIMERS_DEBUG_ENTRY() \
+    do {                               \
     } while (false)
-#define HAL_TIMERS_DEBUG_EXIT() \
-    do {                        \
+#define SUPERLOOP_TIMERS_DEBUG_EXIT() \
+    do {                              \
     } while (false)
-#define HAL_TIMERS_DEBUG_PRINTF(...) \
-    do {                             \
+#define SUPERLOOP_TIMERS_DEBUG_PRINTF(...) \
+    do {                                   \
     } while (false)
-#define HAL_TIMERS_DEBUG_PUTS(...) \
-    do {                           \
+#define SUPERLOOP_TIMERS_DEBUG_PUTS(...) \
+    do {                                 \
     } while (false)
 #endif
 
 namespace {
-void Error(const char* func, const char* string) {
-    printf("%s%s: %s%s\n", ansi::Colours::Fg::kRed, func, string, ansi::Colours::Fg::kDefault);
-}
-
 void Error(const char* func, const char* string, TimerHandle_t handle) {
     printf("%s%s: %s -> %d%s\n", ansi::Colours::Fg::kRed, func, string, static_cast<int>(handle), ansi::Colours::Fg::kDefault);
 }
@@ -79,23 +77,12 @@ int32_t s_next_id = 0;              ///< Monotonically increasing ID source (may
 uint32_t s_timer_current = 0;       ///< bRound-robin cursor for SoftwareTimerRun().
 } // namespace
 
-/**
- * @brief Create and start a periodic software timer.
- *
- * @param interval_millis  Period in milliseconds.
- * @param kCallbackFunction Callback function. Must be non-null.
- * @return TimerHandle_t    A non-negative handle on success; -1 on failure (pool full or bad args).
- *
- * @warning Callbacks run in the context that calls SoftwareTimerRun(). Keep them short,
- *          non-blocking, and ISR-safe *only if* SoftwareTimerRun() is called from an ISR.
- * @note    The first expiration is scheduled relative to the current @ref Millis().
- */
-TimerHandle_t SoftwareTimerAdd(uint32_t interval_millis, const TimerCallbackFunction_t kCallbackFunction) {
-    HAL_TIMERS_DEBUG_ENTRY();
-    HAL_TIMERS_DEBUG_PRINTF("s_timers_count=%u", static_cast<unsigned>(s_timers_count));
+TimerHandle_t SoftwareTimerAdd(uint32_t interval_millis, TimerCallbackFunction_t k_callback_function) {
+    SUPERLOOP_TIMERS_DEBUG_ENTRY();
+    SUPERLOOP_TIMERS_DEBUG_PRINTF("s_timers_count=%u", static_cast<unsigned>(s_timers_count));
 
     if (s_timers_count >= kSoftwareTimersMax) {
-        Error(__func__, "Max timer limit reached");
+        ERROR("Max timer limit reached");
         return -1;
     }
 
@@ -106,28 +93,19 @@ TimerHandle_t SoftwareTimerAdd(uint32_t interval_millis, const TimerCallbackFunc
         .expire_time = kCurrentTime + interval_millis,
         .interval_millis = interval_millis,
         .id = s_next_id++,
-        .callback_function = kCallbackFunction,
+        .callback_function = k_callback_function,
     };
 
     s_timers[s_timers_count++] = new_timer;
 
-    HAL_TIMERS_DEBUG_EXIT();
+    SUPERLOOP_TIMERS_DEBUG_PRINTF("handle=%d", static_cast<int>(new_timer.id));
+    SUPERLOOP_TIMERS_DEBUG_EXIT();
     return new_timer.id;
 }
 
-/**
- * @brief Delete a timer.
- *
- * @param id [in,out] Handle to delete. Set to -1 on success.
- * @return true  If a timer with the given handle was found and removed.
- * @return false Otherwise.
- *
- * @note Deletion is O(1): the removed slot is replaced with the last active timer.
- *       This changes the order of timers.
- */
 bool SoftwareTimerDelete(TimerHandle_t& handle) {
-    HAL_TIMERS_DEBUG_ENTRY();
-    HAL_TIMERS_DEBUG_PRINTF("s_timers_count=%u", static_cast<unsigned>(s_timers_count));
+    SUPERLOOP_TIMERS_DEBUG_ENTRY();
+    SUPERLOOP_TIMERS_DEBUG_PRINTF("handle=%d, s_timers_count=%u", static_cast<signed>(handle), static_cast<unsigned>(s_timers_count));
 
     for (uint32_t i = 0; i < s_timers_count; ++i) {
         if (s_timers[i].id == handle) {
@@ -141,26 +119,21 @@ bool SoftwareTimerDelete(TimerHandle_t& handle) {
 
             handle = -1;
 
-            HAL_TIMERS_DEBUG_ENTRY();
+            SUPERLOOP_TIMERS_DEBUG_EXIT();
             return true;
         }
     }
 
     Error(__func__, "Timer not found", handle);
 
-    HAL_TIMERS_DEBUG_EXIT();
+    SUPERLOOP_TIMERS_DEBUG_EXIT();
     return false;
 }
 
-/**
- * @brief Change a timer’s period and restart its countdown from now.
- *
- * @param id              Timer handle.
- * @param interval_millis New period in milliseconds (0 => one-shot).
- * @return true  On success.
- * @return false If the handle was not found.
- */
 bool SoftwareTimerChange(TimerHandle_t handle, uint32_t interval_millis) {
+    SUPERLOOP_TIMERS_DEBUG_ENTRY();
+    SUPERLOOP_TIMERS_DEBUG_PRINTF("handle=%d, s_timers_count=%u", static_cast<signed>(handle), static_cast<unsigned>(s_timers_count));
+
     for (uint32_t i = 0; i < s_timers_count; ++i) {
         if (s_timers[i].id == handle) {
             const auto kCurrentTime = timing::Millis();
@@ -170,21 +143,12 @@ bool SoftwareTimerChange(TimerHandle_t handle, uint32_t interval_millis) {
         }
     }
 
-    Error(__func__, "Timer not found");
+    Error(__func__, "Timer not found", handle);
 
+    SUPERLOOP_TIMERS_DEBUG_EXIT();
     return false;
 }
 
-/**
- * @brief Service one timer slot.
- *
- * If the current slot has expired, its callback is invoked exactly once. The
- * timer is then rescheduled if it is periodic.
- *
- * @note This function is intentionally O(1) per invocation.
- * @note If callbacks delete or add timers, this remains safe due to the
- *       swap-delete approach and the post-callback cursor normalization.
- */
 void SoftwareTimerRun() {
     if (s_timers_count == 0) [[unlikely]] {
         return;
