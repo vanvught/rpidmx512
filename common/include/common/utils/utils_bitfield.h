@@ -1,8 +1,8 @@
 /**
- * @file utils_port.h
+ * @file utils_bitfield.h
  *
  */
-/* Copyright (C) 2025-2026 by Arjan van Vught mailto:info@gd32-dmx.org
+/* Copyright (C) 2026 by Arjan van Vught mailto:info@gd32-dmx.org
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -23,24 +23,22 @@
  * THE SOFTWARE.
  */
 
-#ifndef COMMON_UTILS_UTILS_PORT_H_
-#define COMMON_UTILS_UTILS_PORT_H_
+#ifndef COMMON_UTILS_UTILS_BITFIELD_H_
+#define COMMON_UTILS_UTILS_BITFIELD_H_
 
 #include <cstdint>
 
 namespace common {
-template <class S> 
-void PortSet(uint32_t port_index, S s, uint16_t& n) {
-    uint16_t value = n; // Create a local copy
-    value &= static_cast<uint16_t>(~(0x3 << (port_index * 2)));
-    value |= static_cast<uint16_t>((static_cast<uint32_t>(s) & 0x3) << (port_index * 2));
-    n = value; // Write back to the original field
+template <class T>
+void Set2BitField(uint32_t index, T value, uint16_t& packed) {
+    packed &= static_cast<uint16_t>(~(0x3U << (index * 2U)));
+    packed |= static_cast<uint16_t>((static_cast<uint32_t>(value) & 0x3U) << (index * 2U));
 }
 
-template <class S> 
-S PortGet(uint32_t port_index, uint16_t n) {
-    return static_cast<S>((n >> (port_index * 2)) & 0x3);
+template <class T>
+T Get2BitField(uint32_t index, uint16_t packed) {
+    return static_cast<T>((packed >> (index * 2U)) & 0x3U);
 }
 } // namespace common
 
-#endif // COMMON_UTILS_UTILS_PORT_H_
+#endif // COMMON_UTILS_UTILS_BITFIELD_H_

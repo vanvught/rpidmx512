@@ -23,11 +23,11 @@
  * THE SOFTWARE.
  */
 
-#ifndef COMMON_FIRMWARE_JAMSTAPL_HANDLEROLED_H_
-#define COMMON_FIRMWARE_JAMSTAPL_HANDLEROLED_H_
+#ifndef FIRMWARE_JAMSTAPL_HANDLEROLED_H_
+#define FIRMWARE_JAMSTAPL_HANDLEROLED_H_
 
 #include "jamstapl.h"
-#include "ansi_colour.h"
+#include "firmware/ansi_colour.h"
 #include "display.h"
 
 struct HandlerOled : public JamSTAPLDisplay {
@@ -50,4 +50,4 @@ struct HandlerOled : public JamSTAPLDisplay {
     inline static HandlerOled* s_this;
 };
 
-#endif // COMMON_FIRMWARE_JAMSTAPL_HANDLEROLED_H_
+#endif // FIRMWARE_JAMSTAPL_HANDLEROLED_H_

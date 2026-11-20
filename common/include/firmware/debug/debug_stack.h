@@ -32,14 +32,14 @@
 
 #include "timing.h"
 #include "firmware/debug/debug_config.h"
+#include "common/utils/utils_units.h"
 
-extern unsigned char stack_low;
-extern unsigned char _sp; // NOLINT
+extern uint8_t stack_low;
+extern uint8_t _sp; // NOLINT
 
 namespace debug::stack {
 constexpr uint32_t kMagicWord = 0xABCDABCD;
 namespace implementation {
-
 inline void Print() {
     if constexpr (!config::kStackMonitoringEnabled) {
         return;
@@ -62,7 +62,7 @@ inline void Print() {
 
     const auto kUsedBytes = static_cast<uint32_t>(end_address - ptr) * sizeof(uint32_t);
     const auto kFreeBytes = static_cast<uint32_t>(ptr - start_address) * sizeof(uint32_t);
-    const auto kFreePct = static_cast<uint32_t>((static_cast<uint64_t>(ptr - start_address) * 100U) / kSizeWords);
+    const auto kFreePct = (kFreeBytes * 100U) / kSizeBytes;
 
     if (s_used_bytes_previous != kUsedBytes) {
         s_used_bytes_previous = kUsedBytes;
@@ -78,17 +78,11 @@ inline void Print() {
             printf("\x1b[34m");
         }
 
-        if constexpr (!config::kAssertionsEnabled) {
-            printf("Stack: Size %uKB, [%p:%p:%p], Used: %u, Free: %u [%u]", 
-				static_cast<unsigned>(kSizeBytes / 1024U), 
-				reinterpret_cast<const void*>(start_address), 
-				reinterpret_cast<const void*>(ptr),
-                reinterpret_cast<const void*>(end_address), 
-				static_cast<unsigned>(kUsedBytes),
-				 static_cast<unsigned>(kFreeBytes), 
-				 static_cast<unsigned>(kFreePct));
+        if constexpr (config::kAssertionsEnabled) {
+            printf("Stack: Size %uKiB, [%p:%p:%p], Used: %u, Free: %u -> %u%%", static_cast<unsigned>(kSizeBytes / common::units::k1KiB), reinterpret_cast<const void*>(start_address), reinterpret_cast<const void*>(ptr),
+                   reinterpret_cast<const void*>(end_address), static_cast<unsigned>(kUsedBytes), static_cast<unsigned>(kFreeBytes), static_cast<unsigned>(kFreePct));
         } else {
-            printf("Stack: Size %uKB, Used: %u, Free: %u", static_cast<unsigned>(kSizeBytes / 1024U), static_cast<unsigned>(kUsedBytes), static_cast<unsigned>(kFreeBytes));
+            printf("Stack: Size %uKiB, Used: %u, Free: %u", static_cast<unsigned>(kSizeBytes / common::units::k1KiB), static_cast<unsigned>(kUsedBytes), static_cast<unsigned>(kFreeBytes));
         }
         printf("\x1b[39m\n");
     }
@@ -101,7 +95,7 @@ inline void Run() {
 
     static uint32_t s_millis_previous;
     const auto kMillis = timing::Millis();
-    if (kMillis - s_millis_previous >= 1000U) {
+    if (kMillis - s_millis_previous >= common::units::kMsPerSecond) {
         s_millis_previous = kMillis;
         Print();
     }
