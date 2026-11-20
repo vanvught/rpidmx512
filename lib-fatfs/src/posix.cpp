@@ -2,7 +2,7 @@
  * @file file.cpp
  *
  */
-/* Copyright (C) 2017-2024 by Arjan van Vught mailto:info@orangepi-dmx.nl
+/* Copyright (C) 2017-2026 by Arjan van Vught mailto:info@gd32-dmx.org
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -23,15 +23,15 @@
  * THE SOFTWARE.
  */
 
-#include <stddef.h>
-#include <string.h>
-#include <stdio.h>
+#include <cstddef>
+#include <cstring>
+#include <cstdio>
 #include <errno.h>
 #include <assert.h>
 #include <dirent.h>
 
-#include "../ff14b/source/ff.h"
-#include "firmware/debug/debug_debug.h"
+#include "ff14b/source/ff.h"
+#include "firmware/debug/debug_debug.h" // IWYU pragma: keep
 
 #ifdef DEBUG_POSIX
 #define POSIX_DEBUG_ENTRY() DEBUG_ENTRY()
@@ -40,53 +40,34 @@
 #define POSIX_DEBUG_PUTS(...) DEBUG_PUTS(__VA_ARGS__)
 #else
 #define POSIX_DEBUG_ENTRY() \
-    do {                     \
-    } while (false)
-#define POSIX_DEBUG_EXIT() \
     do {                    \
     } while (false)
+#define POSIX_DEBUG_EXIT() \
+    do {                   \
+    } while (false)
 #define POSIX_DEBUG_PRINTF(...) \
-    do {                         \
+    do {                        \
     } while (false)
 #define POSIX_DEBUG_PUTS(...) \
-    do {                       \
+    do {                      \
     } while (false)
-#endif
+#endif // DEBUG_POSIX
 
 #if !defined(CONFIG_POSIX_OPEN_FILES_MAX) || (CONFIG_POSIX_OPEN_FILES_MAX < 1)
 #define CONFIG_POSIX_OPEN_FILES_MAX 2
-#endif
+#endif // !defined(CONFIG_POSIX_OPEN_FILES_MAX) || (CONFIG_POSIX_OPEN_FILES_MAX < 1)
 
-namespace posix {
-static constexpr int OPEN_FILES_MAX = CONFIG_POSIX_OPEN_FILES_MAX;
-} // namespace posix
+namespace {
+constexpr int kOpenFilesMax = CONFIG_POSIX_OPEN_FILES_MAX;
+FILE s_file[kOpenFilesMax];
+FIL s_ff_file[kOpenFilesMax];
+FRESULT s_fresult;
 
-#if defined(CONFIG_POSIX_ENABLE_STDIN)
-static FILE s_file[3 + posix::OPEN_FILES_MAX];
-FILE* stdin = &s_file[0];
-FILE* stdout = &s_file[1];
-FILE* stderr = &s_file[2];
-#else
-static FILE s_file[posix::OPEN_FILES_MAX];
-#endif
-static FIL s_ff_file[posix::OPEN_FILES_MAX];
-
-static FRESULT s_fresult;
-
-static int GetFileDescriptor() {
-    for (int nFile = 0; nFile < posix::OPEN_FILES_MAX; nFile++) {
-#if defined(CONFIG_POSIX_ENABLE_STDIN)
-        if (isatty(nFile)) {
-            continue;
-        }
-#endif
-        if (s_file[nFile].udata == nullptr) {
-#if defined(CONFIG_POSIX_ENABLE_STDIN)
-            s_file[nFile].udata = &s_ff_file[nFile - 3];
-#else
-            s_file[nFile].udata = &s_ff_file[nFile];
-#endif
-            return nFile;
+int GetFileDescriptor() {
+    for (int file_descriptor = 0; file_descriptor < kOpenFilesMax; file_descriptor++) {
+        if (s_file[file_descriptor]._cookie == nullptr) {
+            s_file[file_descriptor]._cookie = &s_ff_file[file_descriptor];
+            return file_descriptor;
         }
     }
 
@@ -94,10 +75,12 @@ static int GetFileDescriptor() {
     return -1;
 }
 
-static int FatfsToErrno(const BYTE err) {
-    switch (static_cast<FRESULT>(err)) {
+int FatfsToErrno(BYTE error) {
+    POSIX_DEBUG_PRINTF("s_fresult=%d", static_cast<int>(s_fresult));
+
+    switch (static_cast<FRESULT>(error)) {
         case FR_OK:                  /* FatFS (0) Succeeded */
-            return (0);              /* POSIX OK */
+            return 0;                /* POSIX OK */
         case FR_DISK_ERR:            /* FatFS (1) A hard error occurred in the low level disk I/O layer */
             return (EIO);            /* POSIX Input/output error (POSIX.1) */
         case FR_INT_ERR:             /* FatFS (2) Assertion failed */
@@ -140,17 +123,18 @@ static int FatfsToErrno(const BYTE err) {
 
     return (EBADMSG); /* POSIX Bad message (POSIX.1) */
 }
+} // namespace
 
 extern "C" {
-int fileno(FILE* stream) {
+int fileno(FILE* stream) { // NOLINT
     if (stream == nullptr) {
         errno = EBADF;
         return -1;
     }
 
-    for (int nFile = 0; nFile < posix::OPEN_FILES_MAX; nFile++) {
-        if (&s_file[nFile] == stream) {
-            return nFile;
+    for (int file_no = 0; file_no < kOpenFilesMax; file_no++) {
+        if (&s_file[file_no] == stream) {
+            return file_no;
         }
     }
 
@@ -158,40 +142,41 @@ int fileno(FILE* stream) {
 }
 
 // http://elm-chan.org/fsw/ff/doc/open.html
-FILE* fopen(const char* path, const char* mode) {
-    assert(path != nullptr);
-    assert(mode != nullptr);
+FILE* fopen(const char* _path, const char* _type) { // NOLINT
+    assert(_path != nullptr);
+    assert(_type != nullptr);
 
     POSIX_DEBUG_PRINTF("%s %s", path, mode);
 
     errno = 0;
-    BYTE fm, fo;
+    BYTE file_mode;
+    BYTE file_option;
 
-    switch (mode[0]) {
+    switch (_type[0]) {
         case 'r':
-            fm = (BYTE)FA_READ;
-            fo = 0;
+            file_mode = (BYTE)FA_READ;
+            file_option = 0;
             break;
         case 'w':
-            fm = (BYTE)FA_WRITE;
-            fo = (BYTE)FA_CREATE_ALWAYS;
+            file_mode = (BYTE)FA_WRITE;
+            file_option = (BYTE)FA_CREATE_ALWAYS;
             break;
         case 'a':
-            fm = (BYTE)FA_WRITE;
-            fo = (BYTE)FA_OPEN_APPEND;
+            file_mode = (BYTE)FA_WRITE;
+            file_option = (BYTE)FA_OPEN_APPEND;
             break;
         default:
             return nullptr;
             break;
     }
 
-    while (*++mode != '\0') {
-        switch (*mode) {
+    while (*++_type != '\0') {
+        switch (*_type) {
             case '+':
-                fm = (BYTE)(FA_READ | FA_WRITE);
+                file_mode = (BYTE)(FA_READ | FA_WRITE);
                 break;
             case 'x':
-                fo = (BYTE)FA_CREATE_NEW;
+                file_option = (BYTE)FA_CREATE_NEW;
                 break;
             default:
                 return nullptr;
@@ -199,48 +184,48 @@ FILE* fopen(const char* path, const char* mode) {
         }
     }
 
-    const auto fd = GetFileDescriptor();
-    POSIX_DEBUG_PRINTF("fd=%d", fd);
+    const auto kFd = GetFileDescriptor();
+    POSIX_DEBUG_PRINTF("kFd=%d", kFd);
 
-    if (fd < 0) {
+    if (kFd < 0) {
         errno = EBADF;
         return nullptr;
     }
 
-    s_fresult = f_open(&s_ff_file[fd], (TCHAR*)path, (BYTE)(fm | fo));
+    s_fresult = f_open(&s_ff_file[kFd], (TCHAR*)_path, (BYTE)(file_mode | file_option));
     errno = FatfsToErrno(s_fresult);
 
     POSIX_DEBUG_PRINTF("errno=%d", errno);
 
     if (s_fresult == FR_OK) {
-        return &s_file[fd];
-    } else {
-        s_file[fd].udata = nullptr;
-        return nullptr;
+        return &s_file[kFd];
     }
+
+    s_file[kFd]._cookie = nullptr;
+    return nullptr;
 }
 
-int fclose(FILE* stream) {
+int fclose(FILE* stream) { // NOLINT
     errno = 0;
 
     if (stream == nullptr) {
         return 0;
     }
 
-    const auto fd = fileno(stream);
-    POSIX_DEBUG_PRINTF("fd=%d", fd);
+    const auto kFd = fileno(stream);
+    POSIX_DEBUG_PRINTF("kFd=%d", kFd);
 
-    if (fd < 0) {
+    if (kFd < 0) {
         errno = EBADF;
         return EOF;
     }
 
-    s_fresult = f_close((FIL*)stream->udata);
+    s_fresult = f_close((FIL*)stream->_cookie);
     errno = FatfsToErrno(s_fresult);
 
     POSIX_DEBUG_PRINTF("errno=%d", errno);
 
-    stream->udata = nullptr;
+    stream->_cookie = nullptr;
 
     if (s_fresult == FR_OK) {
         return 0;
@@ -249,8 +234,7 @@ int fclose(FILE* stream) {
     return EOF;
 }
 
-int fgetc(FILE* stream) {
-    char c;
+int fgetc(FILE* stream) { // NOLINT
     UINT bytes_read;
     errno = 0;
 
@@ -258,14 +242,17 @@ int fgetc(FILE* stream) {
         return EOF;
     }
 
-    if ((s_fresult = f_read((FIL*)stream->udata, &c, (UINT)1, &bytes_read)) == FR_OK) {
+    char buffer;
+    s_fresult = f_read(reinterpret_cast<FIL*>(stream->_cookie), &buffer, static_cast<UINT>(1), &bytes_read);
+
+    if (s_fresult == FR_OK) {
         if (bytes_read > 0) {
-            return c;
+            return buffer;
         }
 
         if (bytes_read < 1) {
             errno = FatfsToErrno(s_fresult);
-            stream->flags |= __SEOF;
+            stream->_flags |= __SEOF;
             return EOF;
         }
     }
@@ -274,10 +261,10 @@ int fgetc(FILE* stream) {
     return EOF;
 }
 
-size_t fread(void* ptr, size_t size, size_t nmemb, FILE* stream) {
+size_t fread(void* ptr, size_t _size, size_t _n, FILE* stream) { // NOLINT
     UINT bytes_read;
 
-    s_fresult = f_read((FIL*)stream->udata, ptr, (size * nmemb), &bytes_read);
+    s_fresult = f_read((FIL*)stream->_cookie, ptr, (_size * _n), &bytes_read);
     errno = FatfsToErrno(s_fresult);
 
     if (s_fresult == FR_OK) {
@@ -287,11 +274,11 @@ size_t fread(void* ptr, size_t size, size_t nmemb, FILE* stream) {
     return 0;
 }
 
-int fseek(FILE* stream, long offset, int whence) {
+int fseek(FILE* stream, long offset, int whence) { // NOLINT
     if (whence == SEEK_SET) {
-        s_fresult = f_lseek((FIL*)stream->udata, (FSIZE_t)offset);
+        s_fresult = f_lseek((FIL*)stream->_cookie, (FSIZE_t)offset);
     } else if (whence == SEEK_END) {
-        s_fresult = f_lseek((FIL*)stream->udata, f_size((FIL*)stream->udata));
+        s_fresult = f_lseek((FIL*)stream->_cookie, f_size((FIL*)stream->_cookie));
     }
 
     errno = FatfsToErrno(s_fresult);
@@ -303,47 +290,45 @@ int fseek(FILE* stream, long offset, int whence) {
     return -1;
 }
 
-long ftell(FILE* stream) {
-    return (long)f_tell((FIL*)stream->udata);
+long ftell(FILE* stream) {                                   // NOLINT
+    return static_cast<long>(f_tell((FIL*)stream->_cookie)); // NOLINT
 }
 
-char* fgets(char* s, int size, FILE* stream) {
-    assert(s != nullptr);
+char* fgets(char* string, int size, FILE* stream) { // NOLINT
+    assert(string != nullptr);
     errno = 0;
 
     if (stream == nullptr) {
-        *s = '\0';
+        *string = '\0';
         return nullptr;
     }
 
-    if (f_gets(s, size, (FIL*)stream->udata) != s) {
-        *s = '\0';
-        errno = FatfsToErrno(f_error((FIL*)stream->udata));
+    if (f_gets(string, size, (FIL*)stream->_cookie) != string) {
+        *string = '\0';
+        errno = FatfsToErrno(f_error((FIL*)stream->_cookie));
         return nullptr;
     }
 
-    return s;
+    return string;
 }
 
-void clearerr(FILE* stream) {
-    stream->flags &= static_cast<uint8_t>(~__SEOF);
-    stream->flags &= static_cast<uint8_t>(~__SERR);
+void clearerr(FILE* stream) { // NOLINT
+    stream->_flags &= static_cast<uint8_t>(~__SEOF);
+    stream->_flags &= static_cast<uint8_t>(~__SERR);
 }
 
-int ferror(FILE* stream) {
-    return (stream->flags & __SERR) ? 1 : 0;
+int ferror(FILE* stream) { // NOLINT
+    return (stream->_flags & __SERR) == __SERR ? 1 : 0;
 }
 
-int feof(FILE* stream) {
-    return (stream->flags & __SEOF) ? 1 : 0;
+int feof(FILE* stream) { // NOLINT
+    return (stream->_flags & __SEOF) == __SEOF ? 1 : 0;
 }
 
-/*
- *  The following API´s are implemented when CONFIG_FS_ENABLE_WRITE is defined
- */
+// The following API´s are implemented when CONFIG_FS_ENABLE_WRITE is defined
 
-int fputs([[maybe_unused]] const char* s, [[maybe_unused]] FILE* stream) {
-#if !defined(CONFIG_FS_ENABLE_WRITE)
+int fputs([[maybe_unused]] const char* s, [[maybe_unused]] FILE* stream) { // NOLINT
+#ifndef CONFIG_FS_ENABLE_WRITE
     errno = ENOSYS;
     return -1;
 #else
@@ -351,19 +336,19 @@ int fputs([[maybe_unused]] const char* s, [[maybe_unused]] FILE* stream) {
     assert(stream != nullptr);
     errno = 0;
 
-    return f_puts(s, (FIL*)stream->udata);
-#endif
+    return f_puts(s, (FIL*)stream->_cookie);
+#endif // CONFIG_FS_ENABLE_WRITE
 }
 
-size_t fwrite([[maybe_unused]] const void* ptr, [[maybe_unused]] size_t size, [[maybe_unused]] size_t nmemb, [[maybe_unused]] FILE* stream) {
-#if !defined(CONFIG_FS_ENABLE_WRITE)
+size_t fwrite([[maybe_unused]] const void* ptr, [[maybe_unused]] size_t _size, [[maybe_unused]] size_t _n, [[maybe_unused]] FILE* stream) { // NOLINT
+#ifndef CONFIG_FS_ENABLE_WRITE
     errno = ENOSYS;
     return 0;
 #else
     assert(stream != nullptr);
     UINT bytes_write;
 
-    s_fresult = f_write((FIL*)stream->udata, ptr, (size * nmemb), &bytes_write);
+    s_fresult = f_write((FIL*)stream->_cookie, ptr, (_size * _n), &bytes_write);
     errno = FatfsToErrno(s_fresult);
 
     if (s_fresult == FR_OK) {
@@ -371,11 +356,11 @@ size_t fwrite([[maybe_unused]] const void* ptr, [[maybe_unused]] size_t size, [[
     }
 
     return 0;
-#endif
+#endif // CONFIG_FS_ENABLE_WRITE
 }
 
-int fputc([[maybe_unused]] int c, [[maybe_unused]] FILE* stream) {
-#if !defined(CONFIG_FS_ENABLE_WRITE)
+int fputc([[maybe_unused]] int c, [[maybe_unused]] FILE* stream) { // NOLINT
+#ifndef CONFIG_FS_ENABLE_WRITE
     errno = ENOSYS;
     return 0;
 #else
@@ -383,7 +368,7 @@ int fputc([[maybe_unused]] int c, [[maybe_unused]] FILE* stream) {
 
     UINT bytes_write;
 
-    s_fresult = f_write((FIL*)stream->udata, &c, 1, &bytes_write);
+    s_fresult = f_write((FIL*)stream->_cookie, &c, 1, &bytes_write);
     errno = FatfsToErrno(s_fresult);
 
     if (s_fresult == FR_OK) {
@@ -391,11 +376,11 @@ int fputc([[maybe_unused]] int c, [[maybe_unused]] FILE* stream) {
     }
 
     return 0;
-#endif
+#endif // CONFIG_FS_ENABLE_WRITE
 }
 
-int unlink([[maybe_unused]] const char* pathname) {
-#if !defined(CONFIG_FS_ENABLE_WRITE)
+int unlink([[maybe_unused]] const char* pathname) { // NOLINT
+#ifndef CONFIG_FS_ENABLE_WRITE
     errno = ENOSYS;
     return -1;
 #else
@@ -407,25 +392,26 @@ int unlink([[maybe_unused]] const char* pathname) {
     }
 
     return -1;
-#endif
+#endif // CONFIG_FS_ENABLE_WRITE
 }
 
-#if !defined(CONFIG_FS_ENABLE_WRITE)
+#ifndef CONFIG_FS_ENABLE_WRITE
 #else
 static DIR s_dir;
 static dirent_t s_dirent;
-#endif
+#endif // CONFIG_FS_ENABLE_WRITE
 
 DIR* opendir([[maybe_unused]] const char* dirname) {
-#if !defined(CONFIG_FS_ENABLE_WRITE)
+#ifndef CONFIG_FS_ENABLE_WRITE
     errno = ENOSYS;
+    POSIX_DEBUG_EXIT();
     return nullptr;
 #else
-    const auto len = strlen(dirname);
+    const auto kLen = strlen(dirname);
 
-    if ((len > 0) && (dirname[len - 1] == '.')) {
+    if ((kLen > 0) && (dirname[kLen - 1] == '.')) {
         char* pathdir = (char*)dirname;
-        pathdir[len - 1] = '\0';
+        pathdir[kLen - 1] = '\0';
         s_fresult = f_opendir(&s_dir, pathdir);
     } else {
         s_fresult = f_opendir(&s_dir, dirname);
@@ -438,7 +424,7 @@ DIR* opendir([[maybe_unused]] const char* dirname) {
     }
 
     return &s_dir;
-#endif
+#endif // CONFIG_FS_ENABLE_WRITE
 }
 
 /**
@@ -448,7 +434,7 @@ DIR* opendir([[maybe_unused]] const char* dirname) {
  */
 
 struct dirent* readdir([[maybe_unused]] DIR* dirp) {
-#if !defined(CONFIG_FS_ENABLE_WRITE)
+#ifndef CONFIG_FS_ENABLE_WRITE
     errno = ENOSYS;
     return nullptr;
 #else
@@ -478,11 +464,11 @@ struct dirent* readdir([[maybe_unused]] DIR* dirp) {
     }
 
     return &s_dirent;
-#endif
+#endif // CONFIG_FS_ENABLE_WRITE
 }
 
 int closedir([[maybe_unused]] DIR* dirp) {
-#if !defined(CONFIG_FS_ENABLE_WRITE)
+#ifndef CONFIG_FS_ENABLE_WRITE
     errno = ENOSYS;
     return -1;
 #else
@@ -494,6 +480,6 @@ int closedir([[maybe_unused]] DIR* dirp) {
     }
 
     return -1;
-#endif
+#endif // CONFIG_FS_ENABLE_WRITE
 }
 }
