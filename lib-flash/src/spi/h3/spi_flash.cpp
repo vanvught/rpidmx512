@@ -284,7 +284,8 @@ static void Spi0SetupClock(uint32_t pll_clock, uint32_t spi_clock) {
 #endif
 }
 
-void SpiInit() {
+namespace spi::flash {
+void Init() {
     Spi0Begin();
 
     Spi0SetChipSelect(); // H3_SPI_CS_NONE
@@ -295,7 +296,7 @@ void SpiInit() {
     H3GpioSet(H3_PORT_TO_GPIO(H3_GPIO_PORTC, 3));
 }
 
-void SpiXfer(uint32_t length, const uint8_t* pOut, uint8_t* pIn, uint32_t flags) {
+void Transfer(uint32_t length, const uint8_t* pOut, uint8_t* pIn, uint32_t flags) {
     if (flags & SPI_XFER_BEGIN) {
         H3GpioClr(H3_PORT_TO_GPIO(H3_GPIO_PORTC, 3));
     }
@@ -314,3 +315,4 @@ void SpiXfer(uint32_t length, const uint8_t* pOut, uint8_t* pIn, uint32_t flags)
         H3GpioSet(H3_PORT_TO_GPIO(H3_GPIO_PORTC, 3));
     }
 }
+} // namespace spi::flash
