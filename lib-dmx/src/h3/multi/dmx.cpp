@@ -23,13 +23,12 @@
  * THE SOFTWARE.
  */
 
+#include <algorithm>
 #if __GNUC__ > 8
 #pragma GCC target("general-regs-only")
 #endif
-
 #include <cstdint>
 #include <cstring>
-#include <algorithm>
 #include <cassert>
 
 #include "dmx.h"
@@ -250,7 +249,8 @@ static void irq_timer0_dmx_multi_sender([[maybe_unused]] uint32_t clo) {
     }
 }
 
-template <uint32_t port_index> void FiqInHandler(H3_UART_TypeDef* uart, uint32_t iir) {
+template <uint32_t port_index>
+void FiqInHandler(H3_UART_TypeDef* uart, uint32_t iir) {
     uint32_t index;
 
     __ISB();
@@ -661,10 +661,10 @@ void Dmx::SetPortDirection(uint32_t port_index, dmx::Direction port_direction, b
     const auto kUart = _port_to_uart(port_index);
 
     if (port_direction_[port_index] != port_direction) {
-		StopData(kUart, port_index);
-		
+        StopData(kUart, port_index);
+
         port_direction_[port_index] = port_direction;
-  
+
         switch (port_direction) {
             case dmx::Direction::kOutput:
                 H3GpioSet(s_nDmxDataDirectionGpioPin[port_index]); // 0 = input, 1 = output
@@ -852,7 +852,8 @@ dmx::OutputStyle Dmx::GetOutputStyle([[maybe_unused]] uint32_t port_index) const
     return dmx::OutputStyle::kConstant;
 }
 
-template <uint32_t port_index> void Dmx::SetSendDataInternal(const uint8_t* data, uint32_t length) {
+template <uint32_t port_index>
+void Dmx::SetSendDataInternal(const uint8_t* data, uint32_t length) {
     assert(data != nullptr);
     assert(length != 0);
 

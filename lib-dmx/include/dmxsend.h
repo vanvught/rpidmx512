@@ -34,10 +34,13 @@
 #include "dmxnode.h"
 #include "dmxnodedata.h"
 #include "dmx.h" // IWYU pragma: keep
-#if defined(CONFIG_DMXSEND_ENABLE_CONFIGUDP)
+#ifdef CONFIG_DMXSEND_ENABLE_CONFIGUDP
 #include "dmxconfigudp.h"
-#endif
+#endif // CONFIG_DMXSEND_ENABLE_CONFIGUDP
 #include "panelled.h"
+#ifdef RDM_RESPONDER
+#include "rdm_slotinfo.h"
+#endif
 #include "firmware/debug/debug_debug.h"
 
 class DmxSend {
@@ -84,13 +87,14 @@ class DmxSend {
         DEBUG_EXIT();
     }
 
-    template <bool doUpdate> void SetData(uint32_t port_index, const uint8_t* data, uint32_t length) {
+    template <bool kDoUpdate>
+    void SetData(uint32_t port_index, const uint8_t* data, uint32_t length) {
         assert(port_index < CHAR_BIT);
         assert(data != nullptr);
         assert(length != 0);
 
-        if constexpr (doUpdate) {
-            Dmx::Get()->SetTransmitDataWithoutSC<doUpdate ? dmx::SendStyle::kDirect : dmx::SendStyle::kSync>(port_index, data, length);
+        if constexpr (kDoUpdate) {
+            Dmx::Get()->SetTransmitDataWithoutSC<kDoUpdate ? dmx::SendStyle::kDirect : dmx::SendStyle::kSync>(port_index, data, length);
             panelled::On(panelled::kPortATx << port_index);
         }
     }
@@ -116,15 +120,11 @@ class DmxSend {
         }
     }
 
-#if defined(OUTPUT_HAVE_STYLESWITCH)
-    void SetOutputStyle(uint32_t port_index, dmxnode::OutputStyle output_style) { 
-		Dmx::Get()->SetOutputStyle(port_index, output_style == dmxnode::OutputStyle::kConstant ? dmx::OutputStyle::kConstant : dmx::OutputStyle::kDelta);
-	}
+#ifdef OUTPUT_HAVE_STYLESWITCH
+    void SetOutputStyle(uint32_t port_index, dmxnode::OutputStyle output_style) { Dmx::Get()->SetOutputStyle(port_index, output_style == dmxnode::OutputStyle::kConstant ? dmx::OutputStyle::kConstant : dmx::OutputStyle::kDelta); }
 
-    [[nodiscard]] dmxnode::OutputStyle GetOutputStyle(uint32_t port_index) const { 
-		return Dmx::Get()->GetOutputStyle(port_index) == dmx::OutputStyle::kConstant ? dmxnode::OutputStyle::kConstant : dmxnode::OutputStyle::kDelta;
-	}
-#endif
+    [[nodiscard]] dmxnode::OutputStyle GetOutputStyle(uint32_t port_index) const { return Dmx::Get()->GetOutputStyle(port_index) == dmx::OutputStyle::kConstant ? dmxnode::OutputStyle::kConstant : dmxnode::OutputStyle::kDelta; }
+#endif // OUTPUT_HAVE_STYLESWITCH
 
     void Blackout([[maybe_unused]] bool blackout) { Dmx::Get()->Blackout(); }
 
@@ -132,9 +132,9 @@ class DmxSend {
 
     void Print() {
         puts("DMX Send");
-        printf(" Break time   : %u\n", static_cast<unsigned int>(Dmx::Get()->TransmitBreakTime()));
-        printf(" MAB time     : %u\n", static_cast<unsigned int>(Dmx::Get()->TransmitMabTime()));
-        printf(" Refresh rate : %u\n", static_cast<unsigned int>(1000000U / Dmx::Get()->TransmitPeriodTime()));
+        printf(" Break time   : %u\n", static_cast<unsigned>(Dmx::Get()->TransmitBreakTime()));
+        printf(" MAB time     : %u\n", static_cast<unsigned>(Dmx::Get()->TransmitMabTime()));
+        printf(" Refresh rate : %u\n", static_cast<unsigned>(1000000U / Dmx::Get()->TransmitPeriodTime()));
         printf(" Slots        : %u\n", Dmx::Get()->TransmitSlots());
     }
 
@@ -142,21 +142,23 @@ class DmxSend {
     uint32_t GetUserData() { return 0; }
     uint32_t GetRefreshRate() { return 1000000U / Dmx::Get()->TransmitPeriodTime(); }
 
+#ifdef RDM_RESPONDER
     uint16_t GetDmxStartAddress() { return dmxnode::kStartAddressDefault; }
     bool SetDmxStartAddress([[maybe_unused]] uint16_t dmx_start_address) { return false; }
     uint16_t GetDmxFootprint() { return dmxnode::kUniverseSize; }
-    bool GetSlotInfo([[maybe_unused]] uint16_t slot_offset, dmxnode::SlotInfo& slot_info) {
-        slot_info.type = 0x00;       // ST_PRIMARY
-        slot_info.category = 0x0001; // SD_INTENSITY
+    bool GetSlotInfo([[maybe_unused]] uint16_t slot_offset, rdm::slotinfo::SlotInfo& slot_info) {
+        slot_info.type = rdm::slotinfo::SlotType::kStPrimary;
+        slot_info.category = rdm::slotinfo::SlotDefinition::kSdIntensity;
         return true;
     }
+#endif
 
    private:
-    static constexpr bool IsStarted(uint8_t v, uint32_t p) { return (v & (1U << p)) == (1U << p); }
+    constexpr bool IsStarted(uint8_t started, uint32_t port_index) { return (started & (1U << port_index)) == (1U << port_index); }
 
-#if defined(CONFIG_DMXSEND_ENABLE_CONFIGUDP)
+#ifdef CONFIG_DMXSEND_ENABLE_CONFIGUDP
     DmxConfigUdp dmx_config_udp_;
-#endif
+#endif // CONFIG_DMXSEND_ENABLE_CONFIGUDP
     uint8_t started_{0};
 };
 

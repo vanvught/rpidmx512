@@ -23,14 +23,13 @@
  * THE SOFTWARE.
  */
 
+#include <algorithm>
 #if __GNUC__ > 8
 #pragma GCC target("general-regs-only")
 #endif
-
 #include <cstdint>
 #include <cstdio>
 #include <cstring>
-#include <algorithm>
 #include <cassert>
 
 #include "dmx.h"
@@ -77,7 +76,7 @@ void Error(const char*);
 namespace dmx {
 static constexpr uint32_t kDmxSlotsCompleteFlag = 0x8000;
 static constexpr uint32_t kRdmSlotsCompleteFlag = 0x4000;
-	
+
 enum class State {
     kIdle = 0,  ///<
     kPreBreak,  ///<
@@ -341,7 +340,7 @@ static void FiqDmxInHandler() {
 
                 if ((sv_nRdmChecksum == 0) && (data->sub_start_code == E120_SC_SUB_MESSAGE)) {
                     sv_nRdmDataBufferIndexHead = (sv_nRdmDataBufferIndexHead + 1) & RDM_DATA_BUFFER_INDEX_MASK;
-                    gsv_rdm_data_receive_end[0]= H3_HS_TIMER->CURNT_LO;
+                    gsv_rdm_data_receive_end[0] = H3_HS_TIMER->CURNT_LO;
                     sv_TotalStatistics[0].rdm.received.good = sv_TotalStatistics[0].rdm.received.good + 1;
                     __DMB();
                 } else {
@@ -549,7 +548,7 @@ Dmx::Dmx() {
 }
 
 void Dmx::StartOutput(uint32_t port_index) {
-    if ((sv_PortState == dmx::PortState::kTx) && (s_OutputStyle == dmx::OutputStyle::kDelta) && (sv_DmxTransmitState ==dmx::State::kIdle)) {
+    if ((sv_PortState == dmx::PortState::kTx) && (s_OutputStyle == dmx::OutputStyle::kDelta) && (sv_DmxTransmitState == dmx::State::kIdle)) {
         StartDmxOutput(port_index);
     }
 }
@@ -784,7 +783,8 @@ dmx::OutputStyle Dmx::GetOutputStyle([[maybe_unused]] uint32_t port_index) const
     return s_OutputStyle;
 }
 
-template <dmx::SendStyle kDmxSendStyle> void Dmx::SetTransmitDataWithSC([[maybe_unused]] uint32_t port_index, const uint8_t* pData, uint32_t nLength) {
+template <dmx::SendStyle kDmxSendStyle>
+void Dmx::SetTransmitDataWithSC([[maybe_unused]] uint32_t port_index, const uint8_t* pData, uint32_t nLength) {
     assert(port_index == 0);
 
     do {
@@ -804,7 +804,8 @@ template <dmx::SendStyle kDmxSendStyle> void Dmx::SetTransmitDataWithSC([[maybe_
     }
 }
 
-template <dmx::SendStyle kDmxSendStyle> void Dmx::SetTransmitDataWithoutSC([[maybe_unused]] uint32_t port_index, const uint8_t* pData, uint32_t nLength) {
+template <dmx::SendStyle kDmxSendStyle>
+void Dmx::SetTransmitDataWithoutSC([[maybe_unused]] uint32_t port_index, const uint8_t* pData, uint32_t nLength) {
     do {
         __DMB();
     } while (sv_DmxTransmitState != dmx::State::kIdle && sv_DmxTransmitState != dmx::State::kDmxinter);
