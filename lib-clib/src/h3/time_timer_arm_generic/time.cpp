@@ -24,14 +24,14 @@
  */
 
 #if defined(__GNUC__) && !defined(__clang__)
-# pragma GCC push_options
-# pragma GCC optimize ("O3")
-# pragma GCC optimize ("no-tree-loop-distribute-patterns")
+#pragma GCC push_options
+#pragma GCC optimize("O3")
+#pragma GCC optimize("no-tree-loop-distribute-patterns")
 #endif
 
 #include <cstdint>
 #include <cstdio>
-#include <time.h>
+#include <ctime>
 #include <sys/time.h>
 #include <cassert>
 #include "h3.h"
@@ -40,44 +40,45 @@ static uint64_t set_timer = 0;
 static struct timeval s_tv;
 
 static inline uint64_t ReadCntpct() {
-    uint32_t lo, hi;
-    asm volatile ("mrrc p15, 0, %0, %1, c14" : "=r" (lo), "=r" (hi));
+    uint32_t lo;
+    uint32_t hi;
+    asm volatile("mrrc p15, 0, %0, %1, c14" : "=r"(lo), "=r"(hi));
     return (static_cast<uint64_t>(hi) << 32) | lo;
 }
 
 extern "C" {
-int gettimeofday(struct timeval *tv, __attribute__((unused)) struct timezone *tz) {
-	assert(tv != nullptr);
+int gettimeofday(struct timeval* __restrict __p, __attribute__((unused)) void* __restrict __tz) {
+    assert(__p != nullptr);
 
-	const uint64_t kCurrentCntvct = ReadCntpct();
-	const uint64_t kElapsedTicks = kCurrentCntvct - set_timer; // No roll-over issues with 64-bit arithmetic
+    const uint64_t kCurrentCntvct = ReadCntpct();
+    const uint64_t kElapsedTicks = kCurrentCntvct - set_timer; // No roll-over issues with 64-bit arithmetic
 
-	// Convert ticks to microseconds with fractional correction
-	static uint64_t fractional_ticks = 0; // Persistent fractional part
-	const uint64_t total_usec = kElapsedTicks * 1000000ULL + fractional_ticks; // Scaled to microseconds
-	const uint64_t elapsed_usec = total_usec / 24000000ULL; // Correctly divide by clock frequency
-	fractional_ticks = total_usec % 24000000ULL; // Keep the fractional remainder
+    // Convert ticks to microseconds with fractional correction
+    static uint64_t fractional_ticks = 0;                                      // Persistent fractional part
+    const uint64_t total_usec = kElapsedTicks * 1000000ULL + fractional_ticks; // Scaled to microseconds
+    const uint64_t elapsed_usec = total_usec / 24000000ULL;                    // Correctly divide by clock frequency
+    fractional_ticks = total_usec % 24000000ULL;                               // Keep the fractional remainder
 
-	const time_t elapsed_sec = elapsed_usec / 1000000ULL;
-	const suseconds_t elapsed_subsec = elapsed_usec % 1000000ULL;
+    const time_t kElapsedSec = elapsed_usec / 1000000ULL;
+    const suseconds_t kElapsedSubsec = elapsed_usec % 1000000ULL;
 
-	// Compute the current time
-	tv->tv_sec = s_tv.tv_sec + elapsed_sec;
-	tv->tv_usec = s_tv.tv_usec + elapsed_subsec;
+    // Compute the current time
+    __p->tv_sec = s_tv.tv_sec + kElapsedSec;
+    __p->tv_usec = s_tv.tv_usec + kElapsedSubsec;
 
-	// Handle microsecond overflow
-	if (tv->tv_usec >= 1000000) {
-		tv->tv_sec++;
-		tv->tv_usec -= 1000000;
-	} else if (tv->tv_usec < 0) {
-		tv->tv_sec--;
-		tv->tv_usec += 1000000;
-	}
+    // Handle microsecond overflow
+    if (__p->tv_usec >= 1000000) {
+        __p->tv_sec++;
+        __p->tv_usec -= 1000000;
+    } else if (__p->tv_usec < 0) {
+        __p->tv_sec--;
+        __p->tv_usec += 1000000;
+    }
 
-	return 0;
+    return 0;
 }
 
-int settimeofday(const struct timeval *tv, __attribute__((unused)) const struct timezone *tz) {
+int settimeofday(const struct timeval* tv, __attribute__((unused)) const struct timezone* tz) {
     assert(tv != nullptr);
 
     // Capture the current counter value as the reference point
@@ -117,14 +118,14 @@ int settimeofday(const struct timeval *tv, __attribute__((unused)) const struct 
  *  time() returns the time as the number of seconds since the Epoch,
        1970-01-01 00:00:00 +0000 (UTC).
  */
-time_t time(time_t *__timer) {
-	struct timeval tv;
-	gettimeofday(&tv, nullptr);
+time_t time(time_t* __timer) {
+    struct timeval tv;
+    gettimeofday(&tv, nullptr);
 
-	if (__timer != nullptr) {
-		*__timer = tv.tv_sec;
-	}
+    if (__timer != nullptr) {
+        *__timer = tv.tv_sec;
+    }
 
-	return tv.tv_sec;
+    return tv.tv_sec;
 }
 }

@@ -58,6 +58,8 @@ endif
 
 DEFINES+=-DCONFIG_NETWORK_MEMORY_BLOCKS=32
 DEFINES+=-DCONFIG_HTTPD_ENABLE_UPLOAD
+DEFINES+=-DHAVE_TIMEOFDAY
+DEFINES+=-DENET_LINK_CHECK_REG_POLL
 
 include ../firmware-template-h3/Soc.mk
 include ../firmware-template-h3/Phy.mk
@@ -79,16 +81,15 @@ LIBDEP=$(addprefix ../lib-,$(LIBS))
 
 $(info $$LIBDEP [${LIBDEP}])
 
-DEFINES:=$(BOARD_DEFS) $(DEFINES)
+DEFINES:=$(BOARD_DEFS) $(sort $(strip $(DEFINES)))
 
 COPS =$(strip $(DEFINES) $(MAKE_FLAGS) $(INCLUDES) $(LIBINCDIRS))
 COPS+=$(strip $(ARMOPS) $(CMSISOPS))
-COPS+=-O2 -fprefetch-loop-arrays
-COPS+=-nostartfiles -ffreestanding -nostdlib
+COPS+=-Os -nostartfiles -D_GNU_SOURCE
 COPS+=-fstack-usage
 COPS+=-ffunction-sections -fdata-sections
 COPS+=-Wall -Werror -Wpedantic -Wextra -Wunused -Wsign-conversion -Wconversion -Wduplicated-cond -Wlogical-op
-COPS+=--specs=nosys.specs
+COPS+=--specs=nano.specs
 COPS+=-flto=auto
 
 include ../common/make/CppOps.mk

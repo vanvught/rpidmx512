@@ -32,23 +32,13 @@
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wmissing-field-initializers"
 
-#ifdef DEBUG_HEAP
-#undef NDEBUG
-#endif
-
 #include <cstddef>
 #include <cstdint>
 #include <cstdio>
 #include <cassert>
 
 #include "watchdog.h"
-#include "ansi_colour.h"
-
-static void Error(const char* func, const char* str) {
-	printf("%s%s: %s%s\n", ansi::Colours::Fg::kRed, func, str, ansi::Colours::Fg::kDefault);
-}
-
-#define ERROR(s) Error(__func__, (s))
+#include "common/utils/utils_print.h"
 
 void DebugHeap();
 
@@ -64,7 +54,7 @@ struct BlockBucket {
 #ifdef DEBUG_HEAP
     unsigned int count;
     unsigned int max_count;
-#endif
+#endif // DEBUG_HEAP
     struct BlockHeader* free_list;
 };
 
@@ -76,13 +66,13 @@ static unsigned char* block_limit = &heap_top;
 
 static constexpr unsigned int kBlockMagic = 0x424C4D43;
 
-#if defined(H3)
+#ifdef H3
 #include "h3/malloc.h"
-#elif defined(GD32)
+#elifdef GD32
 #include "gd32/malloc.h"
 #else
 #include "rpi/malloc.h"
-#endif
+#endif // H3
 
 static size_t GetAllocated(void* ptr) {
     if (ptr == nullptr) {
@@ -115,7 +105,7 @@ void* malloc(size_t size) { // NOLINT
             if (++bucket->count > bucket->max_count) {
                 bucket->max_count = bucket->count;
             }
-#endif
+#endif // DEBUG_HEAP
             break;
         }
     }
@@ -140,7 +130,7 @@ void* malloc(size_t size) { // NOLINT
             ERROR("Out of memory\n");
 #ifdef DEBUG_HEAP
             DebugHeap();
-#endif
+#endif // DEBUG_HEAP
             return nullptr;
         }
 
@@ -154,7 +144,7 @@ void* malloc(size_t size) { // NOLINT
 #ifdef DEBUG_HEAP
     watchdog::Feed();
     printf("malloc(%u): pBlockHeader=%p, size=%u, data=%p\n", size, reinterpret_cast<void*>(header), header->size, reinterpret_cast<void*>(&header->data));
-#endif
+#endif // DEBUG_HEAP
 
     assert((reinterpret_cast<uintptr_t>(&header->data) & 3U) == 0);
     return reinterpret_cast<void*>(&header->data);
@@ -170,7 +160,7 @@ void free(void* ptr) { // NOLINT
 #ifdef DEBUG_HEAP
     watchdog::Feed();
     printf("free: header= %p, p=%p, size=%u\n", reinterpret_cast<void*>(header), ptr, header->size);
-#endif
+#endif // DEBUG_HEAP
 
     assert(header->magic == kBlockMagic);
     if (header->magic != kBlockMagic) {
@@ -187,7 +177,7 @@ void free(void* ptr) { // NOLINT
             if (bucket->count > 0) {
                 bucket->count--;
             }
-#endif
+#endif // DEBUG_HEAP
             break;
         }
     }
@@ -282,13 +272,15 @@ void DebugHeap() {
     struct BlockBucket* bucket;
 
     for (bucket = s_block_bucket; bucket->size > 0; bucket++) {
-        struct BlockHeader* free_list = bucket->free_list;
-	        printf("malloc(%u): %u blocks (max %u), FreeList %p (next %p)\n", 
-			bucket->size, 
-			bucket->count, 
-			bucket->max_count, 
-			reinterpret_cast<void*>(free_list), 
-			reinterpret_cast<void*>(free_list->next));
+      auto* const free_list = bucket->free_list;
+      auto* const next = free_list != nullptr ? free_list->next : nullptr;
+
+      printf("malloc(%u): %u blocks (max %u), FreeList %p (next %p)\n",
+             bucket->size,
+             bucket->count,
+             bucket->max_count,
+             reinterpret_cast<void*>(free_list),
+             reinterpret_cast<void*>(next));
        
 		 struct BlockHeader* block_header;
 
@@ -306,7 +298,27 @@ void DebugHeap() {
             }
         }
     }
-#endif
+#endif // DEBUG_HEAP
+}
+
+#include <reent.h>
+
+extern "C" {
+void* _malloc_r(struct _reent*, size_t size) {
+    return malloc(size);
+}
+
+void _free_r(struct _reent*, void* ptr) {
+    free(ptr);
+}
+
+void* _calloc_r(struct _reent*, size_t n, size_t size) {
+    return calloc(n, size);
+}
+
+void* _realloc_r(struct _reent*, void* ptr, size_t size) {
+    return realloc(ptr, size);
+}
 }
 
 #pragma GCC diagnostic pop

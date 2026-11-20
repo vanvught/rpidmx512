@@ -156,7 +156,7 @@ ifeq ($(findstring OUTPUT_DMX_ARTNET,$(DEFINES)),OUTPUT_DMX_ARTNET)
 endif
 
 ifeq ($(findstring OUTPUT_DMX_SERIAL,$(DEFINES)),OUTPUT_DMX_SERIAL)
-	LIBS+=dmxserial
+	LIBS+=dmxserial rdm dmx
 endif
 
 LIBS+=configstore
@@ -180,14 +180,12 @@ else
 	LIBS+=$(CONFIG_DISPLAY_LIB)
 endif
 
-LIBS+=superloop device
+LIBS+=superloop device board
 
 ifdef LINUX 
 	LIBS+=linux
 else
 endif
-
-LIBS+=board
 
 ifeq (,$(findstring DISABLE_RTC,$(DEFINES)))
 	LIBS+=hwclock

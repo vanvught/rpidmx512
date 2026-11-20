@@ -173,8 +173,6 @@
 						<entry excluding="time_timer|time_ptp|time_systick" flags="VALUE_WORKSPACE_PATH" kind="sourcePath" name="src/gd32"/>
 						<entry excluding="time_timer_arm_generic|time_timer_avs" flags="VALUE_WORKSPACE_PATH" kind="sourcePath" name="src/h3"/>
 						<entry flags="VALUE_WORKSPACE_PATH" kind="sourcePath" name="src/h3/time_timer_arm_generic"/>
-						<entry flags="VALUE_WORKSPACE_PATH" kind="sourcePath" name="src/libc"/>
-						<entry flags="VALUE_WORKSPACE_PATH" kind="sourcePath" name="src/nostdlib"/>
 					</sourceEntries>
 				</configuration>
 			</storageModule>

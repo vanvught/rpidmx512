@@ -45,7 +45,7 @@ namespace console {
 void PutChar(int);
 } // namespace console
 using console::PutChar;
-#endif
+#endif // CONFIG_CLIB_USE_UART0
 
 struct Context {
     int flag;
@@ -177,7 +177,7 @@ static void FormatInt(struct Context* ctx, uint32_t arg) {
     }
 }
 
-#if !defined(DISABLE_PRINTF_FLOAT)
+#ifndef DISABLE_PRINTF_FLOAT
 static int Pow10(int n) {
     int r = 10;
     n--;
@@ -282,7 +282,7 @@ static void FormatFloat(struct Context* ctx, float f) {
         PutChar(ctx, static_cast<int>(*dest++));
     }
 }
-#endif
+#endif // DISABLE_PRINTF_FLOAT
 
 static void FormatString(struct Context* ctx, const char* s) {
     int j;
@@ -321,9 +321,9 @@ static void FormatPointer(struct Context* ctx, unsigned int arg) {
 
 static int Vprintf(int size, const char* fmt, va_list va) {
     struct Context ctx;
-#if !defined(DISABLE_PRINTF_FLOAT)
+#ifndef DISABLE_PRINTF_FLOAT
     float f;
-#endif
+#endif // DISABLE_PRINTF_FLOAT
     int32_t l;
     uint32_t lu;
     const char* s;
@@ -397,12 +397,12 @@ static int Vprintf(int size, const char* fmt, va_list va) {
                 }
                 FormatInt(&ctx, static_cast<uint32_t>(l));
                 break;
-#if !defined(DISABLE_PRINTF_FLOAT)
+#ifndef DISABLE_PRINTF_FLOAT
             case 'f':
                 f = static_cast<float>(va_arg(va, double));
                 FormatFloat(&ctx, f);
                 break;
-#endif
+#endif // DISABLE_PRINTF_FLOAT
             case 'p':
                 FormatPointer(&ctx, va_arg(va, unsigned int));
                 break;
