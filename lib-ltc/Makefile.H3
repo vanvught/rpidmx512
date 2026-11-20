@@ -2,7 +2,7 @@ DEFINES =NDEBUG
 
 EXTRA_INCLUDES=../lib-h3/CMSIS/Include
 
-EXTRA_SRCDIR=
+EXTRA_SRCDIR=lib/gps lib/midi lib/midi/net lib/tcnet
 
 ifneq ($(MAKE_FLAGS),)
 else
