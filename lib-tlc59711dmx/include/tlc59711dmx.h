@@ -28,8 +28,8 @@
 
 #include <cstdint>
 
+#include "rdm_slotinfo.h"
 #include "tlc59711.h"
-#include "dmxnode.h"
 
 class TLC59711Dmx {
    public:
@@ -39,12 +39,13 @@ class TLC59711Dmx {
     void Start(uint32_t port_index = 0);
     void Stop(uint32_t port_index = 0);
 
-    template <bool doUpdate> void SetData(uint32_t port_index, const uint8_t* data, uint32_t length);
+    template <bool kDoUpdate>
+    void SetData(uint32_t port_index, const uint8_t* data, uint32_t length);
 
     void Sync(uint32_t port_index);
     void Sync();
 
-#if defined(CONFIG_TLC59711DMX_ENABLE_PCT)
+#ifdef CONFIG_TLC59711DMX_ENABLE_PCT
     void SetMaxPct(uint32_t nIndexLed, uint32_t nPct);
 #endif
     void Blackout(bool blackout);
@@ -55,19 +56,19 @@ class TLC59711Dmx {
     tlc59711::Type GetType() { return type_; }
 
     void SetCount(uint32_t count);
-    uint16_t GetCount() const { return count_; }
+    [[nodiscard]] uint16_t GetCount() const { return count_; }
 
     void SetSpiSpeedHz(uint32_t spi_speed_hz);
-    uint32_t GetSpiSpeedHz() const { return spi_speed_hz_; }
+    [[nodiscard]] uint32_t GetSpiSpeedHz() const { return spi_speed_hz_; }
 
-   public: // RDM
+    // RDM
     bool SetDmxStartAddress(uint16_t dmx_start_address);
 
-    uint16_t GetDmxStartAddress() { return dmx_start_address_; }
+    [[nodiscard]] uint16_t GetDmxStartAddress() const { return dmx_start_address_; }
 
-    uint16_t GetDmxFootprint() { return dmx_footprint_; }
+    [[nodiscard]] uint16_t GetDmxFootprint() const { return dmx_footprint_; }
 
-    bool GetSlotInfo(uint16_t slot_offset, dmxnode::SlotInfo& slot_info);
+    bool GetSlotInfo(uint16_t slot_offset, rdm::slotinfo::SlotInfo& slot_info);
 
     static TLC59711Dmx* Get() { return s_this; }
 
@@ -75,7 +76,6 @@ class TLC59711Dmx {
     void Initialize();
     void UpdateMembers();
 
-   private:
     uint16_t dmx_footprint_{TLC59711Channels::kOut};
     uint16_t count_{TLC59711Channels::kRgb};
     uint32_t spi_speed_hz_{0};
@@ -83,7 +83,7 @@ class TLC59711Dmx {
     bool started_{false};
     bool blackout_{false};
     TLC59711* tlc59711_{nullptr};
-#if defined(CONFIG_TLC59711DMX_ENABLE_PCT)
+#ifdef CONFIG_TLC59711DMX_ENABLE_PCT
     uint16_t* m_ArrayMaxValue{nullptr};
 #endif
     tlc59711::Type type_{tlc59711::Type::kRgb};

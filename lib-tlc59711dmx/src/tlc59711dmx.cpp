@@ -27,6 +27,7 @@
 #include <cassert>
 
 #include "tlc59711dmx.h"
+#include "rdm_slotinfo.h"
 #include "tlc59711dmxstore.h"
 #include "tlc59711.h"
 #include "dmxnode.h"
@@ -82,7 +83,7 @@ void TLC59711Dmx::Stop([[maybe_unused]] uint32_t port_index) {
 }
 
 void TLC59711Dmx::Initialize() {
-   const auto kBoardInstances = static_cast<uint8_t>((dmx_footprint_ + (TLC59711Channels::kOut - 1)) / TLC59711Channels::kOut);
+    const auto kBoardInstances = static_cast<uint8_t>((dmx_footprint_ + (TLC59711Channels::kOut - 1)) / TLC59711Channels::kOut);
 
     assert(m_pTLC59711 == nullptr);
     tlc59711_ = new TLC59711(kBoardInstances, spi_speed_hz_);
@@ -143,7 +144,7 @@ void TLC59711Dmx::SetMaxPct(uint32_t nIndexLed, uint32_t nPct) {
 }
 #endif
 
-template <bool doUpdate> 
+template <bool doUpdate>
 void TLC59711Dmx::SetData([[maybe_unused]] uint32_t port_index, const uint8_t* data, uint32_t length) {
     assert(pDmxData != nullptr);
     assert(nLength <= dmxnode::kUniverseSize);
@@ -242,8 +243,8 @@ bool TLC59711Dmx::SetDmxStartAddress(uint16_t dmx_start_address) {
 
 // RDM
 
-bool TLC59711Dmx::GetSlotInfo(uint16_t slot_offset, dmxnode::SlotInfo& slot_info) {
-    if (slot_offset > dmx_footprint_) {
+bool TLC59711Dmx::GetSlotInfo(uint16_t slot_offset, rdm::slotinfo::SlotInfo& slot_info) {
+    if (slot_offset >= dmx_footprint_) {
         return false;
     }
 
@@ -255,23 +256,23 @@ bool TLC59711Dmx::GetSlotInfo(uint16_t slot_offset, dmxnode::SlotInfo& slot_info
         index = slot_offset % 4U;
     }
 
-    slot_info.type = 0x00; // ST_PRIMARY
+    slot_info.type = rdm::slotinfo::SlotType::kStPrimary;
 
     switch (index) {
         case 0:
-            slot_info.category = 0x0205; // SD_COLOR_ADD_RED
+            slot_info.category = rdm::slotinfo::SlotDefinition::kSdColorAddRed;
             break;
         case 1:
-            slot_info.category = 0x0206; // SD_COLOR_ADD_GREEN
+            slot_info.category = rdm::slotinfo::SlotDefinition::kSdColorAddGreen;
             break;
         case 2:
-            slot_info.category = 0x0207; // SD_COLOR_ADD_BLUE
+            slot_info.category = rdm::slotinfo::SlotDefinition::kSdColorAddBlue;
             break;
         case 3:
-            slot_info.category = 0x0212; // SD_COLOR_ADD_WHITE
+            slot_info.category = rdm::slotinfo::SlotDefinition::kSdColorAddWhite;
             break;
         default:
-            assert(0);
+            assert(false && "Invalid switch");
             break;
     }
 
@@ -282,7 +283,8 @@ void TLC59711Dmx::Print() {
     puts("TLC59711 parameters");
     printf(" Type  : %s [%u]\n", tlc59711::GetType(type_), static_cast<unsigned>(type_));
     printf(" Count : %u %s\n", static_cast<unsigned>(count_), type_ == tlc59711::Type::kRgb ? "RGB" : "RGBW");
-    printf(" Clock : %u Hz %s {Default: %u Hz, Maximum %u Hz}\n", static_cast<unsigned>(spi_speed_hz_), (spi_speed_hz_ == 0 ? "Default" : ""), static_cast<unsigned>(TLC59711SpiSpeed::kDefault), static_cast<unsigned>(TLC59711SpiSpeed::kMax));
+    printf(" Clock : %u Hz %s {Default: %u Hz, Maximum %u Hz}\n", static_cast<unsigned>(spi_speed_hz_), (spi_speed_hz_ == 0 ? "Default" : ""), static_cast<unsigned>(TLC59711SpiSpeed::kDefault),
+           static_cast<unsigned>(TLC59711SpiSpeed::kMax));
     printf(" DMX   : StartAddress=%u, FootPrint=%u\n", static_cast<unsigned>(dmx_start_address_), static_cast<unsigned>(dmx_footprint_));
 }
 
