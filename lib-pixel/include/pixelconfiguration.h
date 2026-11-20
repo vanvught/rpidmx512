@@ -32,9 +32,9 @@
 #include <cassert>
 
 #include "pixeltype.h"
-#if defined(CONFIG_PIXELDMX_ENABLE_GAMMATABLE)
+#ifdef CONFIG_PIXELDMX_ENABLE_GAMMATABLE
 #include "gamma/gamma_tables.h"
-#endif
+#endif // CONFIG_PIXELDMX_ENABLE_GAMMATABLE
 #include "firmware/debug/debug_debug.h"
 
 class PixelConfiguration {
@@ -76,33 +76,33 @@ class PixelConfiguration {
         refresh_needed_ = true;
     }
 
-    uint8_t GetLowCode() const { return low_code_; }
+    [[nodiscard]] uint8_t GetLowCode() const { return low_code_; }
 
     void SetHighCode(uint8_t high_code) {
         high_code_ = high_code;
         refresh_needed_ = true;
     }
 
-    uint8_t GetHighCode() const { return high_code_; }
+    [[nodiscard]] uint8_t GetHighCode() const { return high_code_; }
 
     void SetClockSpeedHz(uint32_t clock_speed_hz) {
         clock_speed_hz_ = clock_speed_hz;
         refresh_needed_ = true;
     }
 
-    uint32_t GetClockSpeedHz() const { return clock_speed_hz_; }
+    [[nodiscard]] uint32_t GetClockSpeedHz() const { return clock_speed_hz_; }
 
     void SetGlobalBrightness(uint8_t global_brightness) { global_brightness_ = global_brightness; }
 
-    uint8_t GetGlobalBrightness() const { return global_brightness_; }
+    [[nodiscard]] uint8_t GetGlobalBrightness() const { return global_brightness_; }
 
-    bool IsRTZProtocol() const { return is_rtz_protocol_; }
+    [[nodiscard]] bool IsRTZProtocol() const { return is_rtz_protocol_; }
 
-    uint32_t GetLedsPerPixel() const { return leds_per_pixel_; }
+    [[nodiscard]] uint32_t GetLedsPerPixel() const { return leds_per_pixel_; }
 
-    uint32_t GetRefreshRate() const { return refresh_rate_; }
+    [[nodiscard]] uint32_t GetRefreshRate() const { return refresh_rate_; }
 
-#if defined(CONFIG_PIXELDMX_ENABLE_GAMMATABLE)
+#ifdef CONFIG_PIXELDMX_ENABLE_GAMMATABLE
     void SetEnableGammaCorrection(bool do_enable) { enable_gamma_correction_ = do_enable; }
 
     bool IsEnableGammaCorrection() const { return enable_gamma_correction_; }
@@ -111,7 +111,7 @@ class PixelConfiguration {
     uint8_t GetGammaTableValue() const { return gamma_value_; }
 
     const uint8_t* GetGammaTable() const { return gamma_table_; }
-#endif
+#endif // CONFIG_PIXELDMX_ENABLE_GAMMATABLE
 
     void Validate() {
         DEBUG_ENTRY();
@@ -186,7 +186,7 @@ class PixelConfiguration {
             }
         }
 
-#if defined(CONFIG_PIXELDMX_ENABLE_GAMMATABLE)
+#ifdef CONFIG_PIXELDMX_ENABLE_GAMMATABLE
         if (enable_gamma_correction_) {
             if (gamma_value_ == 0) {
                 gamma_table_ = gamma::GetTableDefault(type_);
@@ -198,7 +198,7 @@ class PixelConfiguration {
         }
 
         gamma_value_ = gamma::GetValue(gamma_table_);
-#endif
+#endif // CONFIG_PIXELDMX_ENABLE_GAMMATABLE
 
         DEBUG_EXIT();
     }
@@ -214,8 +214,15 @@ class PixelConfiguration {
 
         if (is_rtz_protocol_) {
             printf(" Mapping : %s [%u]\n", pixel::GetMapName(map_), static_cast<unsigned>(map_));
-            printf(" T0H     : %.2f [0x%X]\n", pixel::ConvertTxH(low_code_), low_code_);
-            printf(" T1H     : %.2f [0x%X]\n", pixel::ConvertTxH(high_code_), high_code_);
+            char t[16];
+
+            auto* end = common::AppendFixed(t, pixel::ConvertTxH(low_code_), 2U);
+            *end = '\0';
+            printf(" T0H     : %s [0x%X]\n", t, low_code_);
+
+            end = common::AppendFixed(t, pixel::ConvertTxH(high_code_), 2U);
+            *end = '\0';
+            printf(" T1H     : %s [0x%X]\n", t, high_code_);
         } else {
             if ((type_ == pixel::LedType::kAPA102) || (type_ == pixel::LedType::kSK9822)) {
                 printf(" GlobalBrightness: %u\n", global_brightness_);
@@ -225,12 +232,12 @@ class PixelConfiguration {
         printf(" Clock   : %u Hz\n", static_cast<unsigned int>(clock_speed_hz_));
         printf(" Refresh : %u Hz\n", static_cast<unsigned int>(refresh_rate_));
 
-#if defined(CONFIG_PIXELDMX_ENABLE_GAMMATABLE)
+#ifdef CONFIG_PIXELDMX_ENABLE_GAMMATABLE
         printf(" Gamma correction %s\n", enable_gamma_correction_ ? "Yes" : "No");
         if (enable_gamma_correction_) {
             printf("   Value = %u\n", static_cast<unsigned>(gamma_value_));
         }
-#endif
+#endif // CONFIG_PIXELDMX_ENABLE_GAMMATABLE
     }
 
     static PixelConfiguration& Get() {
@@ -250,11 +257,11 @@ class PixelConfiguration {
     uint8_t global_brightness_{0xFF};
     uint32_t refresh_rate_{0};
     bool refresh_needed_{true};
-#if defined(CONFIG_PIXELDMX_ENABLE_GAMMATABLE)
+#ifdef CONFIG_PIXELDMX_ENABLE_GAMMATABLE
     uint8_t gamma_value_{0};
     bool enable_gamma_correction_{false};
     const uint8_t* gamma_table_{gamma10_0};
-#endif
+#endif // CONFIG_PIXELDMX_ENABLE_GAMMATABLE
 
     static inline PixelConfiguration* s_this{nullptr};
 };

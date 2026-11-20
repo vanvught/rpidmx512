@@ -31,37 +31,32 @@
 #include <cstdint>
 #include <algorithm>
 
+#include "common/utils/utils_string.h"
 #include "pixel.h"
 #include "pixelconfiguration.h"
 #include "timing.h"
 #include "firmware/debug/debug_debug.h"
 
 namespace pixelpatterns {
-#if defined(PIXELPATTERNS_MULTI)
-#if !defined(CONFIG_DMXNODE_PIXEL_MAX_PORTS)
+#ifdef PIXELPATTERNS_MULTI
+#ifndef CONFIG_DMXNODE_PIXEL_MAX_PORTS
 #define CONFIG_DMXNODE_PIXEL_MAX_PORTS 8U
-#endif
+#endif // CONFIG_DMXNODE_PIXEL_MAX_PORTS
 static constexpr uint32_t kMaxPorts = CONFIG_DMXNODE_PIXEL_MAX_PORTS;
 #else
 static constexpr uint32_t kMaxPorts = 1;
-#endif
+#endif // PIXELPATTERNS_MULTI
 
-enum class Pattern : uint8_t { 
-	kNone, 
-	kRainbowCycle, 
-	kTheaterChase, 
-	kColorWipe, 
-	kFade, 
-	kLast 
+enum class Pattern : uint8_t {
+    kNone,         //
+    kRainbowCycle, //
+    kTheaterChase, //
+    kColorWipe,    //
+    kFade,         //
+    kLast,         //
 };
 
-inline constexpr char kPatternName[static_cast<uint32_t>(pixelpatterns::Pattern::kLast)][14] = {
-	"None", 
-	"Rainbow cycle", 
-	"Theater chase", 
-	"Colour wipe", 
-	"Fade"
-};
+inline constexpr char kPatternName[static_cast<uint32_t>(pixelpatterns::Pattern::kLast)][14] = {"None", "Rainbow cycle", "Theater chase", "Colour wipe", "Fade"};
 
 enum class Direction { kForward, kReverse };
 } // namespace pixelpatterns
@@ -74,7 +69,7 @@ class PixelPatterns {
 
         s_active_ports = std::min(pixelpatterns::kMaxPorts, active_ports);
 
-		DEBUG_PRINTF("s_active_ports=%u", static_cast<unsigned>(s_active_ports));
+        DEBUG_PRINTF("s_active_ports=%u", static_cast<unsigned>(s_active_ports));
         DEBUG_EXIT();
     }
 
@@ -85,10 +80,10 @@ class PixelPatterns {
             return pixelpatterns::kPatternName[static_cast<uint32_t>(pattern)];
         }
 
-        return "Unknown";
+        return common::kUnknown;
     }
 
-    uint32_t GetActivePorts() const { return s_active_ports; }
+    [[nodiscard]] uint32_t GetActivePorts() const { return s_active_ports; }
 
     void RainbowCycle(uint32_t port_index, uint32_t interval, pixelpatterns::Direction direction = pixelpatterns::Direction::kForward) {
         Clear(port_index);
@@ -288,8 +283,8 @@ class PixelPatterns {
     }
 
     uint32_t DimColour(uint32_t colour) {
-        const pixel::PixelColours kC(colour);
-        return pixel::GetColour(static_cast<uint8_t>(kC.Red() >> 1), static_cast<uint8_t>(kC.Green() >> 1), static_cast<uint8_t>(kC.Blue() >> 1));
+        const pixel::PixelColours kColour(colour);
+        return pixel::GetColour(static_cast<uint8_t>(kColour.Red() >> 1), static_cast<uint8_t>(kColour.Green() >> 1), static_cast<uint8_t>(kColour.Blue() >> 1));
     }
 
     void Clear(uint32_t port_index) { pixel::SetPixelColour(port_index, 0); }
