@@ -54,6 +54,10 @@ do
 			do_build=1
 		fi
 		
+		if [[ $f = "../opi_"*"ltc"* ]]; then
+			do_build=0
+		fi
+		
 		if [[ $f = "../opi_"*"debug"* ]]; then
 			do_build=0
 		fi
