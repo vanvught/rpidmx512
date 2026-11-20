@@ -86,7 +86,7 @@ DEFINES:=$(BOARD_DEFS) $(sort $(strip $(DEFINES)))
 COPS =$(strip $(DEFINES) $(MAKE_FLAGS) $(INCLUDES) $(LIBINCDIRS))
 COPS+=$(strip $(ARMOPS) $(CMSISOPS))
 COPS+=-Os -nostartfiles -D_GNU_SOURCE
-COPS+=-fstack-usage
+COPS+=-fstack-usage -mno-unaligned-access
 COPS+=-ffunction-sections -fdata-sections
 COPS+=-Wall -Werror -Wpedantic -Wextra -Wunused -Wsign-conversion -Wconversion -Wduplicated-cond -Wlogical-op
 COPS+=--specs=nano.specs
