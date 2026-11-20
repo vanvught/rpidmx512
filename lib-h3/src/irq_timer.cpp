@@ -30,8 +30,8 @@
 # pragma GCC optimize ("O2")
 # if __GNUC__ > 8
 #  pragma GCC target ("general-regs-only")
-# endif
-#endif
+#endif // __GNUC__ > 8
+#endif // defined(__GNUC__) && !defined(__clang__)
 
 #include <cstdint>
 #include <cstdio>
@@ -208,4 +208,4 @@ void __attribute__((cold)) irq_handler_init() {
 	__enable_irq();
 	__DMB();
 }
-#endif
+#endif // CONFIG_SYSTEM_CMSIS_IRQ_HANDLER

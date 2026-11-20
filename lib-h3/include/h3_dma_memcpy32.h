@@ -77,4 +77,4 @@ inline bool memcpy32_is_active() {
 }
 }  // namespace dma
 
-#endif /* H3_DMA_MEMCPY32_H_ */
+#endif // H3_DMA_MEMCPY32_H_

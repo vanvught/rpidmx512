@@ -28,13 +28,13 @@
 
 #ifdef __cplusplus
 extern "C" {
-#endif
+#endif // __cplusplus
 
 extern void h3_sid_get_rootkey(uint8_t *);
 extern void h3_sid_read_tscalib(uint32_t *);
 
 #ifdef __cplusplus
 }
-#endif
+#endif // __cplusplus
 
-#endif /* H3_SID_H_ */
+#endif // H3_SID_H_

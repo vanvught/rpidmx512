@@ -27,7 +27,7 @@
 #include <stdbool.h>
 #ifndef NDEBUG
 # include <stdio.h>
-#endif
+#endif // NDEBUG
 
 #include "h3.h"
 #include "arm/gic.h"
@@ -63,7 +63,7 @@ void __attribute__((cold)) gic_init() {
 static void int_config(H3_IRQn_TypeDef nIRQ, [[maybe_unused]] GIC_CORE_TypeDef cpu, GIC_GROUP_TypeDef group) {
 #ifndef NDEBUG
 	printf("int_config(H3_IRQn_TypeDef %d,cpu %d, GIC_GROUP_TypeDef %d)\n", nIRQ, cpu, group);
-#endif
+#endif // NDEBUG
 
 	clean_data_cache();
 	__DMB();
@@ -79,7 +79,7 @@ static void int_config(H3_IRQn_TypeDef nIRQ, [[maybe_unused]] GIC_CORE_TypeDef c
 	printf("H3_GIC_DIST->ISENABLE[%d] = %p [%p]\n", index, mask, H3_GIC_DIST->ISENABLE[index]);
 	mask = static_cast<uint32_t>(group << (nIRQ % 32));
 	printf("H3_GIC_DIST->IGROUP[%d] = %p [%p]\n", index, mask, H3_GIC_DIST->IGROUP[index]);
-#endif
+#endif // NDEBUG
 }
 
 void gic_irq_config(H3_IRQn_TypeDef nIRQ, GIC_CORE_TypeDef nCPU) {
@@ -125,7 +125,7 @@ void gic_init_dump() {
 	for (i = 0; i < max_interrupts/16; i++) {
 		printf("\t[%p] ICFG[%d] = %p\n", &H3_GIC_DIST->ICFG[i], i, H3_GIC_DIST->ICFG[i]);
 	}
-#endif	
+#endif // NDEBUG
 }
 
 void gic_int_dump(__attribute__((unused)) H3_IRQn_TypeDef n) {
@@ -138,5 +138,5 @@ void gic_int_dump(__attribute__((unused)) H3_IRQn_TypeDef n) {
 	bool is_pending = (H3_GIC_DIST->ISPEND[index] & mask) == mask;
 
 	printf("H3_IRQn=%d (index=%d,mask=%p), group=%d, enabled=%d, pending=%d\n", n, index, mask, group, is_enabled, is_pending);
-#endif
+#endif // NDEBUG
 }

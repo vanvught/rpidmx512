@@ -139,7 +139,7 @@ struct sunxi_dma_lli {
 
 #ifdef __cplusplus
 extern "C" {
-#endif
+#endif // __cplusplus
 
 extern void h3_dma_dump_common(void);
 extern void h3_dma_dump_chl(uint32_t base);
@@ -148,6 +148,6 @@ extern void h3_dma_dump_lli(const struct sunxi_dma_lli *lli);
 
 #ifdef __cplusplus
 }
-#endif
+#endif // __cplusplus
 
-#endif /* H3_DMA_H_ */
+#endif // H3_DMA_H_

@@ -67,7 +67,7 @@ static auto saved_back = console::Colour::kBlack;
 
 #undef FB_ADDRESS
 #define FB_ADDRESS fb_addr
-#endif
+#endif // USE_UBOOT_HDMI
 
 void Clear();
 void ClearLine(uint32_t);

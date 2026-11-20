@@ -42,4 +42,4 @@ extern void irq_timer_arm_virtual_set(thunk_irq_timer_arm_t, uint32_t);
 
 extern void irq_handler_init();
 
-#endif /* IRQ_TIMER_H_ */
+#endif // IRQ_TIMER_H_

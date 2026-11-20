@@ -32,7 +32,7 @@
 # pragma GCC push_options
 # pragma GCC optimize ("O2")
 # pragma GCC diagnostic ignored "-Warray-bounds"
-#endif
+#endif // defined(__GNUC__) && !defined(__clang__)
 
 #include <cstdint>
 #include <cassert>
@@ -47,7 +47,7 @@
 static void DMA_IRQHandler() {
 	H3_DMA->IRQ_PEND0 = DMA_IRQ_PEND0_DMA5_PKG_IRQ_EN;
 }
-#endif
+#endif // defined (CONFIG_DMA_MEMCPY_IRQ)
 
 namespace dma {
 /**
@@ -86,7 +86,7 @@ void memcpy32_init() {
 
 #ifndef NDEBUG
 	h3_dma_dump_lli(&p_dma->lli);
-#endif
+#endif // NDEBUG
 
 #if defined (CONFIG_DMA_MEMCPY_IRQ)
 	H3_DMA->IRQ_PEND0 = DMA_IRQ_PEND0_DMA5_PKG_IRQ_EN;
@@ -95,7 +95,7 @@ void memcpy32_init() {
 	IRQ_SetHandler(H3_DMA_IRQn, DMA_IRQHandler);
 	gic_irq_config(H3_DMA_IRQn, GIC_CORE0);
 	__enable_irq();
-#endif
+#endif // defined (CONFIG_DMA_MEMCPY_IRQ)
 }
 
 /**

@@ -102,7 +102,7 @@ typedef struct {
 # define _CAST(x)	reinterpret_cast<x>
 #else
 # define _CAST(x)	(x)
-#endif
+#endif // __cplusplus
 
 #define H3_GIC_DIST		(_CAST(GIC_DIST_TypeDef *)(H3_GIC_DIST_BASE))
 #define H3_GIC_CPUIF	(_CAST(GIC_CPUIF_TypeDef *)(H3_GIC_CPUIF_BASE))
@@ -161,4 +161,4 @@ inline uint32_t gic_get_active_fiq() {
 	return fiqn;
 }
 
-#endif /* GIC_H_ */
+#endif // GIC_H_

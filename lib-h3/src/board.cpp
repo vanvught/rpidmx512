@@ -50,7 +50,7 @@ const char* SocName(uint8_t& length) {
 #elifdef ORANGE_PI_ONE
     static constexpr char kSocName[] = "H3";
     static constexpr auto kSocNameLength = sizeof(kSocName) - 1;
-#endif
+#endif // ORANGE_PI
     length = kSocNameLength;
     return kSocName;
 }

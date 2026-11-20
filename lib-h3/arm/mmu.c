@@ -140,7 +140,7 @@ void __attribute__((cold)) mmu_enable(void) {
 		page_table[entry] = entry << 20 | MACRO_DRAM;
 #ifdef ARM_ALLOW_MULTI_CORE
 		page_table[entry] |= S_BIT;
-#endif
+#endif // ARM_ALLOW_MULTI_CORE
 	}
 
 	for (; entry < (H3_MEM_DRAM_START / MEGABYTE) + dram_size; entry++) {
@@ -182,7 +182,7 @@ void __attribute__((cold)) mmu_enable(void) {
 	invalidate_data_cache();
 #else
 	invalidate_data_cache_l1_only();
-#endif
+#endif // ARM_ALLOW_MULTI_CORE
 
 	// required if MMU was previously enabled and not properly reset
 	invalidate_instruction_cache();

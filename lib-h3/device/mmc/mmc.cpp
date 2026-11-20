@@ -76,7 +76,7 @@
 #define MMC_DEBUG_PUTS(...) \
     do {                       \
     } while (false)
-#endif
+#endif // DEBUG_MMC
 
 extern void __msdelay(const uint32_t ms);
 
@@ -85,7 +85,7 @@ extern void __msdelay(const uint32_t ms);
 /* Set block count limit because of 16 bit register limit on some hardware*/
 #ifndef CONFIG_SYS_MMC_MAX_BLK_COUNT
 #define CONFIG_SYS_MMC_MAX_BLK_COUNT 65535
-#endif
+#endif // CONFIG_SYS_MMC_MAX_BLK_COUNT
 
 static struct mmc* mmc_devices[MAX_MMC_NUM];
 
@@ -207,7 +207,7 @@ unsigned mmc_write_blocks(struct mmc* mmc, unsigned long start, unsigned blkcnt,
     MMC_DEBUG_EXIT();
     return blkcnt;
 }
-#endif
+#endif // CONFIG_FS_ENABLE_WRITE
 
 int mmc_read_blocks(struct mmc* mmc, char* dst, unsigned long start, unsigned blkcnt) {
     MMC_DEBUG_ENTRY();

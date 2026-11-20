@@ -28,7 +28,7 @@
 
 #if !defined ORANGE_PI_ONE
 # error Support for Orange Pi One only
-#endif
+#endif // !defined ORANGE_PI_ONE
 
 extern volatile uint32_t fb_width;
 extern volatile uint32_t fb_height;
@@ -46,12 +46,12 @@ extern volatile uint32_t fb_addr;
 
 #ifdef __cplusplus
 extern "C" {
-#endif
+#endif // __cplusplus
 
 extern int fb_init(void);
 
 #ifdef __cplusplus
 }
-#endif
+#endif // __cplusplus
 
-#endif /* DEVICE_FB_H_ */
+#endif // DEVICE_FB_H_

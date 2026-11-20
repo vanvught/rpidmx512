@@ -28,7 +28,7 @@
 
 #if !defined ORANGE_PI_ONE
 #error Support for Orange Pi One only
-#endif
+#endif // !defined ORANGE_PI_ONE
 
 #include <cstdint>
 

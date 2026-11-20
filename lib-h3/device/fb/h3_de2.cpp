@@ -18,7 +18,7 @@ In function 'memset',
 # pragma GCC push_options
 # pragma GCC diagnostic ignored "-Warray-bounds"
 # pragma GCC diagnostic ignored "-Wstringop-overflow"
-#endif
+#endif // defined(__GNUC__) && !defined(__clang__)
 /**
  * @file h3_de2.cpp
  *

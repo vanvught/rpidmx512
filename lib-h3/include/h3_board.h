@@ -35,33 +35,33 @@
 # include "board/h3_opi_one.h"
 #else
 # error Board configuration error
-#endif
+#endif // ORANGE_PI
 
 #ifndef H3_BOARD_NAME
 # error Board configuration error
-#endif
+#endif // H3_BOARD_NAME
 
 #ifndef H3_BOARD_STATUS_LED
 # error Status LED not defined
-#endif
+#endif // H3_BOARD_STATUS_LED
 
 #if !defined(EXT_UART_BASE)
 # error EXT_UART_BASE not defined
-#endif
+#endif // EXT_UART_BASE
 
 #if !defined(EXT_I2C_BASE)
 # error EXT_I2C_BASE not defined
-#endif
+#endif // EXT_I2C_BASE
 
 #if !defined(EXT_SPI_BASE)
 # error EXT_SPI_BASE not defined
-#endif
+#endif // EXT_SPI_BASE
 
 #ifdef __cplusplus
 # define _CAST(x)	reinterpret_cast<x>
 #else
 # define _CAST(x)	(x)
-#endif
+#endif // __cplusplus
 
 #define EXT_UART_NUMBER			((EXT_UART_BASE - H3_UART_BASE) / 0x400)
 #define EXT_UART				(_CAST(H3_UART_TypeDef *)(EXT_UART_BASE))

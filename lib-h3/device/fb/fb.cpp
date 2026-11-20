@@ -33,7 +33,7 @@
 #include <cstring>
 #include "display_timing.h"
 void h3_de2_init(struct display_timing* timing, uint32_t fbbase);
-#endif
+#endif // USE_UBOOT_HDMI
 
 namespace uart0 {
 int Printf(const char* fmt, ...);
@@ -62,7 +62,7 @@ int __attribute__((cold)) fb_init() {
     default_timing.flags = static_cast<display_flags>(DISPLAY_FLAGS_HSYNC_LOW | DISPLAY_FLAGS_VSYNC_LOW);
 
     h3_de2_init(&default_timing, FB_ADDRESS);
-#endif
+#endif // USE_UBOOT_HDMI
     const uint32_t size = H3_DE2_MUX0_UI->CFG[0].SIZE;
     fb_width = (size & 0xFFFF) + 1;
     fb_height = (size >> 16) + 1;
@@ -78,4 +78,4 @@ int __attribute__((cold)) fb_init() {
 }
 #else
 typedef int ISO_C_forbids_an_empty_translation_unit;
-#endif
+#endif // defined ORANGE_PI_ONE

@@ -30,7 +30,7 @@
 
 #ifdef __cplusplus
 extern "C" {
-#endif
+#endif // __cplusplus
 
 extern uint32_t h3_spinlock_check(uint32_t lock);
 extern void h3_spinlock_lock(uint32_t lock);
@@ -38,6 +38,6 @@ extern void h3_spinlock_unlock(uint32_t lock);
 
 #ifdef __cplusplus
 }
-#endif
+#endif // __cplusplus
 
-#endif /* H3_SPINLOCK_H_ */
+#endif // H3_SPINLOCK_H_

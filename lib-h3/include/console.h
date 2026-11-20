@@ -34,6 +34,6 @@
 #include "console/console_i2c.h"
 #else
 #include "console/console_uart0.h"
-#endif
+#endif // CONSOLE_FB
 
-#endif  // CONSOLE_H_
+#endif // CONSOLE_H_

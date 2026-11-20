@@ -38,4 +38,4 @@ void h3_codec_stop();
 void h3_codec_set_buffer_length(uint32_t length);
 void h3_codec_push_data(const int16_t *src);
 
-#endif /* H3_CODEC_H_ */
+#endif // H3_CODEC_H_

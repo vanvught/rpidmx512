@@ -76,7 +76,7 @@
 #define MMC_DEBUG_PUTS(...) \
     do {                       \
     } while (false)
-#endif
+#endif // DEBUG_MMC
 
 extern void __msdelay(const uint32_t ms);
 
@@ -155,7 +155,7 @@ static void dumphex32(__attribute__((unused)) const char* reg_name, __attribute_
     }
 
     printf("");
-#endif
+#endif // NDEBUG
 }
 
 struct sunxi_mmc_host {

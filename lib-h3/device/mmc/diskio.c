@@ -40,7 +40,7 @@
 
 #if (_MAX_SS != _MIN_SS) && (_MAX_SS != 512)
 #error Wrong sector size configuration
-#endif
+#endif // (_MAX_SS != _MIN_SS) && (_MAX_SS != 512)
 #define SECTOR_SIZE	512
 
 #ifdef CACHE_ENABLED
@@ -51,7 +51,7 @@ static uint32_t cached_blocks[CACHE_ENTRIES] __attribute__((aligned(4)));
 static uint8_t cache_buffer[SECTOR_SIZE * CACHE_ENTRIES] __attribute__((aligned(SECTOR_SIZE)));
 
 #include "arm/arm.h"
-#endif
+#endif // CACHE_ENABLED
 
 static volatile BYTE diskio_status = (BYTE) STA_NOINIT;
 
@@ -59,7 +59,7 @@ extern int sunxi_mmc_init(void);
 extern int mmc_read_blocks(struct mmc *mmc, void *dst, unsigned long start, unsigned blkcnt);
 #ifdef CONFIG_FS_ENABLE_WRITE
 extern unsigned mmc_write_blocks(struct mmc *mmc, unsigned long start, unsigned blkcnt, const void *src);
-#endif
+#endif // CONFIG_FS_ENABLE_WRITE
 
 static inline int sdcard_init(void){
 	if (sunxi_mmc_init() > 0) {
@@ -68,7 +68,7 @@ static inline int sdcard_init(void){
 		for (i = 0; i < CACHE_ENTRIES; i++) {
 			cached_blocks[i] = (uint32_t)~0;
 		}
-#endif
+#endif // CACHE_ENABLED
 		return RES_OK;
 	}
 
@@ -95,13 +95,13 @@ static inline int sdcard_read(uint8_t* buf, int sector, int count) {
 		memcpy_blk((uint32_t *)buf, (uint32_t *)cache_p, SECTOR_SIZE / 32);
 
 	} else {
-#endif
+#endif // CACHE_ENABLED
 		if (mmc_read_blocks(mmc, (void *)buf, (unsigned long)sector, (unsigned)count) != count) {
 			return RES_ERROR;
 		}
 #ifdef CACHE_ENABLED
 	}
-#endif
+#endif // CACHE_ENABLED
 	return RES_OK;
 }
 
@@ -120,10 +120,10 @@ static inline int sdcard_write(const uint8_t* buf, int sector, int count) {
     	cached_blocks[index] = (unsigned) (sector + i);
     	memcpy_blk((uint32_t *)(cache_buffer + SECTOR_SIZE * index), (uint32_t *)&buf[SECTOR_SIZE * i], SECTOR_SIZE / 32);
     }
-#endif
+#endif // CACHE_ENABLED
 	return RES_OK;
 }
-#endif
+#endif // CONFIG_FS_ENABLE_WRITE
 
 DSTATUS __attribute__((cold)) disk_initialize(BYTE drv) {
 	if (drv == (BYTE) 0 && sdcard_init() == 0) {
@@ -162,7 +162,7 @@ DRESULT disk_write(__attribute__((unused)) BYTE drv, __attribute__((unused)) con
 	return RES_ERROR;
 #else
 	return RES_OK;
-#endif
+#endif // CONFIG_FS_ENABLE_WRITE
 }
 
 DSTATUS disk_status(BYTE drv) {

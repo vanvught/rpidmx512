@@ -28,7 +28,7 @@
 
 #if !defined(ORANGE_PI_ONE)
  #error This file should not be included
-#endif
+#endif // ORANGE_PI_ONE
 
 #include "h3_gpio.h"
 
@@ -81,4 +81,4 @@ typedef enum H3_BOARD_OPI_ONE {
 	GPIO_EXT_40 = H3_PORT_TO_GPIO(H3_GPIO_PORTG, 7)		///< UART1 RX, PG7
 } _gpio_pin;
 
-#endif /* H3_OPI_ONE_H_ */
+#endif // H3_OPI_ONE_H_

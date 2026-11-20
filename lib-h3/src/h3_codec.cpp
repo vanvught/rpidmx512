@@ -30,8 +30,8 @@
 #if defined(__GNUC__) && !defined(__clang__)
 #if __GNUC__ > 8
 #pragma GCC target("general-regs-only")
-#endif
-#endif
+#endif // __GNUC__ > 8
+#endif // defined(__GNUC__) && !defined(__clang__)
 
 #include <cstdint>
 #include <cassert>
@@ -53,7 +53,7 @@
 
 #ifndef ALIGNED
 #define ALIGNED __attribute__((aligned(4)))
-#endif
+#endif // ALIGNED
 
 // TODO This could be moved to h3.h
 #define WRREG_BITS(reg, mask, value) reg = ((reg) & ~(mask)) | (value);
@@ -399,14 +399,14 @@ static void codec_hw_params(uint32_t rate, uint32_t channels) {
 
 #ifndef NDEBUG
 extern void uart0::PutChar(int c);
-#endif
+#endif // NDEBUG
 
 static void __attribute__((interrupt("FIQ"))) codec_fiq_handler() {
     dmb();
 
 #ifdef LOGIC_ANALYZER
     H3GpioSet(6);
-#endif
+#endif // LOGIC_ANALYZER
 
     if (update_counter == 2) {
         uint32_t i;
@@ -420,7 +420,7 @@ static void __attribute__((interrupt("FIQ"))) codec_fiq_handler() {
         }
 #ifndef NDEBUG
         uart0::PutChar('1');
-#endif
+#endif // NDEBUG
     }
 
     update_counter++;
@@ -433,7 +433,7 @@ static void __attribute__((interrupt("FIQ"))) codec_fiq_handler() {
 
 #ifdef LOGIC_ANALYZER
     H3GpioClr(6);
-#endif
+#endif // LOGIC_ANALYZER
 
     dmb();
 }
@@ -475,7 +475,7 @@ void h3_codec_begin() {
         }
 #ifndef NDEBUG
         h3_dma_dump_lli(lli);
-#endif
+#endif // NDEBUG
     }
 
     struct sunxi_dma_lli* lli_last = &p_coherent_region->lli[CONFIG_TX_DESCR_NUM - 1];
@@ -568,13 +568,13 @@ void __attribute__((cold)) h3_codec_start() {
     debug::PrintBits(read_prcm_wvalue(MIC2G_LINEOUT_CTR));
 
     printf("================\n");
-#endif
+#endif // NDEBUG
 
     H3_DMA_CHL0->EN = DMA_CHAN_ENABLE_START;
 
 #ifndef NDEBUG
     h3_dma_dump_chl(H3_DMA_CHL0_BASE);
-#endif
+#endif // NDEBUG
 }
 
 void h3_codec_set_buffer_length(uint32_t length) {
@@ -597,7 +597,7 @@ void h3_codec_set_buffer_length(uint32_t length) {
 #if defined(__GNUC__) && !defined(__clang__)
 #pragma GCC push_options
 #pragma GCC optimize("O3")
-#endif
+#endif // defined(__GNUC__) && !defined(__clang__)
 
 void h3_codec_push_data(const int16_t* src) {
     __disable_fiq();

@@ -91,7 +91,7 @@ int GetChar() {
 
 #if defined(UART0_ECHO)
     putc(c);
-#endif
+#endif // UART0_ECHO
 
     return kC;
 }

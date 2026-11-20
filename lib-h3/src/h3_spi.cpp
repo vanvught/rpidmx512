@@ -27,7 +27,7 @@
 #include <cassert>
 #ifndef NDEBUG
 #include <cstdio>
-#endif
+#endif // NDEBUG
 
 #include "h3.h"
 #include "h3_gpio.h"
@@ -124,13 +124,13 @@ static void SetupClock(uint32_t pll_clock, uint32_t spi_clock) {
 
 #ifndef NDEBUG
     printf("pll_clock=%u, spi_clock=%u\n", pll_clock, spi_clock);
-#endif
+#endif // NDEBUG
 
     best_ccr1 = ClockTestCdr1(pll_clock, spi_clock, &ccr1);
     best_ccr2 = ClockTestCdr2(pll_clock, spi_clock, &ccr2);
 #ifndef NDEBUG
     printf("best_ccr1=%u, best_ccr2=%u\n", best_ccr1, best_ccr2);
-#endif
+#endif // NDEBUG
 
     if (best_ccr1 == spi_clock) {
         ccr = ccr1;
@@ -141,7 +141,7 @@ static void SetupClock(uint32_t pll_clock, uint32_t spi_clock) {
         const uint32_t d2 = (spi_clock > best_ccr2) ? (spi_clock - best_ccr2) : (best_ccr2 - spi_clock);
 #ifndef NDEBUG
         printf("d1=%u, d2=%u\n", d1, d2);
-#endif
+#endif // NDEBUG
         if (d1 < d2) {
             ccr = ccr1;
         } else {
@@ -153,7 +153,7 @@ static void SetupClock(uint32_t pll_clock, uint32_t spi_clock) {
 
 #ifndef NDEBUG
     printf("EXT_SPI->CC = %p\n", EXT_SPI->CC);
-#endif
+#endif // NDEBUG
 }
 
 inline static uint32_t QueryTxfifo() {
@@ -257,7 +257,7 @@ void __attribute__((cold)) H3SpiBegin() {
     H3_CCU->SPI1_CLK = (1U << 31) | (0x01 << 24); // Clock is ON, P0
 #else
 #error Unsupported SPI device configured
-#endif
+#endif // (EXT_SPI_NUMBER == 0)
 
     uint32_t value;
 
@@ -276,7 +276,7 @@ void __attribute__((cold)) H3SpiBegin() {
     const uint32_t kPllFrequency = h3_ccu_get_pll_rate(CCU_PLL_PERIPH0);
     printf("pll_frequency=%u\n", kPllFrequency);
     assert(CCU_PERIPH0_CLOCK_HZ == kPllFrequency);
-#endif
+#endif // NDEBUG
 
     // Defaults
     H3SpiSetBitOrder(H3_SPI_BIT_ORDER_MSBFIRST);
@@ -293,7 +293,7 @@ void __attribute__((cold)) H3SpiBegin() {
     printf("EXT_SPI->GC=%p\n", EXT_SPI->GC);
     printf("EXT_SPI->TC=%p\n", EXT_SPI->TC);
     printf("EXT_SPI->CC=%p\n", EXT_SPI->CC);
-#endif
+#endif // NDEBUG
 }
 
 void __attribute__((cold)) H3SpiEnd() {
@@ -315,7 +315,7 @@ void __attribute__((cold)) H3SpiEnd() {
     H3_CCU->BUS_CLK_GATING0 &= ~CCU_BUS_CLK_GATING0_SPI1;
     H3_CCU->BUS_SOFT_RESET0 &= ~CCU_BUS_SOFT_RESET0_SPI1;
     H3_CCU->SPI1_CLK &= ~(1U << 31); // Clock is OFF
-#endif
+#endif // (EXT_SPI_NUMBER == 0)
 
     H3GpioFsel(EXT_SPI_CS, GPIO_FSEL_DISABLE);
     H3GpioFsel(EXT_SPI_CLK, GPIO_FSEL_DISABLE);
@@ -526,7 +526,7 @@ uint8_t H3SpiTransfer(uint8_t data) {
 #else
 #define SPI_DMA_COHERENT_REGION_SIZE (MEGABYTE / 8)
 #define SPI_DMA_COHERENT_REGION (H3_MEM_COHERENT_REGION + MEGABYTE / 2 + MEGABYTE / 4)
-#endif
+#endif // 0
 #define SPI_DMA_TX_BUFFER_SIZE (SPI_DMA_COHERENT_REGION_SIZE - sizeof(struct sunxi_dma_lli))
 
 struct dma_spi {
@@ -567,7 +567,7 @@ const uint8_t* H3SpiDmaTxPrepare(uint32_t* nSize) {
     p_dma_tx->lli.p_lli_next = DMA_LLI_LAST_ITEM;
 #ifndef NDEBUG
     h3_dma_dump_lli(&p_dma_tx->lli);
-#endif
+#endif // NDEBUG
     *nSize = sizeof(p_dma_tx->tx_buffer);
 
     return reinterpret_cast<const uint8_t*>(&p_dma_tx->tx_buffer);

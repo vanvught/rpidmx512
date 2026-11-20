@@ -32,15 +32,15 @@ static bool s_is_connected;
 
 #if !defined(CONSOLE_I2C_ADDRESS)
 #define CONSOLE_I2C_ADDRESS (0x4D)
-#endif
+#endif // CONSOLE_I2C_ADDRESS
 
 #if !defined(CONSOLE_I2C_ONBOARD_CRYSTAL)
 #define CONSOLE_I2C_ONBOARD_CRYSTAL (14745600UL)
-#endif
+#endif // CONSOLE_I2C_ONBOARD_CRYSTAL
 
 #if !defined(CONSOLE_I2C_BAUDRATE)
 #define CONSOLE_I2C_BAUDRATE (115200U)
-#endif
+#endif // CONSOLE_I2C_BAUDRATE
 
 #define SC16IS7X0_REG_SHIFT 3
 

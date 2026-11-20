@@ -39,4 +39,4 @@ void On(enum Cpu);
 void SetClock(uint64_t);
 } // namespace h3::cpu
 
-#endif /* H3_CPU_H_ */
+#endif // H3_CPU_H_

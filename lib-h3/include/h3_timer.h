@@ -50,4 +50,4 @@
 
 #define TIMER_INTV_1SECOND			(0xB71B00)	///< 12.000.000 ticks with TIMER_CTRL_CLK_PRES_2 and TIMER_CTRL_CLK_SRC_OSC24M
 
-#endif /* H3_TIMER_H_ */
+#endif // H3_TIMER_H_

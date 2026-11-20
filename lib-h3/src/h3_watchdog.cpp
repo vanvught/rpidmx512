@@ -57,7 +57,7 @@ static const uint8_t interval_value_map[] = {
 
 #define INTERVAL_VALUE_MASK			0x0F
 #define INTERVAL_VALUE_MAP_SHIFT	4
-#endif
+#endif // 0
 
 void H3WatchdogEnable() {
 	H3_TIMER->WDOG0_CFG = CFG_WHOLE_SYSTEM;

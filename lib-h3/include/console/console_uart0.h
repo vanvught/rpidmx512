@@ -28,7 +28,7 @@
 
 #if defined(CONSOLE_FB) || defined(CONSOLE_NULL) || defined(CONSOLE_I2C)
 #error File should not be included
-#endif
+#endif // defined(CONSOLE_FB) || defined(CONSOLE_NULL) || defined(CONSOLE_I2C)
 
 #include <cstdint>
 

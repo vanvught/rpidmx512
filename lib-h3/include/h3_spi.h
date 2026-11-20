@@ -89,4 +89,4 @@ void H3BitbangSpiSetSpeedHz(uint32_t speed_hz);
 void H3BitbangSpiSetDataMode(uint8_t mode);
 void H3BitbangSpiWritenb(const char *tx_buffer, uint32_t data_length);
 void H3BitbangSpiWrite(uint16_t data);
-#endif /* H3_SPI_H_ */
+#endif // H3_SPI_H_

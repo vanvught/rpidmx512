@@ -312,9 +312,9 @@ int mmc_register(int dev_num, struct mmc* mmc);
 #ifdef __cplusplus
 extern "C"
 {
-#endif
+#endif // __cplusplus
     struct mmc* find_mmc_device(int dev_num);
 #ifdef __cplusplus
 }
-#endif
-#endif /* _MMC_H_ */
+#endif // __cplusplus
+#endif // _MMC_H_

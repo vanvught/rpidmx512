@@ -28,7 +28,7 @@
 
 #if !defined(CONSOLE_NULL)
 #error File should not be included
-#endif
+#endif // CONSOLE_NULL
 
 namespace console
 {

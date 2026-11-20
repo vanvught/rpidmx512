@@ -30,4 +30,4 @@ void H3WatchdogEnable();
 void H3WatchdogRestart();
 void H3WatchdogDisable();
 
-#endif /* H3_WATCHDOG_H_ */
+#endif // H3_WATCHDOG_H_

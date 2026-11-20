@@ -22,7 +22,7 @@ typedef unsigned char	unchar;
 typedef unsigned short	ushort;
 typedef unsigned int	uint;
 typedef unsigned long	ulong;
-#endif
+#endif // __AvV__
 /* Modification AvV END */
 
 #include "edid.h"
@@ -567,7 +567,7 @@ struct dw_hdmi {
 
 #ifdef __cplusplus
 extern "C" {
-#endif
+#endif // __cplusplus
 
 int dw_hdmi_phy_cfg(struct dw_hdmi *hdmi, uint mpixelclock);
 int dw_hdmi_phy_wait_for_hpd(struct dw_hdmi *hdmi);
@@ -580,6 +580,6 @@ void dw_hdmi_init(struct dw_hdmi *hdmi);
 
 #ifdef __cplusplus
 }
-#endif
+#endif // __cplusplus
 
-#endif
+#endif // _DW_HDMI_H

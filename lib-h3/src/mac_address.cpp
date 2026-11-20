@@ -30,7 +30,7 @@
 
 #ifndef NDEBUG
 int uart0::Printf(const char* fmt, ...);
-#endif
+#endif // NDEBUG
 
 void MacAddress(uint8_t paddr[]) {
 	assert(mac_addr == ENET_MAC_ADDRESS0);
@@ -40,7 +40,7 @@ void MacAddress(uint8_t paddr[]) {
 
 #ifndef NDEBUG
 	uart0::Printf("H3_EMAC->ADDR[0].LOW=%08x, H3_EMAC->ADDR[0].HIGH=%08x\n", mac_lo, mac_hi);
-#endif
+#endif // NDEBUG
 
 	paddr[0] = (kMacLo >> 0) & 0xff;
 	paddr[1] = (kMacLo >> 8) & 0xff;
@@ -51,5 +51,5 @@ void MacAddress(uint8_t paddr[]) {
 
 #ifndef NDEBUG
 	uart0::Printf("%02x:%02x:%02x:%02x:%02x:%02x\n", paddr[0], paddr[1], paddr[2], paddr[3], paddr[4], paddr[5]);
-#endif
+#endif // NDEBUG
 }

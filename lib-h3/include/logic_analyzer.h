@@ -29,7 +29,7 @@
 #include "board/logic_analyzer.h"
 #if defined(LOGIC_ANALYZER)
 #include "h3.h"
-#endif
+#endif // LOGIC_ANALYZER
 
 namespace logic_analyzer
 {
@@ -39,157 +39,157 @@ inline void Init()
 #if defined(LOGIC_ANALYZER_CH0_GPIO_PINx)
     H3GpioFsel(LOGIC_ANALYZER_CH0_GPIO_PINx, GPIO_FSEL_OUTPUT);
     H3GpioClr(LOGIC_ANALYZER_CH0_GPIO_PINx);
-#endif
+#endif // LOGIC_ANALYZER_CH0_GPIO_PINx
 
 #if defined(LOGIC_ANALYZER_CH1_GPIO_PINx)
     H3GpioFsel(LOGIC_ANALYZER_CH1_GPIO_PINx, GPIO_FSEL_OUTPUT);
     H3GpioClr(LOGIC_ANALYZER_CH1_GPIO_PINx);
-#endif
+#endif // LOGIC_ANALYZER_CH1_GPIO_PINx
 
 #if defined(LOGIC_ANALYZER_CH2_GPIO_PINx)
     H3GpioFsel(LOGIC_ANALYZER_CH2_GPIO_PINx, GPIO_FSEL_OUTPUT);
     H3GpioClr(LOGIC_ANALYZER_CH2_GPIO_PINx);
-#endif
+#endif // LOGIC_ANALYZER_CH2_GPIO_PINx
 
 #if defined(LOGIC_ANALYZER_CH3_GPIO_PINx)
     H3GpioFsel(LOGIC_ANALYZER_CH3_GPIO_PINx, GPIO_FSEL_OUTPUT);
     H3GpioClr(LOGIC_ANALYZER_CH3_GPIO_PINx);
-#endif
+#endif // LOGIC_ANALYZER_CH3_GPIO_PINx
 
 #if defined(LOGIC_ANALYZER_CH4_GPIO_PINx)
     H3GpioFsel(LOGIC_ANALYZER_CH4_GPIO_PINx, GPIO_FSEL_OUTPUT);
     H3GpioClr(LOGIC_ANALYZER_CH4_GPIO_PINx);
-#endif
+#endif // LOGIC_ANALYZER_CH4_GPIO_PINx
 
 #if defined(LOGIC_ANALYZER_CH5_GPIO_PINx)
     H3GpioFsel(LOGIC_ANALYZER_CH5_GPIO_PINx, GPIO_FSEL_OUTPUT);
     H3GpioClr(LOGIC_ANALYZER_CH5_GPIO_PINx);
-#endif
+#endif // LOGIC_ANALYZER_CH5_GPIO_PINx
 
 #if defined(LOGIC_ANALYZER_CH6_GPIO_PINx)
     H3GpioFsel(LOGIC_ANALYZER_CH6_GPIO_PINx, GPIO_FSEL_OUTPUT);
     H3GpioClr(LOGIC_ANALYZER_CH6_GPIO_PINx);
-#endif
+#endif // LOGIC_ANALYZER_CH6_GPIO_PINx
 
 #if defined(LOGIC_ANALYZER_CH7_GPIO_PINx)
     H3GpioFsel(LOGIC_ANALYZER_CH7_GPIO_PINx, GPIO_FSEL_OUTPUT);
     H3GpioClr(LOGIC_ANALYZER_CH7_GPIO_PINx);
-#endif
+#endif // LOGIC_ANALYZER_CH7_GPIO_PINx
 
-#endif
+#endif // LOGIC_ANALYZER
 }
 
 inline void Ch0Clear()
 {
 #if defined(LOGIC_ANALYZER_CH0_GPIO_PINx) && defined(LOGIC_ANALYZER)
     H3GpioClr(LOGIC_ANALYZER_CH0_GPIO_PINx);
-#endif
+#endif // defined(LOGIC_ANALYZER_CH0_GPIO_PINx) && defined(LOGIC_ANALYZER)
 }
 
 inline void Ch0Set()
 {
 #if defined(LOGIC_ANALYZER_CH0_GPIO_PINx) && defined(LOGIC_ANALYZER)
     H3GpioSet(LOGIC_ANALYZER_CH0_GPIO_PINx);
-#endif
+#endif // defined(LOGIC_ANALYZER_CH0_GPIO_PINx) && defined(LOGIC_ANALYZER)
 }
 
 inline void Ch1Clear()
 {
 #if defined(LOGIC_ANALYZER_CH1_GPIO_PINx) && defined(LOGIC_ANALYZER)
     H3GpioClr(LOGIC_ANALYZER_CH1_GPIO_PINx);
-#endif
+#endif // defined(LOGIC_ANALYZER_CH1_GPIO_PINx) && defined(LOGIC_ANALYZER)
 }
 
 inline void Ch1Set()
 {
 #if defined(LOGIC_ANALYZER_CH1_GPIO_PINx) && defined(LOGIC_ANALYZER)
     H3GpioSet(LOGIC_ANALYZER_CH1_GPIO_PINx);
-#endif
+#endif // defined(LOGIC_ANALYZER_CH1_GPIO_PINx) && defined(LOGIC_ANALYZER)
 }
 
 inline void Ch2Clear()
 {
 #if defined(LOGIC_ANALYZER_CH2_GPIO_PINx) && defined(LOGIC_ANALYZER)
     H3GpioClr(LOGIC_ANALYZER_CH2_GPIO_PINx);
-#endif
+#endif // defined(LOGIC_ANALYZER_CH2_GPIO_PINx) && defined(LOGIC_ANALYZER)
 }
 
 inline void Ch2Set()
 {
 #if defined(LOGIC_ANALYZER_CH2_GPIO_PINx) && defined(LOGIC_ANALYZER)
     H3GpioSet(LOGIC_ANALYZER_CH2_GPIO_PINx);
-#endif
+#endif // defined(LOGIC_ANALYZER_CH2_GPIO_PINx) && defined(LOGIC_ANALYZER)
 }
 
 inline void Ch3Clear()
 {
 #if defined(LOGIC_ANALYZER_CH3_GPIO_PINx) && defined(LOGIC_ANALYZER)
     H3GpioClr(LOGIC_ANALYZER_CH3_GPIO_PINx);
-#endif
+#endif // defined(LOGIC_ANALYZER_CH3_GPIO_PINx) && defined(LOGIC_ANALYZER)
 }
 
 inline void Ch3Set()
 {
 #if defined(LOGIC_ANALYZER_CH3_GPIO_PINx) && defined(LOGIC_ANALYZER)
     H3GpioSet(LOGIC_ANALYZER_CH3_GPIO_PINx);
-#endif
+#endif // defined(LOGIC_ANALYZER_CH3_GPIO_PINx) && defined(LOGIC_ANALYZER)
 }
 
 inline void Ch4Clear()
 {
 #if defined(LOGIC_ANALYZER_CH4_GPIO_PINx) && defined(LOGIC_ANALYZER)
     H3GpioClr(LOGIC_ANALYZER_CH4_GPIO_PINx);
-#endif
+#endif // defined(LOGIC_ANALYZER_CH4_GPIO_PINx) && defined(LOGIC_ANALYZER)
 }
 
 inline void Ch4Set()
 {
 #if defined(LOGIC_ANALYZER_CH4_GPIO_PINx) && defined(LOGIC_ANALYZER)
     H3GpioSet(LOGIC_ANALYZER_CH4_GPIO_PINx);
-#endif
+#endif // defined(LOGIC_ANALYZER_CH4_GPIO_PINx) && defined(LOGIC_ANALYZER)
 }
 
 inline void Ch5Clear()
 {
 #if defined(LOGIC_ANALYZER_CH5_GPIO_PINx) && defined(LOGIC_ANALYZER)
     H3GpioClr(LOGIC_ANALYZER_CH5_GPIO_PINx);
-#endif
+#endif // defined(LOGIC_ANALYZER_CH5_GPIO_PINx) && defined(LOGIC_ANALYZER)
 }
 
 inline void Ch5Set()
 {
 #if defined(LOGIC_ANALYZER_CH5_GPIO_PINx) && defined(LOGIC_ANALYZER)
     H3GpioSet(LOGIC_ANALYZER_CH5_GPIO_PINx);
-#endif
+#endif // defined(LOGIC_ANALYZER_CH5_GPIO_PINx) && defined(LOGIC_ANALYZER)
 }
 
 inline void Ch6Clear()
 {
 #if defined(LOGIC_ANALYZER_CH6_GPIO_PINx) && defined(LOGIC_ANALYZER)
     H3GpioClr(LOGIC_ANALYZER_CH6_GPIO_PINx);
-#endif
+#endif // defined(LOGIC_ANALYZER_CH6_GPIO_PINx) && defined(LOGIC_ANALYZER)
 }
 
 inline void Ch6Set()
 {
 #if defined(LOGIC_ANALYZER_CH6_GPIO_PINx) && defined(LOGIC_ANALYZER)
     H3GpioSet(LOGIC_ANALYZER_CH6_GPIO_PINx);
-#endif
+#endif // defined(LOGIC_ANALYZER_CH6_GPIO_PINx) && defined(LOGIC_ANALYZER)
 }
 
 inline void Ch7Clear()
 {
 #if defined(LOGIC_ANALYZER_CH7_GPIO_PINx) && defined(LOGIC_ANALYZER)
     H3GpioClr(LOGIC_ANALYZER_CH7_GPIO_PINx);
-#endif
+#endif // defined(LOGIC_ANALYZER_CH7_GPIO_PINx) && defined(LOGIC_ANALYZER)
 }
 
 inline void Ch7Set()
 {
 #if defined(LOGIC_ANALYZER_CH7_GPIO_PINx) && defined(LOGIC_ANALYZER)
     H3GpioSet(LOGIC_ANALYZER_CH7_GPIO_PINx);
-#endif
+#endif // defined(LOGIC_ANALYZER_CH7_GPIO_PINx) && defined(LOGIC_ANALYZER)
 }
 } // namespace logic_analyzer
 
-#endif /* LOGIC_ANALYZER_H_ */
+#endif // LOGIC_ANALYZER_H_

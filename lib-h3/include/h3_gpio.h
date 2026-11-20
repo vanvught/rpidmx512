@@ -150,7 +150,7 @@ enum H3_PG_SELECT {
 
 #ifdef __cplusplus
 extern "C" {
-#endif
+#endif // __cplusplus
 
 extern void H3GpioFsel(uint32_t gpio, uint32_t fsel);
 extern void H3GpioSetPud(uint32_t gpio, gpio_pull_t pull);
@@ -245,6 +245,6 @@ inline void H3GpioWrite(uint32_t pin, uint32_t value) {
 
 #ifdef __cplusplus
 }
-#endif
+#endif // __cplusplus
 
-#endif  // H3_GPIO_H_
+#endif // H3_GPIO_H_

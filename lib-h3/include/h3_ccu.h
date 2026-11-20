@@ -122,12 +122,12 @@ typedef enum H3_CCU_PLL {
 
 #ifdef __cplusplus
 extern "C" {
-#endif
+#endif // __cplusplus
 
 extern uint32_t h3_ccu_get_pll_rate(ccu_pll_t);
 
 #ifdef __cplusplus
 }
-#endif
+#endif // __cplusplus
 
-#endif /* H3_CCU_H_ */
+#endif // H3_CCU_H_

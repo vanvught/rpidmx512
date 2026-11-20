@@ -28,7 +28,7 @@
 
 #if !defined(ORANGE_PI)
 # error This file should not be included
-#endif
+#endif // ORANGE_PI
 
 #include "h3_gpio.h"
 
@@ -70,4 +70,4 @@ typedef enum H3_BOARD_OPI_ZERO {
 #define FT8XX_LCD_CS_GPIO	GPIO_EXT_22
 #define FT8XX_LCD_INT_GPIO	GPIO_EXT_12
 
-#endif /* H3_OPI_ZERO_H_ */
+#endif // H3_OPI_ZERO_H_

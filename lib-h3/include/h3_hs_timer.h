@@ -34,4 +34,4 @@ inline uint32_t h3_hs_timer_lo_us() {
 	return ~(H3_HS_TIMER->CURNT_LO / 100);
 }
 
-#endif /* H3_HS_TIMER_H_ */
+#endif // H3_HS_TIMER_H_

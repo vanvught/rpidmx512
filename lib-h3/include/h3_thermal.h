@@ -36,4 +36,4 @@ void h3_thermal_setshut(int);
 int h3_thermal_getalarm();
 void h3_thermal_setalarm(int);
 
-#endif /* H3_THERMAL_H_ */
+#endif // H3_THERMAL_H_

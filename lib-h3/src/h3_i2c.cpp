@@ -30,15 +30,15 @@
 #pragma GCC optimize("O2")
 #else
 #pragma GCC optimize("O3")
-#endif
-#endif
-#endif
+#endif // CONFIG_I2C_OPTIMIZE_O2
+#endif // defined(CONFIG_I2C_OPTIMIZE_O2) || defined(CONFIG_I2C_OPTIMIZE_O3)
+#endif // defined(__GNUC__) && !defined(__clang__)
 
 #include <cstdint>
 #include <cassert>
 #ifndef NDEBUG
 #include <cstdio>
-#endif
+#endif // NDEBUG
 
 #include "h3.h"
 #include "h3_ccu.h"
@@ -86,7 +86,7 @@ static inline void _cc_write_reg(const uint32_t clk_n, const uint32_t clk_m) {
     uint32_t value = EXT_I2C->CC;
 #ifndef NDEBUG
     printf("%s: clk_n = %d, clk_m = %d\n", __FUNCTION__, clk_n, clk_m);
-#endif
+#endif // NDEBUG
     value &= static_cast<uint32_t>(~(CC_CLK_M | CC_CLK_N));
     value |= ((clk_n << CLK_N_SHIFT) | (clk_m << CLK_M_SHIFT));
     EXT_I2C->CC = value;
@@ -370,7 +370,7 @@ void __attribute__((cold)) H3I2cBegin() {
     H3_CCU->BUS_CLK_GATING3 |= CCU_BUS_CLK_GATING3_TWI1;
 #else
 #error Unsupported I2C device configured
-#endif
+#endif // (EXT_I2C_NUMBER == 0)
 
     EXT_I2C->CTL = 0x40;
     EXT_I2C->EFR = 0;
@@ -388,7 +388,7 @@ void __attribute__((cold)) H3I2cBegin() {
     printf("EXT_I2C_SDA=%d\n", EXT_I2C_SDA);
     DEBUG_PRINTF("EXT_I2C->CTL=%p", EXT_I2C->CTL);
     DEBUG_PRINTF("EXT_I2C->CLK=%p", EXT_I2C->CC);
-#endif
+#endif // NDEBUG
 }
 
 void __attribute__((cold)) H3I2cEnd() {
@@ -398,7 +398,7 @@ void __attribute__((cold)) H3I2cEnd() {
 #elif (EXT_I2C_NUMBER == 1)
     H3_CCU->BUS_CLK_GATING3 &= ~CCU_BUS_CLK_GATING3_TWI1;
     H3_CCU->BUS_SOFT_RESET4 &= ~CCU_BUS_SOFT_RESET4_TWI1;
-#endif
+#endif // (EXT_I2C_NUMBER == 0)
 
     H3GpioFsel(EXT_I2C_SCL, GPIO_FSEL_DISABLE);
     H3GpioFsel(EXT_I2C_SDA, GPIO_FSEL_DISABLE);
@@ -410,7 +410,7 @@ uint8_t H3I2cWrite(const char* buffer, uint32_t data_length) {
     if (ret) {
         printf("ret=%d\n", ret);
     }
-#endif
+#endif // NDEBUG
     return static_cast<uint8_t>(-ret);
 }
 
@@ -420,7 +420,7 @@ uint8_t H3I2cRead(char* buffer, uint32_t data_length) {
     if (ret) {
         printf("ret=%d\n", ret);
     }
-#endif
+#endif // NDEBUG
     return static_cast<uint8_t>(-ret);
 }
 

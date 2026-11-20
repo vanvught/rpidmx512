@@ -32,15 +32,15 @@
 #   pragma GCC diagnostic push
 // error: compound assignment with 'volatile'-qualified left operand is deprecated
 #   pragma GCC diagnostic ignored "-Wvolatile"
-#  endif
-# endif
-#endif
+#endif // __cplusplus > 201402
+#endif // __cplusplus
+#endif // defined(__GNUC__) && !defined(__clang__)
 
 #ifdef __cplusplus
 # define _CAST(x)	reinterpret_cast<x>
 #else
 # define _CAST(x)	(x)
-#endif
+#endif // __cplusplus
 
 #define MEGABYTE				0x100000
 
@@ -56,7 +56,7 @@
 # define H3_MEM_FB_SIZE		(32 * MEGABYTE)
 #else
 # define H3_MEM_FB_SIZE		0
-#endif
+#endif // defined (ORANGE_PI_ONE)
 
 #define H3_SRAM_A1_BASE			0x00000000
 #define H3_SRAM_A1_SIZE	(64 * 1024)
@@ -182,7 +182,7 @@ typedef enum T_H3_IRQn {
 # define	__I		volatile		///< defines 'read only' permissions
 #else
 # define	__I		volatile const	///< defines 'read only' permissions
-#endif
+#endif // __cplusplus
 
 #define		__O		volatile		///< defines 'write only' permissions
 #define		__IO	volatile		///< defines 'read / write' permissions
@@ -795,7 +795,7 @@ typedef struct T_H3_HDMI_PHY {
 
 #ifdef __cplusplus
 extern "C" {
-#endif
+#endif // __cplusplus
 
 uint32_t h3_get_dram_size();
 extern void *h3_memcpy(void *__restrict__ dest, void const *__restrict__ src, size_t n);
@@ -803,8 +803,8 @@ extern void h3_dump_memory_mapping();
 
 #ifdef __cplusplus
 }
-#endif
-#endif
+#endif // __cplusplus
+#endif // __ASSEMBLY__
 
 #define GIC_DISTRIBUTOR_BASE	H3_GIC_DIST_BASE
 #define GIC_INTERFACE_BASE		H3_GIC_CPUIF_BASE
@@ -815,15 +815,15 @@ extern void h3_dump_memory_mapping();
 # pragma GCC diagnostic ignored "-Wsign-conversion"
 # ifdef __cplusplus
 #  pragma GCC diagnostic ignored "-Wold-style-cast"
-# endif
-#endif
+#endif // __cplusplus
+#endif // defined(__GNUC__) && !defined(__clang__)
 #include "core_ca.h"
 #ifdef __cplusplus
 extern "C" {
-#endif
+#endif // __cplusplus
 #include "irq_ctrl.h"
 #ifdef __cplusplus
 }
-#endif
+#endif // __cplusplus
 
-#endif /* H3_H_ */
+#endif // H3_H_

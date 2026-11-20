@@ -71,4 +71,4 @@ struct display_timing {
 	bool hdmi_monitor; 					/* is hdmi monitor? */
 };
 
-#endif /* _INCLUDE_DISPLAY_TIMING_H_ */
+#endif // INCLUDE_DISPLAY_TIMING_H_

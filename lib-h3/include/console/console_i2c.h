@@ -28,6 +28,6 @@
 
 #if !defined(CONSOLE_I2C)
 #error File should not be included
-#endif
+#endif // CONSOLE_I2C
 
 #endif // CONSOLE_CONSOLE_I2C_H_

@@ -186,4 +186,4 @@ typedef struct T_H3_DE2_CSC {
 	#define H3_DE2_UI_FORMAT_XRGB_8888		4U
 	#define H3_DE2_UI_FORMAT_RGB_565		10U
 
-#endif /* INCLUDE_H3_DE2_H_ */
+#endif // INCLUDE_H3_DE2_H_
