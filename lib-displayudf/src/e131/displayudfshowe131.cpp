@@ -24,16 +24,12 @@
  */
 
 #include <cstdint>
-#include <algorithm>
 
 #include "displayudf.h"
 #include "e131bridge.h"
 #include "dmxnode.h"
 #include "displayudf_debug.h"
 #include "dmxnode_outputtype.h"
-#if defined(DMXNODE_OUTPUT_DMX)
-#include "dmx.h"
-#endif
 
 void DisplayUdf::ShowE131Bridge() {
 #if defined(DMX_MAX_PORTS)
@@ -48,7 +44,7 @@ void DisplayUdf::ShowE131Bridge() {
         for (uint32_t config_port_index = 0; config_port_index < dmxnode::kConfigPortCount; config_port_index++) {
             const auto kPortIndex = config_port_index + dmxnode::kDmxportOffset;
 
-            if (kPortIndex >= std::min(static_cast<uint32_t>(4), dmxnode::kMaxPorts)) {
+            if (kPortIndex >=std::min(static_cast<uint32_t>(4), dmxnode::kMaxPorts)) {
                 break;
             }
 
