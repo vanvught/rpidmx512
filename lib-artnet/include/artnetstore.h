@@ -31,7 +31,7 @@
 #include "artnet.h"
 #include "artnetnode.h"
 #include "dmxnode.h"
-#include "common/utils/utils_port.h"
+#include "common/utils/utils_bitfield.h"
 #include "configstore.h"
 #include "firmware/debug/debug_debug.h"
 
@@ -44,14 +44,14 @@ inline void SaveUniverse(uint32_t port_index) {
     uint16_t universe;
 
     if (ArtNetNode::Get()->GetPortAddress(port_index, universe)) {
-#if defined(CONFIG_DMXNODE_DMX_PORT_OFFSET)
+#ifdef CONFIG_DMXNODE_DMX_PORT_OFFSET
         if (port_index >= CONFIG_DMXNODE_DMX_PORT_OFFSET) {
             port_index -= CONFIG_DMXNODE_DMX_PORT_OFFSET;
         } else {
             DEBUG_EXIT();
             return;
         }
-#endif
+#endif // CONFIG_DMXNODE_DMX_PORT_OFFSET
 
         DEBUG_PRINTF("port_index=%u", static_cast<unsigned>(port_index));
 
@@ -63,13 +63,13 @@ inline void SaveUniverse(uint32_t port_index) {
 #if defined(__GNUC__) && !defined(__clang__) && (__GNUC__ >= 13)
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wdangling-pointer"
-#endif
+#endif // defined(__GNUC__) && !defined(__clang__) && (__GNUC__ >= 13)
 
         DEBUG_PRINTF("port_index=%u, universe=%u", static_cast<unsigned>(port_index), static_cast<unsigned>(universe));
 
 #if defined(__GNUC__) && !defined(__clang__) && (__GNUC__ >= 13)
 #pragma GCC diagnostic pop
-#endif
+#endif // defined(__GNUC__) && !defined(__clang__) && (__GNUC__ >= 13)
 
         ConfigStore::Instance().DmxNodeUpdateIndexed(&common::store::DmxNode::universe, port_index, universe);
     }
@@ -88,14 +88,14 @@ inline void SaveShortName(uint32_t port_index, const char* short_name) {
     DEBUG_ENTRY();
     DEBUG_PRINTF("%u, %s", static_cast<unsigned>(port_index), short_name);
 
-#if defined(CONFIG_DMXNODE_DMX_PORT_OFFSET)
+#ifdef CONFIG_DMXNODE_DMX_PORT_OFFSET
     if (port_index >= CONFIG_DMXNODE_DMX_PORT_OFFSET) {
         port_index -= CONFIG_DMXNODE_DMX_PORT_OFFSET;
     } else {
         DEBUG_EXIT();
         return;
     }
-#endif
+#endif // CONFIG_DMXNODE_DMX_PORT_OFFSET
 
     DEBUG_PRINTF("port_index=%u", static_cast<unsigned>(port_index));
 
@@ -119,14 +119,14 @@ inline void SaveDirection(uint32_t port_index, dmxnode::Direction direction) {
     DEBUG_ENTRY();
     DEBUG_PRINTF("%u, %u", static_cast<unsigned>(port_index), static_cast<unsigned>(direction));
 
-#if defined(CONFIG_DMXNODE_DMX_PORT_OFFSET)
+#ifdef CONFIG_DMXNODE_DMX_PORT_OFFSET
     if (port_index >= CONFIG_DMXNODE_DMX_PORT_OFFSET) {
         port_index -= CONFIG_DMXNODE_DMX_PORT_OFFSET;
     } else {
         DEBUG_EXIT();
         return;
     }
-#endif
+#endif // CONFIG_DMXNODE_DMX_PORT_OFFSET
 
     DEBUG_PRINTF("port_index=%u", static_cast<unsigned>(port_index));
 
@@ -137,7 +137,7 @@ inline void SaveDirection(uint32_t port_index, dmxnode::Direction direction) {
 
     auto direction_store = ConfigStore::Instance().DmxNodeGet(&common::store::DmxNode::direction);
 
-    common::PortSet<dmxnode::Direction>(port_index, direction, direction_store);
+    common::Set2BitField<dmxnode::Direction>(port_index, direction, direction_store);
 
     ConfigStore::Instance().DmxNodeUpdate(&common::store::DmxNode::direction, direction_store);
 
@@ -148,14 +148,14 @@ inline void SaveMergeMode(uint32_t port_index, dmxnode::MergeMode merge_mode) {
     DEBUG_ENTRY();
     DEBUG_PRINTF("%u, %u", static_cast<unsigned>(port_index), static_cast<unsigned>(merge_mode));
 
-#if defined(CONFIG_DMXNODE_DMX_PORT_OFFSET)
+#ifdef CONFIG_DMXNODE_DMX_PORT_OFFSET
     if (port_index >= CONFIG_DMXNODE_DMX_PORT_OFFSET) {
         port_index -= CONFIG_DMXNODE_DMX_PORT_OFFSET;
     } else {
         DEBUG_EXIT();
         return;
     }
-#endif
+#endif // CONFIG_DMXNODE_DMX_PORT_OFFSET
 
     DEBUG_PRINTF("port_index=%u", static_cast<unsigned>(port_index));
 
@@ -166,7 +166,7 @@ inline void SaveMergeMode(uint32_t port_index, dmxnode::MergeMode merge_mode) {
 
     auto merge_mode_store = ConfigStore::Instance().DmxNodeGet(&common::store::DmxNode::merge_mode);
 
-    common::PortSet<dmxnode::MergeMode>(port_index, merge_mode, merge_mode_store);
+    common::Set2BitField<dmxnode::MergeMode>(port_index, merge_mode, merge_mode_store);
 
     ConfigStore::Instance().DmxNodeUpdate(&common::store::DmxNode::merge_mode, merge_mode_store);
 
@@ -177,14 +177,14 @@ inline void SaveProtocol(uint32_t port_index, artnet::PortProtocol port_protocol
     DEBUG_ENTRY();
     DEBUG_PRINTF("port_index=%u, portProtocol=%u", static_cast<unsigned>(port_index), static_cast<unsigned>(port_protocol));
 
-#if defined(CONFIG_DMXNODE_DMX_PORT_OFFSET)
+#ifdef CONFIG_DMXNODE_DMX_PORT_OFFSET
     if (port_index >= CONFIG_DMXNODE_DMX_PORT_OFFSET) {
         port_index -= CONFIG_DMXNODE_DMX_PORT_OFFSET;
     } else {
         DEBUG_EXIT();
         return;
     }
-#endif
+#endif // CONFIG_DMXNODE_DMX_PORT_OFFSET
 
     DEBUG_PRINTF("port_index=%u", static_cast<unsigned>(port_index));
 
@@ -195,7 +195,7 @@ inline void SaveProtocol(uint32_t port_index, artnet::PortProtocol port_protocol
 
     uint16_t protocol_store = ConfigStore::Instance().DmxNodeGet(&common::store::DmxNode::protocol);
 
-    common::PortSet<artnet::PortProtocol>(port_index, port_protocol, protocol_store);
+    common::Set2BitField<artnet::PortProtocol>(port_index, port_protocol, protocol_store);
 
     ConfigStore::Instance().DmxNodeUpdate(&common::store::DmxNode::protocol, protocol_store);
 
@@ -206,14 +206,14 @@ inline void SaveOutputStyle(uint32_t port_index, dmxnode::OutputStyle output_sty
     DEBUG_ENTRY();
     DEBUG_PRINTF("port_index=%u, output_style=%u", static_cast<unsigned>(port_index), static_cast<unsigned>(output_style));
 
-#if defined(CONFIG_DMXNODE_DMX_PORT_OFFSET)
+#ifdef CONFIG_DMXNODE_DMX_PORT_OFFSET
     if (port_index >= CONFIG_DMXNODE_DMX_PORT_OFFSET) {
         port_index -= CONFIG_DMXNODE_DMX_PORT_OFFSET;
     } else {
         DEBUG_EXIT();
         return;
     }
-#endif
+#endif // CONFIG_DMXNODE_DMX_PORT_OFFSET
 
     DEBUG_PRINTF("port_index=%u", static_cast<unsigned>(port_index));
 
@@ -239,14 +239,14 @@ inline void SaveRdmEnabled(uint32_t port_index, bool is_enabled) {
     DEBUG_ENTRY();
     DEBUG_PRINTF("port_index=%u, is_enabled=%u", static_cast<unsigned>(port_index), static_cast<unsigned>(is_enabled));
 
-#if defined(CONFIG_DMXNODE_DMX_PORT_OFFSET)
+#ifdef CONFIG_DMXNODE_DMX_PORT_OFFSET
     if (port_index >= CONFIG_DMXNODE_DMX_PORT_OFFSET) {
         port_index -= CONFIG_DMXNODE_DMX_PORT_OFFSET;
     } else {
         DEBUG_EXIT();
         return;
     }
-#endif
+#endif // CONFIG_DMXNODE_DMX_PORT_OFFSET
 
     DEBUG_PRINTF("port_index=%u", static_cast<unsigned>(port_index));
 
@@ -257,7 +257,7 @@ inline void SaveRdmEnabled(uint32_t port_index, bool is_enabled) {
 
     auto rdm_store = ConfigStore::Instance().DmxNodeGet(&common::store::DmxNode::rdm);
 
-    common::PortSet<dmxnode::Rdm>(port_index, static_cast<dmxnode::Rdm>(is_enabled), rdm_store);
+    common::Set2BitField<dmxnode::Rdm>(port_index, static_cast<dmxnode::Rdm>(is_enabled), rdm_store);
 
     ConfigStore::Instance().DmxNodeUpdate(&common::store::DmxNode::rdm, rdm_store);
 
