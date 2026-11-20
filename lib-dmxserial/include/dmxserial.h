@@ -2,7 +2,7 @@
  * @file dmxserial.h
  *
  */
-/* Copyright (C) 2020-2025 by Arjan van Vught mailto:info@gd32-dmx.org
+/* Copyright (C) 2020-2026 by Arjan van Vught mailto:info@gd32-dmx.org
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -33,6 +33,7 @@
 #include "serial/serial.h"
 #include "uart.h"
 #include "dmxnode.h"
+#include "rdm_slotinfo.h"
 
 namespace DmxSerialDefaults {
 inline constexpr auto TYPE = serial::Type::kUart;
@@ -65,7 +66,8 @@ class DmxSerial final : public Serial {
     void Start(uint32_t port_index);
     void Stop(uint32_t port_index);
 
-    template <bool doUpdate> void SetData(uint32_t port_index, const uint8_t* pData, uint32_t length);
+    template <bool kDoUpdate>
+    void SetData(uint32_t port_index, const uint8_t* pData, uint32_t length);
 
     void Sync(uint32_t port_index);
     void Sync();
@@ -81,22 +83,22 @@ class DmxSerial final : public Serial {
 
     uint16_t GetDmxFootprint() { return dmxnode::kUniverseSize; }
 
-    bool GetSlotInfo([[maybe_unused]] uint16_t slot_offset, dmxnode::SlotInfo& slot_info) {
-        slot_info.type = 0x00;       // ST_PRIMARY
-        slot_info.category = 0x0001; // SD_INTENSITY
+    bool GetSlotInfo([[maybe_unused]] uint16_t slot_offset, rdm::slotinfo::SlotInfo& slot_info) {
+        slot_info.type = rdm::slotinfo::SlotType::kStPrimary;
+        slot_info.category = rdm::slotinfo::SlotDefinition::kSdIntensity;
         return true;
     }
 
     void Print();
 
-    uint32_t GetFilesCount() { return files_count_; }
+    [[nodiscard]] uint32_t GetFilesCount() const { return files_count_; }
 
     void EnableTFTP(bool enable_tftp);
 
     bool DeleteFile(int32_t file_number);
     bool DeleteFile(const char* file_number);
 
-    void Input(const uint8_t* pBuffer, uint32_t size, uint32_t from_ip, uint16_t from_port);
+    void Input(const uint8_t* buffer, uint32_t size, uint32_t from_ip, uint16_t from_port);
 
     static bool FileNameCopyTo(char* file_name, uint32_t length, int32_t file_number);
     static bool CheckFileName(const char* file_name, int32_t& file_number);
@@ -105,11 +107,10 @@ class DmxSerial final : public Serial {
 
    private:
     void ScanDirectory();
-    void Update(const uint8_t* pData, uint32_t length);
+    void Update(const uint8_t* data, uint32_t length);
 
-    void static StaticCallbackFunction(const uint8_t* pBuffer, uint32_t size, uint32_t from_ip, uint16_t from_port) { s_this->Input(pBuffer, size, from_ip, from_port); }
+    void static StaticCallbackFunction(const uint8_t* buffer, uint32_t size, uint32_t from_ip, uint16_t from_port) { s_this->Input(buffer, size, from_ip, from_port); }
 
-   private:
     uint32_t files_count_{0};
     int32_t m_aFileIndex[DmxSerialFile::MAX_NUMBER];
     int32_t handle_{-1};
