@@ -98,11 +98,10 @@ SparkFunDmx::~SparkFunDmx() {
 
 void SparkFunDmx::Start([[maybe_unused]] uint32_t port_index) {
     DEBUG_ENTRY();
-    ;
 
-    for (uint32_t i = 0; i < common::store::l6470dmx::kMaxMotors; i++) {
-        if (l6470dmx_modes_[i] != nullptr) {
-            l6470dmx_modes_[i]->Start();
+    for (auto& l6470dmx_mode : l6470dmx_modes_) {
+        if (l6470dmx_mode != nullptr) {
+            l6470dmx_mode->Start();
         }
     }
 
@@ -112,9 +111,9 @@ void SparkFunDmx::Start([[maybe_unused]] uint32_t port_index) {
 void SparkFunDmx::Stop([[maybe_unused]] uint32_t port_index) {
     DEBUG_ENTRY();
 
-    for (uint32_t i = 0; i < common::store::l6470dmx::kMaxMotors; i++) {
-        if (l6470dmx_modes_[i] != nullptr) {
-            l6470dmx_modes_[i]->Stop();
+    for (auto& l6470dmx_mode : l6470dmx_modes_) {
+        if (l6470dmx_mode != nullptr) {
+            l6470dmx_mode->Stop();
         }
     }
 
@@ -123,7 +122,7 @@ void SparkFunDmx::Stop([[maybe_unused]] uint32_t port_index) {
 
 void SparkFunDmx::ReadConfigFiles() {
     DEBUG_ENTRY();
-#if !defined(H3)
+#ifndef H3
     m_bIsGlobalSpiCsSet = false;
 #else
     m_bIsGlobalSpiCsSet = true;
@@ -238,16 +237,13 @@ void SparkFunDmx::ReadConfigFiles() {
 #ifndef NDEBUG
                     printf("SlotInfo slots: %u\n", static_cast<unsigned>(kMaxSlots));
 #endif
-                    slotinfo_[i] = new dmxnode::SlotInfo[kMaxSlots];
+                    slotinfo_[i] = new rdm::slotinfo::SlotInfo[kMaxSlots];
                     assert(slotinfo_[i] != nullptr);
 
                     for (uint32_t j = 0; j < kMaxSlots; j++) {
                         //                       m_pModeParams[i]->GetSlotInfo(j, slotinfo_[i][j]);
 #ifndef NDEBUG
-                        printf(" Slot:%u %2x:%4x\n", 
-							static_cast<unsigned>(j), 
-							static_cast<unsigned>(slotinfo_[i][j].type), 
-							static_cast<unsigned>(slotinfo_[i][j].category));
+                        printf(" Slot:%u %2x:%4x\n", static_cast<unsigned>(j), static_cast<unsigned>(slotinfo_[i][j].type), static_cast<unsigned>(slotinfo_[i][j].category));
 #endif
                     }
                 } else {
@@ -301,7 +297,7 @@ void SparkFunDmx::ReadConfigFiles() {
     DEBUG_EXIT();
 }
 
-template <bool doUpdate> 
+template <bool kDoUpdate>
 void SparkFunDmx::SetData(uint32_t port_index, const uint8_t* data, uint32_t length) {
     // delegate to single function
     SetDataImpl(port_index, data, length);
@@ -382,7 +378,7 @@ bool SparkFunDmx::SetDmxStartAddress(uint16_t dmx_start_address) {
     return true;
 }
 
-bool SparkFunDmx::GetSlotInfo(uint16_t slot_offset, dmxnode::SlotInfo& slot_info) {
+bool SparkFunDmx::GetSlotInfo(uint16_t slot_offset, rdm::slotinfo::SlotInfo& slot_info) {
     DEBUG_ENTRY();
 
     if (slot_offset > dmx_footprint_) {
@@ -419,7 +415,7 @@ void SparkFunDmx::Print() {
 
                 printf(" SlotInfo: ");
                 for (uint32_t j = 0; j < l6470dmx_modes_[i]->GetDmxFootPrint(); j++) {
-                    printf("%.2x:%.4x ", slotinfo_[i][j].type, slotinfo_[i][j].category);
+                    printf("%.2x:%.4x ", static_cast<unsigned>(slotinfo_[i][j].type), static_cast<unsigned>(slotinfo_[i][j].category));
                 }
                 puts("");
             }

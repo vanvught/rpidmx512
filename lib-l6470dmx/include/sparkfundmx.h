@@ -2,7 +2,7 @@
  * @file sparkfundmx.h
  *
  */
-/* Copyright (C) 2017-2025 by Arjan van Vught mailto:info@gd32-dmx.org
+/* Copyright (C) 2017-2026 by Arjan van Vught mailto:info@gd32-dmx.org
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -30,11 +30,10 @@
 
 #include "configurationstore.h"
 #include "l6470dmxmodes.h"
-#include "dmxnode.h"
+#include "rdm_slotinfo.h"
 #include "autodriver.h"
 
-class SparkFunDmx
-{
+class SparkFunDmx {
    public:
     SparkFunDmx();
     ~SparkFunDmx();
@@ -42,7 +41,8 @@ class SparkFunDmx
     void Start(uint32_t port_index);
     void Stop(uint32_t port_index);
 
-    template <bool doUpdate> void SetData(uint32_t port_index, const uint8_t* data, uint32_t length);
+    template <bool doUpdate>
+    void SetData(uint32_t port_index, const uint8_t* data, uint32_t length);
 
     void Sync(uint32_t port_index);
     void Sync();
@@ -53,51 +53,44 @@ class SparkFunDmx
 
     // RDM
     bool SetDmxStartAddress(uint16_t dmx_start_address);
-    uint16_t GetDmxStartAddress() { return dmx_start_address_; }
+    uint16_t GetDmxStartAddress() const { return dmx_start_address_; }
 
-    uint16_t GetDmxFootprint() { return dmx_footprint_; }
+    uint16_t GetDmxFootprint() const { return dmx_footprint_; }
 
-    bool GetSlotInfo(uint16_t nSlotOffset, dmxnode::SlotInfo& tSlotInfo);
+    bool GetSlotInfo(uint16_t slot_offset, rdm::slotinfo::SlotInfo& slot_info);
 
     //
-    void SetGlobalSpiCs(uint8_t nSpiCs)
-    {
+    void SetGlobalSpiCs(uint8_t nSpiCs) {
         m_nGlobalSpiCs = nSpiCs;
         m_bIsGlobalSpiCsSet = true;
     }
 
-    void SetGlobalResetPin(uint8_t nResetPin)
-    {
+    void SetGlobalResetPin(uint8_t nResetPin) {
         m_nGlobalResetPin = nResetPin;
         m_bIsGlobalResetSet = true;
     }
 
-    void SetGlobalBusyPin(uint8_t nBusyPin)
-    {
+    void SetGlobalBusyPin(uint8_t nBusyPin) {
         m_nGlobalBusyPin = nBusyPin;
         m_bIsGlobalBusyPinSet = true;
     }
 
-    void SetLocalPosition(uint8_t nPosition)
-    {
+    void SetLocalPosition(uint8_t nPosition) {
         m_nLocalPosition = nPosition;
         m_bIsLocalPositionSet = true;
     }
 
-    void SetLocalSpiCs(uint8_t nSpiCs)
-    {
+    void SetLocalSpiCs(uint8_t nSpiCs) {
         m_nLocalSpiCs = nSpiCs;
         m_bIsLocalSpiCsSet = true;
     }
 
-    void SetLocalResetPin(uint8_t nResetPin)
-    {
+    void SetLocalResetPin(uint8_t nResetPin) {
         m_nLocalResetPin = nResetPin;
         m_bIsLocalResetSet = true;
     }
 
-    void SetLocalBusyPin(uint8_t nBusyPin)
-    {
+    void SetLocalBusyPin(uint8_t nBusyPin) {
         m_nLocalBusyPin = nBusyPin;
         m_bIsLocalBusyPinSet = true;
     }
@@ -107,10 +100,10 @@ class SparkFunDmx
    private:
     void SetDataImpl(uint32_t port_index, const uint8_t* data, uint32_t length);
 
-   private:
+
     AutoDriver* autodriver_[common::store::l6470dmx::kMaxMotors];
     L6470DmxModes* l6470dmx_modes_[common::store::l6470dmx::kMaxMotors];
-    dmxnode::SlotInfo* slotinfo_[common::store::l6470dmx::kMaxMotors];
+    rdm::slotinfo::SlotInfo* slotinfo_[common::store::l6470dmx::kMaxMotors];
 
     uint8_t m_nGlobalSpiCs;
     uint8_t m_nGlobalResetPin;
@@ -134,4 +127,4 @@ class SparkFunDmx
     uint16_t dmx_footprint_{0};
 };
 
-#endif  // SPARKFUNDMX_H_
+#endif // SPARKFUNDMX_H_

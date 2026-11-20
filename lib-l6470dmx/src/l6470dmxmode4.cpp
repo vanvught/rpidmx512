@@ -31,7 +31,7 @@
 #include "common/utils/utils_flags.h"
 #include "l6470dmxmode4.h"
 #include "l6470.h"
-#include "firmware/debug/debug_debug.h"
+#include "l6470dmx_debug.h"
 
 L6470DmxMode4::L6470DmxMode4(L6470* l6470, uint32_t motor_index) : l6470_(l6470), motor_index_(motor_index) {
     DEBUG_ENTRY();
@@ -96,7 +96,7 @@ void L6470DmxMode4::HandleBusy() {
     DEBUG_ENTRY();
 
     if (l6470_->busyCheck()) {
-#ifndef NDEBUG
+#ifdef DEBUG_L6470DMX
         printf("\t\t\tBusy!\n");
 #endif
         l6470_->softStop();
@@ -121,25 +121,25 @@ void L6470DmxMode4::Data(const uint8_t* data) {
 
     const auto kSteps = static_cast<int32_t>(static_cast<float>(data[0]) * steps_);
     bool is_rev;
-#ifndef NDEBUG
+#ifdef DEBUG_L6470DMX
     int32_t difference;
 #endif
 
     if (was_busy_) {
         auto current_position = l6470_->getPos();
         is_rev = current_position > kSteps;
-#ifndef NDEBUG
+#ifdef DEBUG_L6470DMX
         printf("\t\t\tCurrent position=%d\n", current_position);
         difference = kSteps - current_position;
 #endif
     } else {
         is_rev = previous_data_ > data[0];
-#ifndef NDEBUG
+#ifdef DEBUG_L6470DMX
         difference = data[0] - previous_data_;
 #endif
     }
 
-#ifndef NDEBUG
+#ifdef DEBUG_L6470DMX
     printf("\t\t\tm_fSteps=%f, steps=%d, data[0]=%d, nDifference=%d [%s]\n", steps_, static_cast<int>(kSteps), data[0], difference, is_rev ? "L6470_DIR_REV" : "L6470_DIR_FWD");
 #endif
 

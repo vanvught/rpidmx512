@@ -26,6 +26,7 @@
 #include <cstdint>
 #include <cstdio>
 #include <cassert>
+#include <utility>
 
 #include "l6470.h"
 #include "l6470dmxmodes.h"
@@ -37,18 +38,15 @@
 #include "l6470dmxmode5.h"
 #include "l6470dmxmode6.h"
 #include "dmxnode.h"
- #include "firmware/debug/debug_debug.h"
+#include "l6470dmx_debug.h"
 
-L6470DmxModes::L6470DmxModes(TL6470DmxModes dmxmode, uint16_t dmx_start_address, L6470* l6470, uint32_t motor_index)
-    : dmxmode_(dmxmode), dmx_start_address_(dmx_start_address)
-{
-    DEBUG_ENTRY();;
+L6470DmxModes::L6470DmxModes(TL6470DmxModes dmxmode, uint16_t dmx_start_address, L6470* l6470, uint32_t motor_index) : dmxmode_(dmxmode), dmx_start_address_(dmx_start_address) {
+    DEBUG_ENTRY();
 
     assert(dmx_start_address <= dmxnode::kUniverseSize);
     assert(l6470 != nullptr);
 
-    switch (dmxmode)
-    {
+    switch (dmxmode) {
         case L6470DMXMODE0:
             l6470_dmxmode_ = new L6470DmxMode0(l6470);
             dmx_footprint_ = L6470DmxMode0::GetDmxFootPrint();
@@ -83,26 +81,23 @@ L6470DmxModes::L6470DmxModes(TL6470DmxModes dmxmode, uint16_t dmx_start_address,
 
     assert(l6470_dmxmode_ != nullptr);
 
-    if (l6470_dmxmode_ != nullptr)
-    {
+    if (l6470_dmxmode_ != nullptr) {
         motor_number_ = static_cast<uint8_t>(l6470->GetMotorNumber());
         assert(motor_number_ != motor_index);
 
         dmx_data_ = new uint8_t[dmx_footprint_];
         assert(dmx_data_ != nullptr);
 
-        for (int i = 0; i < dmx_footprint_; i++)
-        {
+        for (int i = 0; i < dmx_footprint_; i++) {
             dmx_data_[i] = 0;
         }
     }
 
-    DEBUG_EXIT();;
+    DEBUG_EXIT();
 }
 
-L6470DmxModes::~L6470DmxModes()
-{
-    DEBUG_ENTRY();;
+L6470DmxModes::~L6470DmxModes() {
+    DEBUG_ENTRY();
 
     delete[] dmx_data_;
     dmx_data_ = nullptr;
@@ -110,31 +105,27 @@ L6470DmxModes::~L6470DmxModes()
     delete l6470_dmxmode_;
     l6470_dmxmode_ = nullptr;
 
-    DEBUG_EXIT();;
+    DEBUG_EXIT();
 }
 
-void L6470DmxModes::InitSwitch()
-{
-    DEBUG_ENTRY();;
+void L6470DmxModes::InitSwitch() {
+    DEBUG_ENTRY();
 
     l6470_dmxmode_->InitSwitch();
 
     DEBUG_EXIT();
 }
 
-void L6470DmxModes::InitPos()
-{
-    DEBUG_ENTRY();;
+void L6470DmxModes::InitPos() {
+    DEBUG_ENTRY();
 
     l6470_dmxmode_->InitPos();
 
     DEBUG_EXIT();
 }
 
-uint16_t L6470DmxModes::GetDmxFootPrintMode(uint32_t mode)
-{
-    switch (mode)
-    {
+uint16_t L6470DmxModes::GetDmxFootPrintMode(uint32_t mode) {
+    switch (mode) {
         case L6470DMXMODE0:
             return L6470DmxMode0::GetDmxFootPrint();
             break;
@@ -162,12 +153,10 @@ uint16_t L6470DmxModes::GetDmxFootPrintMode(uint32_t mode)
     }
 }
 
-void L6470DmxModes::Start()
-{
-    DEBUG_ENTRY();;
+void L6470DmxModes::Start() {
+    DEBUG_ENTRY();
 
-    if (started_)
-    {
+    if (started_) {
         return;
     }
 
@@ -175,15 +164,13 @@ void L6470DmxModes::Start()
 
     started_ = true;
 
-    DEBUG_EXIT();;
+    DEBUG_EXIT();
 }
 
-void L6470DmxModes::Stop()
-{
-    DEBUG_ENTRY();;
+void L6470DmxModes::Stop() {
+    DEBUG_ENTRY();
 
-    if (!started_)
-    {
+    if (!started_) {
         return;
     }
 
@@ -191,42 +178,37 @@ void L6470DmxModes::Stop()
 
     started_ = false;
 
-    DEBUG_EXIT();;
+    DEBUG_EXIT();
 }
 
-void L6470DmxModes::HandleBusy()
-{
-    DEBUG_ENTRY();;
+void L6470DmxModes::HandleBusy() {
+    DEBUG_ENTRY();
 
     l6470_dmxmode_->HandleBusy();
 
-    DEBUG_EXIT();;
+    DEBUG_EXIT();
 }
 
-bool L6470DmxModes::BusyCheck()
-{
-    DEBUG_ENTRY();;
+bool L6470DmxModes::BusyCheck() {
+    DEBUG_ENTRY();
 
-    DEBUG_EXIT();;
+    DEBUG_EXIT();
     return l6470_dmxmode_->BusyCheck();
 }
 
-bool L6470DmxModes::IsDmxDataChanged(const uint8_t* p)
-{
-    DEBUG_ENTRY();;
+bool L6470DmxModes::IsDmxDataChanged(const uint8_t* p) {
+    DEBUG_ENTRY();
 
     auto is_changed = false;
     const auto kLastDmxChannel = static_cast<uint16_t>(dmx_start_address_ + dmx_footprint_ - 1);
     auto* q = dmx_data_;
 
-#ifndef NDEBUG
+#ifdef DEBUG_L6470DMX
     printf("\t\tDmxStartAddress = %d, LastDmxChannel = %d\n", dmx_start_address_, kLastDmxChannel);
 #endif
 
-    for (uint32_t i = dmx_start_address_; (i <= kLastDmxChannel) && (i <= 512U); i++)
-    {
-        if (*p != *q)
-        {
+    for (uint32_t i = dmx_start_address_; (i <= kLastDmxChannel) && (i <= 512U); i++) {
+        if (*p != *q) {
             is_changed = true;
         }
         *q = *p;
@@ -234,26 +216,24 @@ bool L6470DmxModes::IsDmxDataChanged(const uint8_t* p)
         q++;
     }
 
-    DEBUG_EXIT();;
+    DEBUG_EXIT();
+
     return is_changed;
 }
 
-bool L6470DmxModes::IsDmxDataChanged(const uint8_t* dmx_data, uint32_t length)
-{
-    DEBUG_ENTRY();;
+bool L6470DmxModes::IsDmxDataChanged(const uint8_t* dmx_data, uint32_t length) {
+    DEBUG_ENTRY();
 
     assert(l6470_dmxmode_ != nullptr);
     assert(dmx_data != nullptr);
 
-    if (l6470_dmxmode_ == nullptr)
-    {
-        DEBUG_EXIT();;
+    if (l6470_dmxmode_ == nullptr) {
+        DEBUG_EXIT();
         return false;
     }
 
-    if (length < (dmx_start_address_ + dmx_footprint_))
-    {
-        DEBUG_EXIT();;
+    if (std::cmp_less(length , (dmx_start_address_ + dmx_footprint_))) {
+        DEBUG_EXIT();
         return false;
     }
 
@@ -262,25 +242,22 @@ bool L6470DmxModes::IsDmxDataChanged(const uint8_t* dmx_data, uint32_t length)
     return IsDmxDataChanged(p);
 }
 
-void L6470DmxModes::DmxData(const uint8_t* dmx_data, uint32_t length)
-{
-    DEBUG_ENTRY();;
+void L6470DmxModes::DmxData(const uint8_t* dmx_data, uint32_t length) {
+    DEBUG_ENTRY();
 
     assert(l6470_dmxmode_ != nullptr);
     assert(dmx_data != nullptr);
 
-    if (length < (dmx_start_address_ + dmx_footprint_))
-    {
+    if (length < (dmx_start_address_ + dmx_footprint_)) {
         return;
     }
 
     const auto* p = const_cast<uint8_t*>(dmx_data) + dmx_start_address_ - 1;
 
-#ifndef NDEBUG
+#ifdef DEBUG_L6470DMX
     printf("\tMotor : %d\n", motor_number_);
 
-    for (uint32_t i = 0; i < dmx_footprint_; i++)
-    {
+    for (uint32_t i = 0; i < dmx_footprint_; i++) {
         printf("\t\tDMX slot(%d) : %d\n", dmx_start_address_ + i, p[i]);
     }
 #endif
@@ -289,11 +266,9 @@ void L6470DmxModes::DmxData(const uint8_t* dmx_data, uint32_t length)
 
     started_ = true;
 
-    DEBUG_EXIT();;
+    DEBUG_EXIT();
 }
 
-void L6470DmxModes::Print()
-{
-    printf(" DMX: Mode=%d, StartAddress=%d, FootPrint=%d\n", static_cast<int>(dmxmode_), static_cast<int>(dmx_start_address_),
-           static_cast<int>(dmx_footprint_));
+void L6470DmxModes::Print() {
+    printf(" DMX: Mode=%d, StartAddress=%d, FootPrint=%d\n", static_cast<int>(dmxmode_), static_cast<int>(dmx_start_address_), static_cast<int>(dmx_footprint_));
 }

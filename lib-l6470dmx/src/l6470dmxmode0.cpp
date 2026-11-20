@@ -2,7 +2,7 @@
  * @file l6470dmxmode0.cpp
  *
  */
-/* Copyright (C) 2017-2025 by Arjan van Vught mailto:info@gd32-dmx.org
+/* Copyright (C) 2017-2026 by Arjan van Vught mailto:info@gd32-dmx.org
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -28,11 +28,10 @@
 
 #include "l6470dmxmode0.h"
 #include "l6470.h"
- #include "firmware/debug/debug_debug.h"
+#include "l6470dmx_debug.h"
 
-L6470DmxMode0::L6470DmxMode0(L6470* l6470)
-{
-    DEBUG_ENTRY();;
+L6470DmxMode0::L6470DmxMode0(L6470* l6470) {
+    DEBUG_ENTRY();
 
     assert(l6470 != nullptr);
 
@@ -41,51 +40,45 @@ L6470DmxMode0::L6470DmxMode0(L6470* l6470)
     min_speed_ = l6470_->getMinSpeed();
     max_speed_ = l6470_->getMaxSpeed();
 
-    DEBUG_EXIT();;
+    DEBUG_EXIT();
 }
 
-L6470DmxMode0::~L6470DmxMode0()
-{
-    DEBUG_ENTRY();;
+L6470DmxMode0::~L6470DmxMode0() {
+    DEBUG_ENTRY();
 
-    DEBUG_EXIT();;
+    DEBUG_EXIT();
 }
 
-void L6470DmxMode0::Start()
-{
-    DEBUG_ENTRY();;
+void L6470DmxMode0::Start() {
+    DEBUG_ENTRY();
 
     l6470_->run(L6470_DIR_FWD, max_speed_);
 
-    DEBUG_EXIT();;
+    DEBUG_EXIT();
 }
 
-void L6470DmxMode0::Stop()
-{
-    DEBUG_ENTRY();;
+void L6470DmxMode0::Stop() {
+    DEBUG_ENTRY();
 
     l6470_->hardHiZ();
 
-    DEBUG_EXIT();;
+    DEBUG_EXIT();
 }
 
-void L6470DmxMode0::Data(const uint8_t* data)
-{
-    DEBUG_ENTRY();;
+void L6470DmxMode0::Data(const uint8_t* data) {
+    DEBUG_ENTRY();
 
-    if (data[0] <= 126)
-    { // Left-hand rotation
-        l6470_->run(L6470_DIR_FWD, min_speed_ + static_cast<float>((127 - data[0])) * ((max_speed_ - min_speed_) / 127));
+    if (data[0] <= 126) { // Left-hand rotation
+        l6470_->run(L6470_DIR_FWD, min_speed_ + (static_cast<float>((127 - data[0])) * ((max_speed_ - min_speed_) / 127)));
         return;
     }
 
-    if (data[0] >= 130)
-    { // Right-hand rotation
-        l6470_->run(L6470_DIR_REV, min_speed_ + static_cast<float>((data[0] - 129)) * ((max_speed_ - min_speed_) / 127));
+    if (data[0] >= 130) { // Right-hand rotation
+        l6470_->run(L6470_DIR_REV, min_speed_ + (static_cast<float>((data[0] - 129)) * ((max_speed_ - min_speed_) / 127)));
         return;
     }
 
     l6470_->softStop();
 
-    DEBUG_EXIT();;
+    DEBUG_EXIT();
 }

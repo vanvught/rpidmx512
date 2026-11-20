@@ -28,49 +28,49 @@
 
 #include "l6470dmxmode1.h"
 #include "l6470.h"
- #include "firmware/debug/debug_debug.h"
+#include "l6470dmx_debug.h"
 
-L6470DmxMode1::L6470DmxMode1(L6470 *l6470): l6470_(l6470) {
-	DEBUG_ENTRY();;
+L6470DmxMode1::L6470DmxMode1(L6470* l6470) : l6470_(l6470) {
+    DEBUG_ENTRY();
 
-	assert(l6470_ != nullptr);
+    assert(l6470_ != nullptr);
 
-	min_speed_ = l6470_->getMinSpeed();
-	max_speed_ = l6470_->getMaxSpeed();
+    min_speed_ = l6470_->getMinSpeed();
+    max_speed_ = l6470_->getMaxSpeed();
 
-	DEBUG_EXIT();;
+    DEBUG_EXIT();
 }
 
 L6470DmxMode1::~L6470DmxMode1() {
-	DEBUG_ENTRY();;
+    DEBUG_ENTRY();
 
-	DEBUG_EXIT();;
+    DEBUG_EXIT();
 }
 
 void L6470DmxMode1::Start() {
-	DEBUG_ENTRY();;
+    DEBUG_ENTRY();
 
-	DEBUG_EXIT();;
+    DEBUG_EXIT();
 }
 
 void L6470DmxMode1::Stop() {
-	DEBUG_ENTRY();;
+    DEBUG_ENTRY();
 
-	l6470_->hardHiZ();
+    l6470_->hardHiZ();
 
-	DEBUG_EXIT();;
+    DEBUG_EXIT();
 }
 
-void L6470DmxMode1::Data(const uint8_t *dmx_data) {
-	DEBUG_ENTRY();;
+void L6470DmxMode1::Data(const uint8_t* dmx_data) {
+    DEBUG_ENTRY();
 
-	float speed = min_speed_ + static_cast<float>(dmx_data[0]) * ((max_speed_ - min_speed_) / 255);
+    float speed = min_speed_ + (static_cast<float>(dmx_data[0]) * ((max_speed_ - min_speed_) / 255));
 
-	if (dmx_data[1] <= 127) {	// Right-hand rotation
-		l6470_->run(L6470_DIR_REV, speed);
-	} else {					// Left-hand rotation
-		l6470_->run(L6470_DIR_FWD, speed);
-	}
+    if (dmx_data[1] <= 127) { // Right-hand rotation
+        l6470_->run(L6470_DIR_REV, speed);
+    } else { // Left-hand rotation
+        l6470_->run(L6470_DIR_FWD, speed);
+    }
 
-	DEBUG_EXIT();;
+    DEBUG_EXIT();
 }
