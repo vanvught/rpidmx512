@@ -26,9 +26,19 @@
 #ifndef CONFIG_H_
 #define CONFIG_H_
 
+#include "ip4/ip4_address.h"
+
 namespace dmx {
-static constexpr auto UDP_PORT_DMX_START = 50000U;
-static constexpr auto UDP_PORT_RDM_START = 51000U;
-}  // namespace dmx
+inline constexpr auto kUdpPortDmxStart = 50000U;
+inline constexpr auto kUdpPortRdmStart = 51000U;
+
+inline constexpr auto kControllerUdpPortDmxStart = 40000U;
+inline constexpr auto kControllerUdpPortRdmStart = 41000U;
+
+inline constexpr auto kDmxMulticastIp = network::ConvertToUint(239, 255, 0, 1);
+inline constexpr auto kRdmMulticastIp = network::ConvertToUint(239, 255, 0, 2);
+
+inline constexpr auto kControllerIp = network::ConvertToUint(127, 0, 0, 1);
+} // namespace dmx
 
 #endif /* CONFIG_H_ */

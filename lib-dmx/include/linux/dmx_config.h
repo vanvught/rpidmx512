@@ -28,15 +28,15 @@
 
 #include <cstdint>
 
-#if !defined(OUTPUT_DMX_SEND_MULTI)
+#ifndef OUTPUT_DMX_SEND_MULTI
 #define DMX_MAX_PORTS 1
 #else
-#if !defined(DMXNODE_PORTS)
+#ifndef DMXNODE_PORTS
 #define DMX_MAX_PORTS 4
 #else
 #define DMX_MAX_PORTS DMXNODE_PORTS
-#endif
-#endif
+#endif // DMXNODE_PORTS
+#endif // OUTPUT_DMX_SEND_MULTI
 
 namespace dmx::config::max {
 static const uint32_t kPorts = DMX_MAX_PORTS;
@@ -46,4 +46,4 @@ namespace dmx::buffer {
 static constexpr auto kSize = 516;
 } // namespace dmx::buffer
 
-#endif /* LINUX_DMX_CONFIG_H_ */
+#endif // LINUX_DMX_CONFIG_H_

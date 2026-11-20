@@ -51,9 +51,9 @@ class Dmx {
     void SetPortDirection(uint32_t port_index, dmx::Direction port_direction, bool enable_data = false);
     dmx::Direction PortDirection(uint32_t port_index) { return port_direction_[port_index]; }
 
-    volatile dmx::TotalStatistics& GetTotalStatistics(uint32_t port_index);
+    dmx::TotalStatistics& GetTotalStatistics(uint32_t port_index);
 
-    // RDM Send
+    // RDM Transmit
     void RdmTransmit(uint32_t port_index, const uint8_t* data, uint32_t length);
     void RdmTransmitDiscoveryRespondMessage(uint32_t port_index, const uint8_t* data, uint32_t length);
 
@@ -63,28 +63,28 @@ class Dmx {
     uint32_t RdmGetDateReceivedEnd();
 
     // DMX Send
-    void SetTransmitDataWithoutSC(uint32_t port_index, const uint8_t* data, uint32_t length, dmx::SendStyle send_style = dmx::SendStyle::kDirect);
+    template <dmx::SendStyle kDmxSendStyle>
+    void SetTransmitDataWithoutSC(uint32_t port_index, const uint8_t* data, uint32_t length);
 
-    void StartOutput(uint32_t port_index);
-    void SetOutput(bool force);
+    void Sync();
 
     void SetOutputStyle([[maybe_unused]] uint32_t port_index, [[maybe_unused]] dmx::OutputStyle output_style) {}
-    dmx::OutputStyle GetOutputStyle([[maybe_unused]] uint32_t port_index) const { return dmx::OutputStyle::kDelta; }
+    [[nodiscard]] dmx::OutputStyle GetOutputStyle([[maybe_unused]] uint32_t port_index) const { return dmx::OutputStyle::kDelta; }
 
     void Blackout();
     void FullOn();
 
     void SetTransmitBreakTime(uint32_t break_time);
-    uint32_t TransmitBreakTime() const { return transmit_break_time_; }
+    [[nodiscard]] uint32_t TransmitBreakTime() const { return transmit_break_time_; }
 
     void SetTransmitMabTime(uint32_t mab_time);
-    uint32_t TransmitMabTime() const { return transmit_mab_time_; }
+    [[nodiscard]] uint32_t TransmitMabTime() const { return transmit_mab_time_; }
 
     void SetTransmitPeriodTime(uint32_t period_time);
-    uint32_t TransmitPeriodTime() const { return transmit_period_; }
+    [[nodiscard]] uint32_t TransmitPeriodTime() const { return transmit_period_; }
 
     void SetTransmitSlots(uint16_t slots = dmx::kChannelsMax);
-    uint16_t TransmitSlots() const { return transmit_slots_; }
+    [[nodiscard]] uint16_t TransmitSlots() const { return transmit_slots_; }
 
     // DMX Receive
     const uint8_t* GetDmxAvailable(uint32_t port_index);
@@ -97,12 +97,9 @@ class Dmx {
     static Dmx* Get() { return s_this; }
 
    private:
-    void RdmSendRaw(uint32_t port_index, const uint8_t* data, uint32_t length);
-    void ClearData(uint32_t uart);
-    void StartData(uint32_t uart, uint32_t port_index);
-    void StopData(uint32_t uart, uint32_t port_index);
+    void DataEnable(uint32_t port_index);
+    void DataDisable(uint32_t port_index);
 
-   private:
     uint32_t transmit_break_time_{dmx::transmit::kBreakTimeMin};
     uint32_t transmit_mab_time_{dmx::transmit::kMabTimeMin};
     uint32_t transmit_period_{dmx::transmit::kPeriodDefault};
@@ -114,4 +111,4 @@ class Dmx {
     static Dmx* s_this;
 };
 
-#endif /* LINUX_DMX_H_ */
+#endif // LINUX_DMX_H_
