@@ -37,10 +37,10 @@ FlashCode::FlashCode() {
     assert(s_this == nullptr);
     s_this = this;
 
-    if (!spi_flash_probe()) {
+    if (!spi::flash::Probe()) {
         FLASHCODE_DEBUG_PUTS("No SPI flash chip");
     } else {
-        printf("Detected %s with sector size %d total %d bytes\n", spi_flash_get_name(), static_cast<unsigned>(spi_flash_get_sector_size()), static_cast<unsigned>(spi_flash_get_size()));
+        printf("Detected %s with sector size %d total %d bytes\n", spi::flash::Name(), static_cast<unsigned>(spi::flash::SectorSize()), static_cast<unsigned>(spi::flash::Size()));
         detected_ = true;
     }
 
@@ -54,21 +54,21 @@ FlashCode::~FlashCode() {
 }
 
 const char* FlashCode::GetName() const {
-    return spi_flash_get_name();
+    return spi::flash::Name();
 }
 
 uint32_t FlashCode::GetSize() const {
-    return spi_flash_get_size();
+    return spi::flash::Size();
 }
 
 uint32_t FlashCode::GetSectorSize() const {
-    return spi_flash_get_sector_size();
+    return spi::flash::SectorSize();
 }
 
-bool FlashCode::Read(uint32_t offset, uint32_t length, uint8_t* buffer, flashcode::Result& result) {
+bool FlashCode::Read(uint32_t offset, std::span<uint8_t> buffer, flashcode::Result& result) {
     FLASHCODE_DEBUG_ENTRY();
 
-    result = spi_flash_cmd_read_fast(offset, length, buffer) ? Result::kOk : Result::kError;
+    result = spi::flash::cmd::Read(offset, buffer) ? Result::kOk : Result::kError;
 
     FLASHCODE_DEBUG_PRINTF("result=%d", static_cast<int>(result));
     FLASHCODE_DEBUG_EXIT();
@@ -79,17 +79,17 @@ bool FlashCode::Erase(uint32_t offset, uint32_t length, flashcode::Result& resul
     FLASHCODE_DEBUG_ENTRY();
 	FLASHCODE_DEBUG_PRINTF("offset=%u, length=%u", static_cast<unsigned>(offset), static_cast<unsigned>(length));
 
-    result = spi_flash_cmd_erase(offset, length) ? Result::kOk : Result::kError;
+    result = spi::flash::cmd::Erase(offset, length) ? Result::kOk : Result::kError;
 
     FLASHCODE_DEBUG_PRINTF("result=%d", static_cast<int>(result));
     FLASHCODE_DEBUG_EXIT();
     return true;
 }
 
-bool FlashCode::Write(uint32_t offset, uint32_t length, const uint8_t* buffer, flashcode::Result& result) {
+bool FlashCode::Write(uint32_t offset, std::span<const uint8_t> buffer, flashcode::Result& result) {
     FLASHCODE_DEBUG_ENTRY();
 
-    result = spi_flash_cmd_write_multi(offset, length, buffer) ? Result::kOk : Result::kError;
+    result = spi::flash::cmd::Write(offset, buffer) ? Result::kOk : Result::kError;
 
     FLASHCODE_DEBUG_PRINTF("result=%d", static_cast<int>(result));
     FLASHCODE_DEBUG_EXIT();

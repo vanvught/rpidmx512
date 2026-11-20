@@ -189,7 +189,7 @@ bool FlashCodeInstall::Diff(uint32_t offset) {
     }
 
     flashcode::Result result;
-    FlashCode::Read(offset, kCompareBytes, flash_buffer_, result);
+    FlashCode::Get()->Read(offset, {flash_buffer_, kCompareBytes}, result);
 
     if (flashcode::Result::kError == result) {
         FLASHCODE_INSTALL_DEBUG_EXIT();
@@ -237,14 +237,14 @@ void FlashCodeInstall::Write(uint32_t offset) {
             }
         }
 
-        FlashCode::Write(address, erase_size_, file_buffer_, result);
+        FlashCode::Write(address, {file_buffer_, erase_size_}, result);
 
         if (flashcode::Result::kError == result) {
             puts("error: flash write");
             break;
         }
 
-        FlashCode::Read(address, kBytes, flash_buffer_, result);
+        FlashCode::Read(address, {flash_buffer_, kBytes}, result);
 
         if (flashcode::Result::kError == result) {
             puts("error: flash read");
