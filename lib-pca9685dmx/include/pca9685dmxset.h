@@ -28,12 +28,12 @@
 
 #include <cstdint>
 
-#include "dmxnode.h"
+#include "rdm_slotinfo.h"
 
 class PCA9685DmxSet {
    public:
-    PCA9685DmxSet() {}
-    virtual ~PCA9685DmxSet() {}
+    PCA9685DmxSet() = default;
+    virtual ~PCA9685DmxSet() = default;
 
     virtual void Start(uint32_t port_index) = 0;
     virtual void Stop(uint32_t port_index) = 0;
@@ -44,15 +44,18 @@ class PCA9685DmxSet {
     virtual bool SetDmxStartAddress(uint16_t dmx_start_address) = 0;
     virtual uint16_t GetDmxStartAddress() = 0;
     virtual uint16_t GetDmxFootprint() = 0;
-    virtual bool GetSlotInfo([[maybe_unused]] uint16_t slot_offset, dmxnode::SlotInfo& slot_info) {
-        slot_info.type = 0x00;       // ST_PRIMARY
-        slot_info.category = 0x0001; // SD_INTENSITY
+    virtual bool GetSlotInfo([[maybe_unused]] uint16_t slot_offset, rdm::slotinfo::SlotInfo& slot_info) {
+        slot_info.type = rdm::slotinfo::SlotType::kStPrimary;
+        slot_info.category = rdm::slotinfo::SlotDefinition::kSdIntensity;
         return true;
     }
 
     virtual void Print() = 0;
 
-    template <bool doUpdate> void SetData(uint32_t port_index, const uint8_t* data, uint32_t length) { SetDataImpl(port_index, data, length); }
+    template <bool kDoUpdate>
+    void SetData(uint32_t port_index, const uint8_t* data, uint32_t length) {
+        SetDataImpl(port_index, data, length);
+    }
 
     uint32_t GetUserData() { return 0; }    ///< Art-Net ArtPollReply
     uint32_t GetRefreshRate() { return 0; } ///< Art-Net ArtPollReply
