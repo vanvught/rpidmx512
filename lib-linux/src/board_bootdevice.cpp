@@ -33,6 +33,6 @@ BootDevice GetBootDevice() {
     return board::BootDevice::kMmc0;
 #else
     return board::BootDevice::kHdd;
-#endif
+#endif // RASPPI
 }
 } // namespace board

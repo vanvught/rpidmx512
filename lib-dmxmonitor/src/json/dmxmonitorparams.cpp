@@ -70,11 +70,11 @@ void DmxMonitorParams::Set() {
     dmxmonitor.SetFormat(static_cast<dmxmonitor::Format>(store_dmxmonitor.format));
 #if defined(__linux__) || defined(__APPLE__)
     dmxmonitor.SetMaxDmxChannels(store_dmxmonitor.dmx_max_channels);
-#endif
+#endif // defined(__linux__) || defined(__APPLE__)
 
 #ifndef NDEBUG
     Dump();
-#endif
+#endif // NDEBUG
 }
 
 void DmxMonitorParams::Dump() {

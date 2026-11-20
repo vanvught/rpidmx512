@@ -38,7 +38,7 @@ void UuidCopy(uuid_t out) {
     constexpr char kCmd[] = "sysctl -n kern.uuid";
 #else
     constexpr char kCmd[] = "cat /etc/machine-id";
-#endif
+#endif // __APPLE__
     exec_cmd(kCmd, uuid_str, sizeof(uuid_str));
 
 #if defined(__APPLE__)
@@ -63,7 +63,7 @@ void UuidCopy(uuid_t out) {
     uuid_str[18] = '-';
     uuid_str[13] = '-';
     uuid_str[8] = '-';
-#endif
+#endif // __APPLE__
 
     uuid_parse(uuid_str, out);
 }

@@ -29,7 +29,7 @@
 #include <sys/ioctl.h>
 #ifndef FIONREAD    // cygwin defines FIONREAD in  socket.h  instead of  ioctl.h
 #include <sys/socket.h>
-#endif
+#endif // FIONREAD
 
 #include "kb_linux.h"
 

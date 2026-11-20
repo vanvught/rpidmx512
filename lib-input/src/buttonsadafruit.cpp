@@ -63,7 +63,7 @@ bool ButtonsAdafruit::IsAvailable() {
 #else
     __sync_synchronize();
     const auto reg = BCM2835_GPIO->GPLEV0;
-#endif
+#endif // __linux__
 
     m_rMaskedBits = ~reg & MASK_GPLEV0;
 
@@ -103,4 +103,4 @@ int ButtonsAdafruit::GetChar() {
 
     return ch;
 }
-#endif
+#endif // RASPPI

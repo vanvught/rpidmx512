@@ -38,7 +38,7 @@ static constexpr char kRaspbianLedOn[] = "echo 1 | sudo tee /sys/class/leds/ACT/
 static constexpr char kRaspbianLedHb[] = "echo heartbeat | sudo tee /sys/class/leds/ACT/trigger";
 static constexpr char kRaspbianLedFlash[] = "echo timer | sudo tee /sys/class/leds/ACT/trigger";
 } // namespace rasppi
-#endif
+#endif // RASPPI
 static LedStatus s_led_status;
 
 static void SetLed([[maybe_unused]] LedStatus led_status) {
@@ -71,7 +71,7 @@ static void SetLed([[maybe_unused]] LedStatus led_status) {
             // Just make the compile happy
         }
     }
-#endif
+#endif // RASPPI
 }
 
 namespace board::statusled {

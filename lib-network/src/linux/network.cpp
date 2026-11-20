@@ -405,7 +405,7 @@ void Send(int32_t handle, const uint8_t* pPacket, uint32_t nSize, uint32_t nToIp
     struct in_addr in;
     in.s_addr = nToIp;
     printf("network_sendto(%d, %s, %d)\n", nSize, inet_ntoa(in), nRemotePort);
-#endif // NDEBUG
+#endif // DEBUG_NETWORK
 
     si_other.sin_family = AF_INET;
     si_other.sin_addr.s_addr = nToIp;

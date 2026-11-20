@@ -30,7 +30,7 @@
 #include <gpiod.h>
 #include <unistd.h>
 #include <cassert>
-#endif
+#endif // __linux__
 
 #include "gpio.h"
 
@@ -78,7 +78,7 @@ static void Init() {
 
     puts("gpio::Init");
 }
-#endif
+#endif // __linux__
 
 void Fsel(uint32_t gpio, Select fsel) {
 #if defined(__linux__)
@@ -93,7 +93,7 @@ void Fsel(uint32_t gpio, Select fsel) {
 	if (gpio >= kMaxLines) {
 	    return;
 	}
-#endif
+#endif // __linux__
     printf("gpio::Fsel(gpio=%u,fsel=%u)\n", gpio, static_cast<unsigned>(fsel));
 #if defined(__linux__)
     if (GetLine(gpio)) {
@@ -116,7 +116,7 @@ void Fsel(uint32_t gpio, Select fsel) {
                 break;
         }
     }
-#endif
+#endif // __linux__
 }
 
 void SetPud(uint32_t gpio, Pull pull) {
@@ -124,7 +124,7 @@ void SetPud(uint32_t gpio, Pull pull) {
     if (!s_init) [[unlikely]] {
         Init();
     }
-#endif
+#endif // __linux__
     printf("gpio::SetPud(gpio=%u,pull=%u)\n", gpio, static_cast<unsigned>(pull));
 }
 
@@ -133,7 +133,7 @@ void IntCfg(uint32_t gpio, IntConfig int_cfg) {
     if (!s_init) [[unlikely]] {
         Init();
     }
-#endif
+#endif // __linux__
     printf("gpio::IntCfg(gpio=%u,int_cfg=%u)\n", gpio, static_cast<unsigned>(int_cfg));
 }
 
@@ -151,7 +151,7 @@ void Set(uint32_t pin) {
         gpiod_line_set_value(s_line[pin], 1);
         return;
     }
-#endif
+#endif // __linux__
     printf("gpio::Set(%u)\n", pin);
 }
 
@@ -169,7 +169,7 @@ void Clr(uint32_t pin) {
         gpiod_line_set_value(s_line[pin], 0);
         return;
     }
-#endif
+#endif // __linux__
     printf("gpio::Clr(%u)\n", pin);
 }
 
@@ -190,7 +190,7 @@ uint8_t Lev(uint32_t pin) {
         const auto kVal = gpiod_line_get_value(s_line[pin]);
         return static_cast<uint8_t>(kVal);
     }
-#endif
+#endif // __linux__
     printf("gpio::Lev(pin=%u)\n", pin);
     return UINT8_MAX;
 }

@@ -130,11 +130,11 @@ int main() // NOLINT
 
     RemoteConfig remote_config(remoteconfig::Output::PIXEL, dmxnode_node.GetActiveOutputPorts());
 
-    display.TextStatus(DmxNodeMsgConst::START, ansi::Colours::Colour::kYellow);
+    display.TextStatus(DmxNodeMsgConst::kStart, ansi::Colours::Colour::kYellow);
 
     dmxnode_node.Start();
 
-    display.TextStatus(DmxNodeMsgConst::STARTED, ansi::Colours::Colour::kGreen);
+    display.TextStatus(DmxNodeMsgConst::kStarted, ansi::Colours::Colour::kGreen);
 
     watchdog::Init();
 

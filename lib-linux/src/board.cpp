@@ -39,7 +39,7 @@
 #include "exec_cmd.h"
 #if !defined(DISABLE_RTC)
 #include "hwclock.h"
-#endif
+#endif // DISABLE_RTC
 #include "board.h"
 #include "spi.h"
 #include "i2c.h"
@@ -48,7 +48,7 @@
 #include "firmware/debug/debug_debug.h"
 #if defined(DEBUG_I2C)
 #include "firmware/debug/debug_i2cdetect.h"
-#endif
+#endif // DEBUG_I2C
 
 static constexpr char kUnknown[] = "Unknown";
 
@@ -59,7 +59,7 @@ static char s_board_name[64];
 
 #ifndef DISABLE_RTC
 static HwClock hw_clock;
-#endif
+#endif // DISABLE_RTC
 
 static char* StrFindReplace(char* str, const char* find, const char* replace) {
     assert(strlen(replace) <= strlen(find));
@@ -120,7 +120,7 @@ void Init() {
             constexpr char kCat[] = "cat /sys/class/dmi/id/board_name";
             exec_cmd(kCat, s_board_name, sizeof(s_board_name));
         }
-#endif
+#endif // __APPLE__
         StrFindReplace(s_board_name, "Rev ", "V");
     }
 
@@ -134,7 +134,7 @@ void Init() {
         constexpr char kCmd[] = "sysctl -n machdep.cpu.brand_string";
 #else
         constexpr char kCmd[] = "cat /proc/cpuinfo | grep 'model name' | head -n 1 | sed 's/^[^:]*://g' |  sed 's/^[^ ]* //g'";
-#endif
+#endif // __APPLE__
         exec_cmd(kCmd, s_cpu_name, sizeof(s_cpu_name));
     }
 
@@ -143,13 +143,13 @@ void Init() {
 
 #if defined(DEBUG_I2C)
     debug::i2c::Detect();
-#endif
+#endif // DEBUG_I2C
 
 #if !defined(DISABLE_RTC)
     hw_clock.RtcProbe();
     hw_clock.Print();
     hw_clock.SysToHc();
-#endif
+#endif // DISABLE_RTC
 
     DEBUG_EXIT();
 }
@@ -171,7 +171,7 @@ float CoreTemperatureCurrent() {
     exec_cmd(kCmd, result, sizeof(result));
 
     return atof(result);
-#endif
+#endif // RASPI
 }
 } // namespace board
 
@@ -192,7 +192,7 @@ bool PowerOff() {
 
     printf("Only the superuser may call reboot(RB_POWER_OFF).\n");
     return false;
-#endif
+#endif // __APPLE__
 }
 
 namespace board {
@@ -235,7 +235,7 @@ bool Reboot() {
         perror("Call to reboot(RB_AUTOBOOT) failed.\n");
     }
     printf("Only the superuser may call reboot(RB_AUTOBOOT).\n");
-#endif
+#endif // __APPLE__
     return false;
 }
 

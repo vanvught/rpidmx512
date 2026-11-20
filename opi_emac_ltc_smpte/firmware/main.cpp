@@ -52,7 +52,7 @@
 #include "midi.h"
 #include "net/rtpmidi.h"
 #include "tcnet.h"
-#include "json/tcnetparams.h"
+#include <json/tcnetparams.h>
 #include "ntpserver.h"
 #include "mcpbuttons.h"
 #include "ltcoscserver.h"

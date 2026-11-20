@@ -36,6 +36,6 @@ uint32_t Millis() {
     return (tv.tv_sec * static_cast<__darwin_time_t>(1000) + (tv.tv_usec / static_cast<__darwin_time_t>(1000)));
 #else
     return static_cast<uint32_t>(tv.tv_sec * static_cast<__time_t>(1000) + (tv.tv_usec / static_cast<__suseconds_t>(1000)));
-#endif
+#endif // __APPLE__
 }
 } // namespace timing

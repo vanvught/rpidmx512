@@ -40,7 +40,7 @@
 
 #ifdef __clang__
 #pragma GCC diagnostic ignored "-Wunused-private-field"
-#endif
+#endif // __clang__
 
 namespace dmx {
 constexpr uint32_t kDmxSlotsCompleteFlag = 0x8000;
@@ -217,7 +217,7 @@ void CallbackRdm([[maybe_unused]] const uint8_t* buffer, uint32_t size, [[maybe_
 #else
     rdm.net.ip = 0;
     rdm.net.port = 0;
-#endif
+#endif // RDM_RESPONDER
 
     memcpy(rdm.data, buffer, size);
 
@@ -239,7 +239,7 @@ Dmx::Dmx() {
         network::igmp::JoinGroup(handles_port_rdm[i], dmx::kRdmMulticastIp);
 #else
         handles_port_rdm[i] = network::udp::Begin(dmx::kControllerUdpPortRdmStart + i, CallbackRdm);
-#endif
+#endif // RDM_RESPONDER
         assert(handles_port_rdm[i] != -1);
 
         SetPortDirection(i, dmx::Direction::kInput, false);
@@ -278,7 +278,7 @@ void Dmx::SetTransmitDataWithoutSC(uint32_t port_index, const uint8_t* data, uin
     network::udp::Send(handles_port_dmx[port_index], dmx_send_buffer, length, dmx::kControllerIp, dmx::kControllerUdpPortDmxStart + port_index);
 #else
     network::udp::Send(handles_port_dmx[port_index], dmx_send_buffer, length, dmx::kDmxMulticastIp, dmx::kUdpPortDmxStart + port_index);
-#endif
+#endif // RDM_RESPONDER
 }
 
 void Dmx::Sync() {}
@@ -373,7 +373,7 @@ void Dmx::RdmTransmit(uint32_t port_index, const uint8_t* data, uint32_t length)
     network::udp::Send(handles_port_rdm[port_index], data, length, controller_ip, dmx::kControllerUdpPortRdmStart + port_index);
 #else
     network::udp::Send(handles_port_rdm[port_index], data, length, dmx::kRdmMulticastIp, dmx::kUdpPortRdmStart + port_index);
-#endif
+#endif // RDM_RESPONDER
 
     sv_total_statistics[port_index].rdm.sent.classes++;
 }
@@ -394,7 +394,7 @@ void Dmx::RdmTransmitDiscoveryRespondMessage(uint32_t port_index, const uint8_t*
     network::udp::Send(handles_port_rdm[port_index], data, length, controller_ip, dmx::kControllerUdpPortRdmStart + port_index);
 #else
     network::udp::Send(handles_port_rdm[port_index], data, length, dmx::kRdmMulticastIp, dmx::kUdpPortRdmStart + port_index);
-#endif
+#endif // RDM_RESPONDER
     timing::DelayUs(rdm::responder::kDataDirectionDelay);
 
     SetPortDirection(port_index, dmx::Direction::kInput, true);

@@ -29,7 +29,7 @@
 #include <fcntl.h>
 #include <sys/ioctl.h>
 #include <linux/spi/spidev.h>
-#endif
+#endif // __linux__
 
 #include "spi.h"
 
@@ -37,7 +37,7 @@ namespace spi {
 #if defined(__linux__)
 static constexpr char kDevice[] = "/dev/spidev0.0";
 int file = -1;
-#endif
+#endif // __linux__
 
 void Begin() {
 #if defined(__linux__)
@@ -61,7 +61,7 @@ void Begin() {
     }
 #else
     puts("spi::Begin");
-#endif
+#endif // __linux__
 }
 
 void SetSpeedHz(uint32_t speed_hz) {
@@ -75,7 +75,7 @@ void SetSpeedHz(uint32_t speed_hz) {
     }
 #else
     printf("spi::SetSpeedHz=%u\n", speed_hz);
-#endif
+#endif // __linux__
 }
 
 void SetDataMode([[maybe_unused]] uint8_t mode) {
@@ -90,14 +90,14 @@ void SetDataMode([[maybe_unused]] uint8_t mode) {
     }
 #else
     printf("spi::SetDataMode=%u\n", mode);
-#endif
+#endif // __linux__
 }
 
 void ChipSelect([[maybe_unused]] uint8_t chip_select) {
 #if defined(__linux__)
 #else
     printf("spi::ChipSelect=%u\n", chip_select);
-#endif
+#endif // __linux__
 }
 
 void Transfern(char* tx_buffer, uint32_t length) {
@@ -117,7 +117,7 @@ void Transfern(char* tx_buffer, uint32_t length) {
     }
 #else
     printf("spi::Transfern=%p:%u\n", reinterpret_cast<void*>(tx_buffer), length);
-#endif
+#endif // __linux__
 }
 
 void Write(uint16_t data) {
@@ -126,7 +126,7 @@ void Write(uint16_t data) {
     Writenb(kSpiData, 2);
 #else
     printf("spi::Write=%u\n", data);
-#endif
+#endif // __linux__
 }
 
 void Writenb(const char* data, uint32_t length) {
@@ -134,6 +134,6 @@ void Writenb(const char* data, uint32_t length) {
     Transfern(const_cast<char*>(data), length);
 #else
     printf("spi::Writenb=%p:%u\n", reinterpret_cast<const void*>(data), length);
-#endif
+#endif // __linux__
 }
 } // namespace spi

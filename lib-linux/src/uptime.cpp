@@ -31,7 +31,7 @@
 #include <sys/sysctl.h>
 #else
 #include <sys/sysinfo.h>
-#endif
+#endif // __APPLE__
 
 namespace timing {
 uint32_t UpTime() {
@@ -57,6 +57,6 @@ uint32_t UpTime() {
     }
 
     return static_cast<uint32_t>(s_info.uptime);
-#endif
+#endif // __APPLE__
 }
 } // namespace timing

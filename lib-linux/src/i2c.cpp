@@ -31,7 +31,7 @@
 #include <sys/ioctl.h>
 #include <sys/types.h>
 #include <linux/i2c-dev.h>
-#endif
+#endif // __linux__
 
 #include "i2c.h"
 
@@ -41,9 +41,9 @@ namespace i2c {
 static constexpr char kDevice[] = "/dev/i2c-0";
 #else
 static constexpr char kDevice[] = "/dev/i2c-1";
-#endif
+#endif // ODROID
 int file = -1;
-#endif
+#endif // __linux__
 
 void Begin() {
 #if defined(__linux__)
@@ -59,14 +59,14 @@ void Begin() {
     }
 #else
     puts("i2c::Begin");
-#endif
+#endif // __linux__
 }
 
 void SetBaudrate([[maybe_unused]] uint32_t baudrate) {
 #if defined(__linux__)
 #else
     printf("i2c::SetBaudrate(%u)\n", baudrate);
-#endif
+#endif // __linux__
 }
 
 void SetAddress(uint8_t address) {
@@ -82,7 +82,7 @@ void SetAddress(uint8_t address) {
     }
 #else
     printf("i2c::SetAddress(0x%.2x)\n", address);
-#endif
+#endif // __linux__
 }
 
 bool IsConnected(uint8_t address, uint32_t baudrate) {
@@ -106,7 +106,7 @@ bool IsConnected(uint8_t address, uint32_t baudrate) {
 #else
     printf("i2c::IsConnected(address=0x%.2x,baudrate=%u)\n", address, baudrate);
     return false;
-#endif
+#endif // __linux__
 }
 
 uint8_t Read(char* buffer, uint32_t length) {
@@ -125,7 +125,7 @@ uint8_t Read(char* buffer, uint32_t length) {
 #else
     printf("i2c::Read(%p,%u)\n", reinterpret_cast<void*>(buffer), length);
     return i2c::ReturnCode::kNack;
-#endif
+#endif // __linux__
 }
 
 uint8_t Write(const char* buffer, uint32_t length) {
@@ -144,7 +144,7 @@ uint8_t Write(const char* buffer, uint32_t length) {
 #else
     printf("i2c::Write(%p,%u)\n", reinterpret_cast<const void*>(buffer), length);
     return i2c::ReturnCode::kNack;
-#endif
+#endif // __linux__
 }
 
 void WriteReg(uint8_t reg, uint8_t value) {
@@ -153,7 +153,7 @@ void WriteReg(uint8_t reg, uint8_t value) {
     Write(kBuffer, 2);
 #else
     printf("i2c::WriteReg=(%u,%u[8])\n", reg, value);
-#endif
+#endif // __linux__
 }
 
 void WriteReg(uint8_t reg, uint16_t value) {
@@ -163,7 +163,7 @@ void WriteReg(uint8_t reg, uint16_t value) {
     Write(kBuffer, 3);
 #else
     printf("i2c::WriteReg(%u,%u[16])\n", reg, value);
-#endif
+#endif // __linux__
 }
 
 void ReadReg(uint8_t reg, uint8_t& value) {
@@ -178,6 +178,6 @@ void ReadReg(uint8_t reg, uint8_t& value) {
     value = buffer[0];
 #else
     printf("i2c::ReadReg(%u,%u[w])\n", reg, value);
-#endif
+#endif // __linux__
 }
 } // namespace i2c

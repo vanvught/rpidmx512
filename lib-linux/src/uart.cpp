@@ -3,7 +3,7 @@
 #pragma GCC push_options
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wsign-conversion"
-#endif
+#endif // defined(__GNUC__) && !defined(__clang__)
 /**
  * @file uart.cpp
  *
@@ -31,7 +31,7 @@
 
 #ifndef NDEBUG
 #define NDEBUG
-#endif
+#endif // NDEBUG
 
 #include <cstdint>
 #include <cstdio>
@@ -53,7 +53,7 @@ static constexpr char DEV[2][64] = {
     {"/dev/ttyUSB*"},
     {"/dev/ttyUSB*"},
 };
-#endif
+#endif // __APPLE__
 
 static int fd = -1;
 

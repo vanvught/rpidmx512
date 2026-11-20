@@ -40,5 +40,5 @@ void SerialNumber(uint8_t sn[kSnSize]) {
     sn[1] = (kIp >> 16) & 0xFF;
     sn[2] = (kIp >> 8) & 0xFF;
     sn[3] = kIp & 0xFF;
-#endif
+#endif // CONFIG_RDMDEVICE_REVERSE_UID
 }
