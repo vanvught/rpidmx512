@@ -27,7 +27,7 @@
 #define BW_H_
 
 #include <cstdint>
-#include <string.h>
+#include <cstring>
 #include <algorithm>
 
 #include "spi.h"
