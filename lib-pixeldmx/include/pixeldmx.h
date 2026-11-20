@@ -25,18 +25,11 @@
 #ifndef PIXELDMX_H_
 #define PIXELDMX_H_
 
-#if defined(DEBUG_PIXELDMX)
-#if defined(NDEBUG)
-#undef NDEBUG
-#define _NDEBUG
-#endif
-#endif
-
-#if defined(__GNUC__) && !defined(__clang__)
+#ifndef CONFIG_PIXELDMX_NO_OPTIMIZE
 #pragma GCC push_options
 #pragma GCC optimize("O3")
 #pragma GCC optimize("no-tree-loop-distribute-patterns")
-#endif
+#endif // CONFIG_PIXELDMX_NO_OPTIMIZE
 
 #include <cstdint>
 #include <algorithm>
@@ -45,11 +38,14 @@
 #include "pixeloutput.h"
 #include "pixeldmxconfiguration.h"
 #include "pixeldmxstore.h"
-#if defined(PIXELDMXSTARTSTOP_GPIO)
+#ifdef PIXELDMXSTARTSTOP_GPIO
 #include "gpio.h"
-#endif
+#endif // PIXELDMXSTARTSTOP_GPIO
 #include "dmxnode.h"
-#include "firmware/debug/debug_debug.h"
+#ifdef RDM_RESPONDER
+#include "rdm_slotinfo.h"
+#endif
+#include "pixeldmx_debug.h"
 
 #if defined(OUTPUT_DMX_PIXEL) && defined(RDM_RESPONDER) && !defined(NODE_ARTNET)
 #include "dmxnodeoutputrdmpixel.h"
@@ -59,42 +55,42 @@ class PixelDmx final : public DmxNodeOutputRdmPixel, public PixelDmxConfiguratio
 #define OVERRIDE
 #define SETDATA
 class PixelDmx final : public PixelDmxConfiguration {
-#endif
+#endif // defined(OUTPUT_DMX_PIXEL) && defined(RDM_RESPONDER) && !defined(NODE_ARTNET)
    public:
     PixelDmx() {
-        DEBUG_ENTRY();
+        PIXELDMX_DEBUG_ENTRY();
 
         assert(s_this == nullptr);
         s_this = this;
 
-#if defined(PIXELDMXSTARTSTOP_GPIO)
+#ifdef PIXELDMXSTARTSTOP_GPIO
         gpio::Fsel(PIXELDMXSTARTSTOP_GPIO, gpio::Select::kOutput);
         gpio::Clr(PIXELDMXSTARTSTOP_GPIO);
-#endif
+#endif // PIXELDMXSTARTSTOP_GPIO
 
         ApplyConfiguration();
 
-        DEBUG_EXIT();
+        PIXELDMX_DEBUG_EXIT();
     }
 
     ~PixelDmx() OVERRIDE {
-        DEBUG_ENTRY();
+        PIXELDMX_DEBUG_ENTRY();
 
-        DEBUG_EXIT();
+        PIXELDMX_DEBUG_EXIT();
     }
 
     void ApplyConfiguration() {
-        DEBUG_ENTRY();
+        PIXELDMX_DEBUG_ENTRY();
         PixelDmxConfiguration::Validate(1);
 
-#ifndef NDEBUG
-        PixelDmxConfiguration::Print();
-#endif
+        if constexpr (kDebugPixelDmxEnabled) {
+            PixelDmxConfiguration::Print();
+        }
 
         output_type_.ApplyConfiguration();
         output_type_.Blackout();
 
-        DEBUG_EXIT();
+        PIXELDMX_DEBUG_EXIT();
     }
 
     void Start([[maybe_unused]] uint32_t port_index) OVERRIDE {
@@ -104,9 +100,9 @@ class PixelDmx final : public PixelDmxConfiguration {
 
         started_ = true;
 
-#if defined(PIXELDMXSTARTSTOP_GPIO)
+#ifdef PIXELDMXSTARTSTOP_GPIO
         gpio::Set(PIXELDMXSTARTSTOP_GPIO);
-#endif
+#endif // PIXELDMXSTARTSTOP_GPIO
     }
 
     void Stop([[maybe_unused]] uint32_t port_index) OVERRIDE {
@@ -116,19 +112,22 @@ class PixelDmx final : public PixelDmxConfiguration {
 
         started_ = false;
 
-#if defined(PIXELDMXSTARTSTOP_GPIO)
+#ifdef PIXELDMXSTARTSTOP_GPIO
         gpio::Clr(PIXELDMXSTARTSTOP_GPIO);
-#endif
+#endif // PIXELDMXSTARTSTOP_GPIO
     }
 
-#if defined(SETDATA)
-    template <bool do_update> void SetData(uint32_t port_index, const uint8_t* data, uint32_t length) { SetDataImpl<do_update>(port_index, data, length); }
+#ifdef SETDATA
+    template <bool kDoUpdate>
+    void SetData(uint32_t port_index, const uint8_t* data, uint32_t length) {
+        SetDataImpl<kDoUpdate>(port_index, data, length);
+    }
 
-    template <bool do_update> void SetDataImpl([[maybe_unused]] uint32_t port_index, const uint8_t* data, uint32_t length) {
+    template <bool kDoUpdate>
+    void SetDataImpl([[maybe_unused]] uint32_t port_index, const uint8_t* data, uint32_t length) {
 #else
-    void SetDataImpl([[maybe_unused]] uint32_t port_index, const uint8_t* data, uint32_t length, bool do_update) OVERRIDE {
-
-#endif
+    void SetDataImpl([[maybe_unused]] uint32_t port_index, const uint8_t* data, uint32_t length, bool kDoUpdate) OVERRIDE {
+#endif // SETDATA
         assert(data != nullptr);
         assert(length <= dmxnode::kUniverseSize);
 
@@ -140,17 +139,17 @@ class PixelDmx final : public PixelDmxConfiguration {
         auto& port_info = PixelDmxConfiguration::GetPortInfo();
         uint32_t d = 0;
 
-#if !defined(DMXNODE_PORTS)
+#ifndef DMXNODE_PORTS
         static constexpr uint32_t kSwitch = 0;
 #else
         const auto kSwitch = port_index & 0x03;
-#endif
+#endif // DMXNODE_PORTS
         const auto kGroups = PixelDmxConfiguration::GetGroups();
-#if !defined(DMXNODE_PORTS)
+#ifndef DMXNODE_PORTS
         static constexpr uint32_t kBeginIndex = 0;
 #else
         const auto kBeginIndex = port_info.begin_index_port[kSwitch];
-#endif
+#endif // DMXNODE_PORTS
         const auto kChannelsPerPixel = PixelDmxConfiguration::GetLedsPerPixel();
         const auto kEndIndex = std::min(kGroups, (kBeginIndex + (length / kChannelsPerPixel)));
 
@@ -233,18 +232,18 @@ class PixelDmx final : public PixelDmxConfiguration {
             }
         }
 
-#if !defined(DMXNODE_PORTS)
-        if (do_update) {
-            if (__builtin_expect((blackout_), 0)) {
+#ifndef DMXNODE_PORTS
+        if (kDoUpdate) {
+            if (__builtin_expect(blackout_, 0)) {
                 return;
             }
             output_type_.Update();
         }
 #else
-#if !defined(SETDATA)
+#ifndef SETDATA
 #error
-#endif
-        if constexpr (do_update) {
+#endif // SETDATA
+        if constexpr (kDoUpdate) {
             if (port_index == port_info.protocol_port_index_last) {
                 if (__builtin_expect((blackout_), 0)) {
                     return;
@@ -252,17 +251,17 @@ class PixelDmx final : public PixelDmxConfiguration {
                 output_type_.Update();
             }
         }
-#endif
+#endif // DMXNODE_PORTS
     }
 
     void Sync([[maybe_unused]] uint32_t port_index) {}
 
     void Sync() { output_type_.Update(); }
 
-#if defined(OUTPUT_HAVE_STYLESWITCH)
+#ifdef OUTPUT_HAVE_STYLESWITCH
     void SetOutputStyle([[maybe_unused]] uint32_t port_index, [[maybe_unused]] dmxnode::OutputStyle output_style) {}
-    dmxnode::OutputStyle GetOutputStyle([[maybe_unused]] uint32_t port_index) const { return dmxnode::OutputStyle::kDelta; }
-#endif
+    [[nodiscard]] dmxnode::OutputStyle GetOutputStyle([[maybe_unused]] uint32_t port_index) const { return dmxnode::OutputStyle::kDelta; }
+#endif // OUTPUT_HAVE_STYLESWITCH
 
     void Blackout(bool blackout = true) {
         blackout_ = blackout;
@@ -307,31 +306,32 @@ class PixelDmx final : public PixelDmxConfiguration {
         return false;
     }
 
+#ifdef RDM_RESPONDER
     uint16_t GetDmxStartAddress() OVERRIDE { return PixelDmxConfiguration::Get().GetDmxStartAddress(); }
 
     uint16_t GetDmxFootprint() OVERRIDE { return PixelDmxConfiguration::Get().GetDmxFootprint(); }
 
-    bool GetSlotInfo(uint16_t slotoffset, dmxnode::SlotInfo& slotinfo) OVERRIDE {
+    bool GetSlotInfo(uint16_t slotoffset, rdm::slotinfo::SlotInfo& slot_info) OVERRIDE {
         auto& pixeldmx_configuration = PixelDmxConfiguration::Get();
 
-        if (slotoffset > pixeldmx_configuration.GetDmxFootprint()) {
+        if (slotoffset >= pixeldmx_configuration.GetDmxFootprint()) {
             return false;
         }
 
-        slotinfo.type = 0x00; // ST_PRIMARY
+        slot_info.type = rdm::slotinfo::SlotType::kStPrimary;
 
         switch (slotoffset % pixeldmx_configuration.GetLedsPerPixel()) {
             case 0:
-                slotinfo.category = 0x0205; // SD_COLOR_ADD_RED
+                slot_info.category = rdm::slotinfo::SlotDefinition::kSdColorAddRed;
                 break;
             case 1:
-                slotinfo.category = 0x0206; // SD_COLOR_ADD_GREEN
+                slot_info.category = rdm::slotinfo::SlotDefinition::kSdColorAddGreen;
                 break;
             case 2:
-                slotinfo.category = 0x0207; // SD_COLOR_ADD_BLUE
+                slot_info.category = rdm::slotinfo::SlotDefinition::kSdColorAddBlue;
                 break;
             case 3:
-                slotinfo.category = 0x0212; // SD_COLOR_ADD_WHITE
+                slot_info.category = rdm::slotinfo::SlotDefinition::kSdColorAddWhite;
                 break;
             default:
                 __builtin_unreachable();
@@ -340,6 +340,7 @@ class PixelDmx final : public PixelDmxConfiguration {
 
         return true;
     }
+#endif
 
     // Art-Net ArtPollReply
     uint32_t GetUserData() { return 0; }
@@ -361,12 +362,7 @@ class PixelDmx final : public PixelDmxConfiguration {
 
 #undef OVERRIDE
 #undef SETDATA
-#if defined(__GNUC__) && !defined(__clang__)
+#ifndef CONFIG_PIXELDMX_NO_OPTIMIZE
 #pragma GCC pop_options
-#endif
-#if defined(_NDEBUG)
-#undef _NDEBUG
-#define NDEBUG
-#endif
-
+#endif // CONFIG_PIXELDMX_NO_OPTIMIZE
 #endif // PIXELDMX_H_
