@@ -26,25 +26,23 @@
 #define DMXNODEDATA_H_
 
 #include <cstdint>
-#include <cstring>
 #include <algorithm>
+#include <cstring>
 #include <cassert>
 
 #include "dmxnode.h"
 
-#if defined(GD32)
-/**
- * https://www.gd32-dmx.org/memory.html
- */
+#ifdef GD32
+// https://www.gd32-dmx.org/memory.html
 #include "gd32.h"
 #if defined(GD32F450VI) || defined(GD32H7XX)
 #define SECTION_LIGHTSET __attribute__((section(".lightset")))
 #else
 #define SECTION_LIGHTSET
-#endif
+#endif // defined(GD32F450VI) || defined(GD32H7XX)
 #else
 #define SECTION_LIGHTSET
-#endif
+#endif // GD32
 
 namespace dmxnode {
 class Data {
@@ -125,7 +123,7 @@ class Data {
         output_port_[port_index].length = 0;
     }
 
-    uint32_t IGetLength(uint32_t port_index) const {
+    [[nodiscard]] uint32_t IGetLength(uint32_t port_index) const {
         assert(port_index < kPorts);
         return output_port_[port_index].length;
     }
@@ -142,15 +140,15 @@ class Data {
         memcpy(output_port_[port_index].data, data, dmxnode::kUniverseSize);
     }
 
-#if !defined(DMXNODE_PORTS)
+#ifndef DMXNODE_PORTS
 #define DMXNODE_PORTS 0
-#endif
+#endif // DMXNODE_PORTS
 
 #if (DMXNODE_PORTS == 0)
     static constexpr auto kPorts = 1; // ISO C++ forbids zero-size array
 #else
     static constexpr auto kPorts = DMXNODE_PORTS;
-#endif
+#endif // (DMXNODE_PORTS == 0)
 
     struct Source {
         uint8_t data[dmxnode::kUniverseSize] __attribute__((aligned(4)));

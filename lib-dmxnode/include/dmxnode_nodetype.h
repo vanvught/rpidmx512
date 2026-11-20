@@ -26,41 +26,43 @@
 #define DMXNODE_NODETYPE_H_
 
 #include <cstdint>
+#include "common/utils/utils_string.h"
 
 namespace dmxnode {
-enum class NodeType { 
-	kArtnet,
-	kE131,
-	kDdp,
-	kPp,
-	kDmx,
-	kLtc,
-	kOscClient,
-	kOscServer,
-	kRdmResponder,
-	kRdmNet,
-	kShowfile,
-	kUndefined
+enum class NodeType {
+    kArtnet,
+    kE131,
+    kDdp,
+    kPp,
+    kDmx,
+    kLtc,
+    kOscClient,
+    kOscServer,
+    kRdmResponder,
+    kRdmNet,
+    kShowfile,
+    kUndefined,
 };
 
 inline constexpr const char* kNodeTypeNames[static_cast<uint32_t>(NodeType::kUndefined)] = {
-	"Art-Net", 
-	"sACN E1.31", 
-	"DDP Display", 
-	"PixelPusher", 
-	"DMX", 
-	"LTC SMPTE", 
-	"OSC Client", 
-	"OSC Server", 
-	"RDM Responder", 
-	"RDMNet LLRP Only"};
+    "Art-Net",          //
+    "sACN E1.31",       //
+    "DDP Display",      //
+    "PixelPusher",      //
+    "DMX",              //
+    "LTC SMPTE",        //
+    "OSC Client",       //
+    "OSC Server",       //
+    "RDM Responder",    //
+    "RDMNet LLRP Only", //
+};
 
 inline const char* GetNodeType(NodeType type) {
     if (type < NodeType::kUndefined) {
         return kNodeTypeNames[static_cast<uint32_t>(type)];
     }
 
-    return "Undefined";
+    return common::kUndefined;
 }
 } // namespace dmxnode
 
@@ -69,60 +71,61 @@ inline const char* GetNodeType(NodeType type) {
 #define DMXNODE_NODETYPE_DEFINED
 #include "artnetnode.h"
 using DmxNodeNodeType = ArtNetNode;
-#endif
+#endif // defined(NODE_ARTNET) || defined(NODE_ARTNET_MULTI)
 
 #if defined(NODE_E131) || defined(NODE_E131_MULTI)
 #define DMXNODE_TYPE_E131
 #define DMXNODE_NODETYPE_DEFINED
 #include "e131bridge.h"
 using DmxNodeNodeType = E131Bridge;
-#endif
+#endif // defined(NODE_E131) || defined(NODE_E131_MULTI)
 
-#if defined(NODE_DDP_DISPLAY)
+#ifdef NODE_DDP_DISPLAY
 #define DMXNODE_TYPE_DDP
 #define DMXNODE_NODETYPE_DEFINED
 #include "ddpdisplay.h"
 using DmxNodeNodeType = DdpDisplay;
-#endif
+#endif // NODE_DDP_DISPLAY
 
-#if defined(NODE_PP)
+#ifdef NODE_PP
 #define DMXNODE_TYPE_PP
-#endif
+#endif // NODE_PP
 
-#if defined(NODE_DMX)
+#ifdef NODE_DMX
 #define DMXNODE_TYPE_DMX
-#endif
+#endif // NODE_DMX
 
-#if defined(NODE_LTC_SMPTE)
+#ifdef NODE_LTC_SMPTE
 #define DMXNODE_TYPE_LTC
-#endif
+#endif // NODE_LTC_SMPTE
 
-#if defined(NODE_OSC_CLIENT)
+#ifdef NODE_OSC_CLIENT
 #define DMXNODE_TYPE_OSCCLIENT
-#endif
+#endif // NODE_OSC_CLIENT
 
-#if defined(NODE_OSC_SERVER)
+#ifdef NODE_OSC_SERVER
 #define DMXNODE_TYPE_OSCSERVER
-#endif
+#endif // NODE_OSC_SERVER
 
-#if defined(RDM_RESPONDER)
+#ifdef RDM_RESPONDER
 #define DMXNODE_TYPE_RDM_RESPONDER
-#endif
+#include "rdmdeviceresponder.h"
+#endif // RDM_RESPONDER
 
-#if defined(NODE_RDMNET_LLRP_ONLY)
+#ifdef NODE_RDMNET_LLRP_ONLY
 #define DMXNODE_TYPE_RDMNET_LLRP_ONLY
-#endif
+#endif // NODE_RDMNET_LLRP_ONLY
 
 #if defined(NODE_SHOWFILE) && !defined(DMXNODE_NODETYPE_DEFINED)
 #define DMXNODE_TYPE_SHOWFILE
-#endif
+#endif // defined(NODE_SHOWFILE) && !defined(DMXNODE_NODETYPE_DEFINED)
 
 namespace dmxnode {
-#if defined(DMXNODE_TYPE_LTC)
+#ifdef DMXNODE_TYPE_LTC
 inline constexpr auto kNodeType = NodeType::kLtc;
-#elif defined(DMXNODE_TYPE_ARTNET)
+#elifdef DMXNODE_TYPE_ARTNET
 inline constexpr auto kNodeType = NodeType::kArtnet;
-#elif defined(DMXNODE_TYPE_E131)
+#elifdef DMXNODE_TYPE_E131
 inline constexpr auto kNodeType = NodeType::kE131;
 #elif defined(DMXNODE_TYPE_DDP)
 inline constexpr auto kNodeType = NodeType::kDdp;
@@ -142,7 +145,7 @@ inline constexpr auto kNodeType = NodeType::kRdmNet;
 inline constexpr auto kNodeType = NodeType::kShowfile;
 #else
 inline constexpr auto kNodeType = NodeType::kUndefined;
-#endif
+#endif // DMXNODE_TYPE_LTC
 } // namespace dmxnode
 
 #endif // DMXNODE_NODETYPE_H_

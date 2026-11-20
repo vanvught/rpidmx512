@@ -27,9 +27,11 @@
 
 #include <cstdint>
 #include <cstring>
-#include <cstdio>
 #include <cassert>
+#include <span>
+#include <strings.h>
 
+#include "common/utils/utils_string.h"
 #include "configurationstore.h"
 
 namespace dmxnode {
@@ -57,13 +59,13 @@ inline constexpr uint8_t kHighest = 200;
 inline constexpr uint32_t kMaxPorts = 1; // ISO C++ forbids zero-size array
 #else
 inline constexpr uint32_t kMaxPorts = DMXNODE_PORTS; // From build config
-#endif
+#endif // !defined(DMXNODE_PORTS) || (DMXNODE_PORTS == 0)
 
-#if !defined(CONFIG_DMXNODE_DMX_PORT_OFFSET)
+#ifndef CONFIG_DMXNODE_DMX_PORT_OFFSET
 inline constexpr uint32_t kDmxportOffset = 0; // Default if not overridden
 #else
 inline constexpr uint32_t kDmxportOffset = CONFIG_DMXNODE_DMX_PORT_OFFSET; // From build config
-#endif
+#endif // CONFIG_DMXNODE_DMX_PORT_OFFSET
 
 inline constexpr uint32_t kConfigPortCount = ((kMaxPorts - kDmxportOffset) <= common::store::dmxnode::kParamPorts) ? (kMaxPorts - kDmxportOffset) : common::store::dmxnode::kParamPorts;
 
@@ -91,16 +93,11 @@ inline static constexpr const char kRecord[] = "record";
 } // namespace failsafe
 
 enum class OutputStyle {
-    kDelta,   ///< DMX frame is triggered
-    kConstant ///< DMX output is continuous
+    kDelta,    ///< DMX frame is triggered
+    kConstant, ///< DMX output is continuous
 };
 
 enum class Rdm { kDisable, kEnable };
-
-struct SlotInfo {
-    uint16_t category;
-    uint8_t type;
-};
 
 inline Personality GetPersonality(const char* personality) {
     assert(personality != nullptr);
@@ -239,11 +236,11 @@ namespace scenes {
 inline constexpr auto kBytesNeeded = dmxnode::kMaxPorts * dmxnode::kUniverseSize;
 
 void WriteStart();
-void Write(uint32_t port_index, const uint8_t* data);
+void Write(uint32_t port_index, std::span<const uint8_t> data);
 void WriteEnd();
 
 void ReadStart();
-void Read(uint32_t port_index, uint8_t* data);
+void Read(uint32_t port_index, std::span<uint8_t> data);
 void ReadEnd();
 } // namespace scenes
 } // namespace dmxnode
@@ -257,20 +254,30 @@ class DmxNode {
 
     void SetShortName(uint32_t port_index, const char* name) {
         assert(port_index < dmxnode::kMaxPorts);
+
+        if ((name == nullptr) || (name[0] == '\0')) {
+            SetShortNameDefault(port_index);
+            return;
+        }
+
         auto& port = port_[port_index];
-
-        if ((name == nullptr) || (name[0] == '\0')) return SetShortNameDefault(port_index);
-
-        strncpy(port.label, name, dmxnode::kPortNameLength - 1);
-        port.label[dmxnode::kPortNameLength - 1] = '\0';
+        common::CopyString(port.label, name);
     }
 
     void SetShortNameDefault(uint32_t port_index) {
         assert(port_index < dmxnode::kMaxPorts);
+
         auto& port = port_[port_index];
 
-        snprintf(port.label, dmxnode::kPortNameLength - 1, "Port %u", static_cast<unsigned>((1U + port_index)));
-        port.label[dmxnode::kPortNameLength - 1] = '\0';
+        constexpr char kPrefix[] = "Port ";
+        constexpr auto kPrefixLength = sizeof(kPrefix) - 1;
+
+        static_assert(dmxnode::kPortNameLength >= kPrefixLength + 11);
+
+        memcpy(port.label, kPrefix, kPrefixLength);
+
+        auto* p = common::AppendUnsigned(port.label + kPrefixLength, port_index + 1U);
+        *p = '\0';
     }
 
     [[nodiscard]] const char* GetPortName(uint32_t port_index) const {

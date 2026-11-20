@@ -30,9 +30,9 @@
 #include <cassert>
 
 #include "dmxnode.h"
+#include "rdm_slotinfo.h"
 #include "sparkfundmx.h"
 #include "tlc59711dmx.h"
-
 #include "firmware/debug/debug_debug.h"
 
 class DmxNodeChain {
@@ -80,13 +80,14 @@ class DmxNodeChain {
         }
     }
 
-    template <bool doUpdate> void SetData(uint32_t port_index, const uint8_t* data, uint32_t length) {
+    template <bool kDoUpdate>
+    void SetData(uint32_t port_index, const uint8_t* data, uint32_t length) {
         assert(data != nullptr);
         assert(spark_fun_dmx_ != nullptr);
-        spark_fun_dmx_->SetData<doUpdate>(port_index, data, length);
+        spark_fun_dmx_->SetData<kDoUpdate>(port_index, data, length);
 
         if (tlc59711_dmx_ != nullptr) {
-            tlc59711_dmx_->SetData<doUpdate>(port_index, data, length);
+            tlc59711_dmx_->SetData<kDoUpdate>(port_index, data, length);
         }
     }
 
@@ -108,14 +109,14 @@ class DmxNodeChain {
         }
     }
 
-#if defined(OUTPUT_HAVE_STYLESWITCH)
+#ifdef OUTPUT_HAVE_STYLESWITCH
     void SetOutputStyle([[maybe_unused]] uint32_t port_index, [[maybe_unused]] dmxnode::OutputStyle output_style) {
         DEBUG_ENTRY();
         DEBUG_EXIT();
     }
 
     dmxnode::OutputStyle GetOutputStyle([[maybe_unused]] uint32_t port_index) const { return dmxnode::OutputStyle::kDelta; }
-#endif
+#endif // OUTPUT_HAVE_STYLESWITCH
 
     uint16_t GetDmxFootprint() { return dmx_footprint_; }
 
@@ -145,10 +146,10 @@ class DmxNodeChain {
 
     uint16_t GetDmxStartAddress() { return dmx_start_address_; }
 
-    bool GetSlotInfo(uint16_t slot_offset, dmxnode::SlotInfo& slot_info) {
+    bool GetSlotInfo(uint16_t slot_offset, rdm::slotinfo::SlotInfo& slot_info) {
         DEBUG_ENTRY();
 
-        if (slot_offset > dmx_footprint_) {
+        if (slot_offset >= dmx_footprint_) {
             DEBUG_EXIT();
             return false;
         }
@@ -187,7 +188,8 @@ class DmxNodeChain {
     }
 
    private:
-    template <class T> void Set(T* t) {
+    template <class T>
+    void Set(T* t) {
         DEBUG_ENTRY();
         assert(t != nullptr);
 
@@ -214,7 +216,8 @@ class DmxNodeChain {
         DEBUG_EXIT();
     }
 
-    template <class T> bool GetSlotInfo(T* t, uint16_t slot_offset, dmxnode::SlotInfo& slot_info) {
+    template <class T>
+    bool GetSlotInfo(T* t, uint16_t slot_offset, rdm::slotinfo::SlotInfo& slot_info) {
         assert(t != nullptr);
 
         const auto kDmxAddress = dmx_start_address_ + slot_offset;
@@ -225,7 +228,7 @@ class DmxNodeChain {
                static_cast<int>(t->GetDmxFootprint()));
 
         printf("\nkOffset=%d\n", kOffset);
-#endif
+#endif // NDEBUG
 
         if ((t->GetDmxStartAddress() + t->GetDmxFootprint() <= kDmxAddress) || (kOffset < 0)) {
             DEBUG_EXIT();
