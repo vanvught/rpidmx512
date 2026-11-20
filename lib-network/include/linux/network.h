@@ -29,15 +29,15 @@
 #if defined(__linux__) || defined(__APPLE__)
 #else
 #error
-#endif
+#endif // defined(__linux__) || defined(__APPLE__)
 
 #include "network_config.h" // IWYU pragma: keep
 #include "network_iface.h"  // IWYU pragma: keep
 #include "network_udp.h"    // IWYU pragma: keep
 #include "network_igmp.h"   // IWYU pragma: keep
-#if defined(ENABLE_HTTPD)
+#ifdef ENABLE_HTTPD
 #include "network_tcp.h" // IWYU pragma: keep
-#endif
+#endif // ENABLE_HTTPD
 
 class Network {
    public:

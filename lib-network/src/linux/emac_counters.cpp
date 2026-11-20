@@ -5,7 +5,7 @@
 #include "linux/network.h"
 #include "network_iface.h"
 
-#if defined(__APPLE__)
+#ifdef __APPLE__
 #include <sys/sysctl.h>
 #include <net/if_mib.h>
 #include <net/if.h> // if_nametoindex
@@ -108,4 +108,4 @@ void GetCounters(Counters& st) {
     }
 }
 } // namespace network::iface
-#endif
+#endif // __APPLE__

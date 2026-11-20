@@ -23,9 +23,9 @@
  * THE SOFTWARE.
  */
 
-#if defined(DEBUG_NET_NETIF)
+#ifdef DEBUG_NET_NETIF
 #undef NDEBUG
-#endif
+#endif // DEBUG_NET_NETIF
 
 #include "core/netif.h"
 #include "network.h"

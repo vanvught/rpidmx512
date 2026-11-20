@@ -34,31 +34,25 @@
 #include "core/protocol/udp.h"
 #include "core/protocol/tcp.h"
 #include "net_platform.h" // IWYU pragma: keep
-#include "ansi_colour.h"
+#include "firmware/ansi_colour.h"
 
 #ifndef ALIGNED
 #define ALIGNED __attribute__((aligned(4)))
-#endif
+#endif // ALIGNED
 
 namespace emac::eth {
 uint8_t* SendGetDmaBuffer();
 void Send(uint32_t);
 void Send(void*, uint32_t);
-#if defined CONFIG_NET_ENABLE_PTP
+#ifdef CONFIG_NET_ENABLE_PTP
 void SendTimestamp(uint32_t);
 void SendTimestamp(void*, uint32_t);
-#endif
+#endif // CONFIG_NET_ENABLE_PTP
 uint32_t Recv(uint8_t**);
 void FreePkt();
 } // namespace emac::eth
 
 namespace network {
-inline void Error(const char* func, const char* string) {
-    printf("%s%s: %s%s\n", ansi::Colours::Fg::kRed, func, string, ansi::Colours::Fg::kDefault);
-}
-
-#define ERROR(s) Error(__func__, (s))
-
 namespace global {
 extern uint32_t broadcast_mask;
 extern uint32_t on_network_mask;
@@ -90,10 +84,10 @@ inline uint16_t Chksum(const void* data, uint32_t length) {
 namespace arp {
 enum class EthSend {
     kIsNormal
-#if defined CONFIG_NET_ENABLE_PTP
+#ifdef CONFIG_NET_ENABLE_PTP
     ,
     kIsTimestamp
-#endif
+#endif // CONFIG_NET_ENABLE_PTP
 };
 } // namespace arp
 

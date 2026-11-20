@@ -23,11 +23,11 @@
  * THE SOFTWARE.
  */
 
-#if !defined(CONFIG_REMOTECONFIG_MINIMUM)
+#ifndef CONFIG_REMOTECONFIG_MINIMUM
 #pragma GCC push_options
 #pragma GCC optimize("O2")
 #pragma GCC optimize("no-tree-loop-distribute-patterns")
-#endif
+#endif // CONFIG_REMOTECONFIG_MINIMUM
 
 #include <cstdint>
 #include <cstring>
@@ -43,6 +43,7 @@
 #include "core/protocol/igmp.h"
 #include "softwaretimers.h" // IWYU pragma: keep
 #include "firmware/debug/debug_debug.h"
+#include "common/utils/utils_print.h"
 
 #ifdef DEBUG_NETWORK_IGMP
 #define IGMP_DEBUG_ENTRY() DEBUG_ENTRY()
@@ -62,7 +63,7 @@
 #define IGMP_DEBUG_PUTS(...) \
     do {                       \
     } while (false)
-#endif
+#endif // DEBUG_NETWORK_IGMP
 
 /*
  * https://www.rfc-editor.org/rfc/rfc2236.html
@@ -112,9 +113,9 @@ static void SendReport(uint32_t group_address) {
     network::MemcpyIp(s_report.ip4.src, netif::global::netif_default.ip.addr);
     std::memcpy(s_report.ip4.dst, multicast_ip.u8, network::ip4::kAddressLength);
     s_report.ip4.chksum = 0;
-#if !defined(CHECKSUM_BY_HARDWARE)
+#ifndef CHECKSUM_BY_HARDWARE
     s_report.ip4.chksum = Chksum(reinterpret_cast<void*>(&s_report.ip4), 24); // TODO(avv)
-#endif
+#endif // CHECKSUM_BY_HARDWARE
     // IGMP
     std::memcpy(s_report.igmp.report.igmp.group_address, multicast_ip.u8, network::ip4::kAddressLength);
     s_report.igmp.report.igmp.checksum = 0;
@@ -126,7 +127,7 @@ static void SendReport(uint32_t group_address) {
 }
 
 static void StartTimer(struct GroupInfo& group, uint32_t max_time) {
-    group.timer = static_cast<uint16_t>((max_time > 2U ? (static_cast<uint32_t>(random()) % max_time) : 1U));
+    group.timer = static_cast<uint16_t>((max_time > 2U ? (static_cast<uint32_t>(rand()) % max_time) : 1U));
 
     if (group.timer == 0) {
         group.timer = 1;
@@ -205,9 +206,9 @@ void __attribute__((cold)) Init() {
     s_timer_id = SoftwareTimerAdd(kIgmpTmrInterval, Timer);
     assert(s_timer_id >= 0);
 
-#if defined(CONFIG_EMAC_HASH_MULTICAST_FILTER)
+#ifdef CONFIG_EMAC_HASH_MULTICAST_FILTER
     emac::multicast::EnableHashFilter();
-#endif
+#endif // CONFIG_EMAC_HASH_MULTICAST_FILTER
 }
 
 static void Leave(uint32_t);
@@ -223,9 +224,9 @@ void __attribute__((cold)) Shutdown() {
         }
     }
 
-#if defined(CONFIG_EMAC_HASH_MULTICAST_FILTER)
+#ifdef CONFIG_EMAC_HASH_MULTICAST_FILTER
     emac::multicast::DisableHashFilter();
-#endif
+#endif // CONFIG_EMAC_HASH_MULTICAST_FILTER
 
     IGMP_DEBUG_EXIT();
 }
@@ -237,16 +238,16 @@ static void SendLeave(uint32_t group_address) {
     // IPv4
     s_leave.ip4.id = s_id;
     s_leave.ip4.chksum = 0;
-#if !defined(CHECKSUM_BY_HARDWARE)
+#ifndef CHECKSUM_BY_HARDWARE
     s_leave.ip4.chksum = Chksum(reinterpret_cast<void*>(&s_leave.ip4), 24); // TODO(avv):
-#endif
+#endif // CHECKSUM_BY_HARDWARE
     network::MemcpyIp(s_leave.ip4.src, netif::global::netif_default.ip.addr);
     // IGMP
     network::MemcpyIp(s_leave.igmp.report.igmp.group_address, group_address);
     s_leave.igmp.report.igmp.checksum = 0;
-#if !defined(CHECKSUM_BY_HARDWARE)
+#ifndef CHECKSUM_BY_HARDWARE
     s_leave.igmp.report.igmp.checksum = Chksum(reinterpret_cast<void*>(&s_leave.ip4), kIPv4IgmpReportHeadersSize);
-#endif
+#endif // CHECKSUM_BY_HARDWARE
 
     emac::eth::Send(reinterpret_cast<void*>(&s_leave), kReportPacketSize);
 
@@ -301,7 +302,7 @@ static void DelayingMember(struct GroupInfo& group, uint32_t maxresp) {
     }
 }
 
-#if defined(CONFIG_EMAC_HASH_MULTICAST_FILTER)
+#ifdef CONFIG_EMAC_HASH_MULTICAST_FILTER
 static void ResetHash() {
     emac::multicast::ResetHash();
 
@@ -315,7 +316,7 @@ static void ResetHash() {
         }
     }
 }
-#endif
+#endif // CONFIG_EMAC_HASH_MULTICAST_FILTER
 
 void static Join(uint32_t group_address) {
     IGMP_DEBUG_ENTRY();
@@ -337,13 +338,13 @@ void static Join(uint32_t group_address) {
             s_groups[i].state = kDelayingMember;
             s_groups[i].timer = 2; // TODO(avv):
 
-#if defined(CONFIG_EMAC_HASH_MULTICAST_FILTER)
+#ifdef CONFIG_EMAC_HASH_MULTICAST_FILTER
             pcast32 multicast_ip;
             multicast_ip.u32 = group_address;
             const uint8_t kMacAddr[6] = {0x01, 0x00, 0x5E, static_cast<uint8_t>(multicast_ip.u8[1] & 0x7F), multicast_ip.u8[2], multicast_ip.u8[3]};
             IGMP_DEBUG_PRINTF(MACSTR, MAC2STR(kMacAddr));
             emac::multicast::SetHash(kMacAddr);
-#endif
+#endif // CONFIG_EMAC_HASH_MULTICAST_FILTER
             SendReport(group_address);
 
             IGMP_DEBUG_EXIT();
@@ -367,9 +368,9 @@ static void Leave(uint32_t group_address) {
             group.state = kNonMember;
             group.timer = 0;
 
-#if defined(CONFIG_EMAC_HASH_MULTICAST_FILTER)
+#ifdef CONFIG_EMAC_HASH_MULTICAST_FILTER
             ResetHash();
-#endif
+#endif // CONFIG_EMAC_HASH_MULTICAST_FILTER
             IGMP_DEBUG_EXIT();
             return;
         }
@@ -412,6 +413,6 @@ void ReportGroups() {
 // <---
 } // namespace network::igmp
 
-#if !defined(CONFIG_REMOTECONFIG_MINIMUM)
+#ifndef CONFIG_REMOTECONFIG_MINIMUM
 #pragma GCC pop_options
-#endif
+#endif // CONFIG_REMOTECONFIG_MINIMUM

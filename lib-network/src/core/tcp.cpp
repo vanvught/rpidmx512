@@ -47,16 +47,16 @@
 #if (__GNUC__ < 10)
 #pragma GCC diagnostic ignored "-Wconversion"
 #pragma GCC diagnostic ignored "-Wsign-conversion"
-#endif
-#if !defined(CONFIG_TCP_NO_OPTIMIZE)
+#endif // (__GNUC__ < 10)
+#ifndef CONFIG_TCP_NO_OPTIMIZE
 #pragma GCC push_options
 #pragma GCC optimize("O2")
 #pragma GCC optimize("no-tree-loop-distribute-patterns")
-#endif
+#endif // CONFIG_TCP_NO_OPTIMIZE
 
 #include <cstdint>
-#include <cstring>
 #include <algorithm>
+#include <cstring>
 #include <cassert>
 
 #include "core/netif.h"
@@ -72,8 +72,9 @@
 #include "core/protocol/ip4.h"
 #include "network_memory.h"
 #include "network_tcp_datasegmentqueue.h"
+#include "common/utils/utils_print.h"
 
-#if defined(DEBUG_TCP)
+#ifdef DEBUG_TCP
 #define TCP_DEBUG_ENTRY() DEBUG_ENTRY()
 #define TCP_DEBUG_EXIT() DEBUG_EXIT()
 #define TCP_DEBUG_PRINTF(...) DEBUG_PRINTF(__VA_ARGS__)
@@ -91,7 +92,7 @@
 #define TCP_DEBUG_PUTS(...) \
     do {                    \
     } while (false)
-#endif
+#endif // DEBUG_TCP
 
 namespace network::tcp {
 static constexpr auto kAdvertisedRxWnd = kTcpDataMss;
@@ -194,6 +195,12 @@ struct SendInfo {
     uint8_t CTL;  // NOLINT
 };
 
+static void ResetTcb(Tcb* tcb) {
+    tcb->tx_queue.Clear();
+    tcb->~Tcb();
+    new (tcb) Tcb{};
+}
+
 static void RtxClear(Tcb* tcb) {
     while (tcb->rtx.count > 0) {
         auto& rtx = tcb->rtx.q[tcb->rtx.head];
@@ -235,7 +242,7 @@ static void NEW_STATE(struct Tcb* tcb, uint8_t state) // NOLINT
 }
 #define UNEXPECTED_STATE() ((void)0)
 #define CLIENT_NOT_IMPLEMENTED ((void)0)
-#endif
+#endif // NDEBUG
 
 ///< https://www.rfc-editor.org/rfc/rfc9293.html#name-header-format
 enum Control : uint8_t {
@@ -454,9 +461,9 @@ static void SendSegment(Tcb* tcb, const SendInfo& send_info, bool track_rtx = tr
     std::memcpy(s_eth_frame.ip4.src, tcb->local_ip, network::ip4::kAddressLength);
     std::memcpy(s_eth_frame.ip4.dst, tcb->remote_ip, network::ip4::kAddressLength);
     s_eth_frame.ip4.chksum = 0;
-#if !defined(CHECKSUM_BY_HARDWARE)
+#ifndef CHECKSUM_BY_HARDWARE
     s_eth_frame.ip4.chksum = network::Chksum(reinterpret_cast<void*>(&s_eth_frame.ip4), 20);
-#endif
+#endif // CHECKSUM_BY_HARDWARE
     // TCP
     s_eth_frame.tcp.srcpt = tcb->local_port;
     s_eth_frame.tcp.dstpt = tcb->remote_port;
@@ -629,21 +636,21 @@ static void ScanOptions(struct Header* eth_frame, struct Tcb* const kTcb, int32_
                     memcpy(tsval.u8, &options->data, 4);
 #ifndef NDEBUG
                     auto bIgnore = true;
-#endif
+#endif // NDEBUG
                     if (eth_frame->tcp.control & Control::SYN) {
                         kTcb->TS.recent = tsval.u32;
 #ifndef NDEBUG
                         bIgnore = false;
-#endif
+#endif                                                                                                // NDEBUG
                     } else if ((__builtin_bswap32(tsval.u32) > __builtin_bswap32(kTcb->TS.recent))) { // TODO(a)
                         kTcb->TS.recent = tsval.u32;
 #ifndef NDEBUG
                         bIgnore = false;
-#endif
+#endif // NDEBUG
                     }
 #ifndef NDEBUG
                     printf("TSVal=%u [ignore:%c]\n", static_cast<unsigned>(__builtin_bswap32(tsval.u32)), bIgnore ? 'Y' : 'N');
-#endif
+#endif // NDEBUG
                 }
                 options = reinterpret_cast<struct Options*>(reinterpret_cast<uint8_t*>(options) + options->length);
                 break;
@@ -773,25 +780,25 @@ static Tcb* FindActiveConn(const Header* const kEthFrame, uint32_t* out_index) {
 // If out_index != nullptr, it receives the connection handle.
 static Tcb* AllocTcb(uint16_t local_port, uint32_t* out_index) {
     for (uint32_t i = 0; i < TCP_MAX_TCBS_ALLOWED; ++i) {
-        Tcb* c = &s_tcbs[i];
+        Tcb* tcb = &s_tcbs[i];
 
         // Free slot = not in use
-        if (!c->in_use) {
-            std::memset(c, 0, sizeof(*c));
+        if (!tcb->in_use) {
+            ResetTcb(tcb);
             // Mark allocated FIRST to avoid reentrancy issues
             // if Input() is ever called from interrupt context.
-            c->in_use = true;
+            tcb->in_use = true;
 
             // Initialize all TCP state for this connection.
             // This resets sequence numbers, windows, state, etc.
-            TcpInitTcb(c, local_port);
+            TcpInitTcb(tcb, local_port);
 
             // Return handle to caller
             if (out_index != nullptr) {
                 *out_index = i;
             }
 
-            return c;
+            return tcb;
         }
     }
 
@@ -831,14 +838,13 @@ static Tcb* AcceptNewConnection(const Header* tcp_segment, uint32_t* out_index) 
     return tcb;
 }
 
-static inline void EnterTimeWait(Tcb* tcb) {
+static void EnterTimeWait(Tcb* tcb) {
     NEW_STATE(tcb, kStateTimeWait);
 
     tcb->timewait_deadline = timing::Millis() + kTimeWaitMs;
 
     // Turn off other timers
-    tcb->rtx.count = 0;    // drop unacked queue
-    tcb->rtx_deadline = 0; // disable rtx timer
+    RtxClear(tcb);
     tcb->rtx_rto = 0;
 }
 
@@ -847,7 +853,7 @@ static void FreeTcb(Tcb* tcb) {
     assert(tcb != nullptr);
 
     RtxClear(tcb);
-    std::memset(tcb, 0, sizeof(*tcb));
+    ResetTcb(tcb);
     tcb->state = kStateClosed; // keep this in case CLOSED != 0
 }
 
@@ -861,8 +867,7 @@ __attribute__((hot)) void Input(struct Header* eth_frame) {
 
     // Special case reject for 443 unchanged
     if (eth_frame->tcp.dstpt == 443 && (eth_frame->tcp.control & Control::SYN)) {
-        Tcb temp;
-        std::memset(&temp, 0, sizeof(temp));
+        Tcb temp{};
 
         temp.local_port = eth_frame->tcp.dstpt;
         std::memcpy(temp.local_ip, eth_frame->ip4.dst, network::ip4::kAddressLength);
@@ -899,8 +904,7 @@ __attribute__((hot)) void Input(struct Header* eth_frame) {
 
         // If still no TCB, behave like CLOSED state: send RST.
         if (tcb == nullptr) {
-            Tcb temp;
-            std::memset(&temp, 0, sizeof(temp));
+            Tcb temp{};
 
             temp.local_port = eth_frame->tcp.dstpt;
             std::memcpy(temp.local_ip, eth_frame->ip4.dst, network::ip4::kAddressLength);
@@ -942,7 +946,7 @@ __attribute__((hot)) void Input(struct Header* eth_frame) {
     printf("%u:[%s] %c%c%c%c%c%c SEQ=%u, ACK=%u, tcplen=%u, data_offset=%u, data_length=%u\n", conn_index, kStateName[tcb->state], eth_frame->tcp.control & Control::URG ? 'U' : '-', eth_frame->tcp.control & Control::ACK ? 'A' : '-',
            eth_frame->tcp.control & Control::PSH ? 'P' : '-', eth_frame->tcp.control & Control::RST ? 'R' : '-', eth_frame->tcp.control & Control::SYN ? 'S' : '-', eth_frame->tcp.control & Control::FIN ? 'F' : '-', SEG_SEQ, SEG_ACK,
            kTcplen, kDataOffset, kDataLength);
-#endif
+#endif // NDEBUG
     ScanOptions(eth_frame, tcb, kDataOffset);
     auto is_acceptable = false;
 

@@ -37,10 +37,11 @@
 #include "core/ip4/dhcp.h"
 #include "core/protocol/dhcp.h"
 #include "core/protocol/iana.h"
-#if defined(CONFIG_NET_DHCP_USE_ACD)
+#ifdef CONFIG_NET_DHCP_USE_ACD
 #include "core/ip4/acd.h"
-#endif
+#endif // CONFIG_NET_DHCP_USE_ACD
 #include "firmware/debug/debug_debug.h"
+#include "common/utils/utils_print.h"
 
 #ifdef DEBUG_NETWORK_DHCP
 #define DHCP_DEBUG_ENTRY() DEBUG_ENTRY()
@@ -60,7 +61,7 @@
 #define DHCP_DEBUG_PUTS(...) \
     do {                     \
     } while (false)
-#endif
+#endif // DEBUG_NETWORK_DHCP
 
 #define REBOOT_TRIES 2
 
@@ -68,9 +69,11 @@ static TimerHandle_t s_timer_id;
 
 // https://tools.ietf.org/html/rfc1541
 namespace network::dhcp {
-static Message s_dhcp_message SECTION_NETWORK ALIGNED;
+static constexpr char kNoHandle[] = "No handle";
+namespace {
+Message s_dhcp_message SECTION_NETWORK ALIGNED;
 
-static void MessageInit() {
+void MessageInit() {
     std::memset(&s_dhcp_message, 0, sizeof(dhcp::Message));
 
     s_dhcp_message.op = dhcp::OpCode::kBootrequest;
@@ -87,7 +90,7 @@ static void MessageInit() {
     s_dhcp_message.options[5] = 0x01;
 }
 
-static void UpdateMsg(uint8_t message_type) {
+void UpdateMsg(uint8_t message_type) {
     auto* dhcp = reinterpret_cast<struct dhcp::Dhcp*>(netif::global::netif_default.dhcp);
     assert(dhcp != nullptr);
 
@@ -111,7 +114,7 @@ static void UpdateMsg(uint8_t message_type) {
     }
 }
 
-static void SendDiscover() {
+void SendDiscover() {
     DHCP_DEBUG_ENTRY();
     auto* dhcp = reinterpret_cast<struct dhcp::Dhcp*>(netif::global::netif_default.dhcp);
     assert(dhcp != nullptr);
@@ -147,7 +150,7 @@ static void SendDiscover() {
     DHCP_DEBUG_EXIT();
 }
 
-static void SendRequest() {
+void SendRequest() {
     DHCP_DEBUG_ENTRY();
     auto* dhcp = reinterpret_cast<struct dhcp::Dhcp*>(netif::global::netif_default.dhcp);
     assert(dhcp != nullptr);
@@ -199,7 +202,7 @@ static void SendRequest() {
     DHCP_DEBUG_EXIT();
 }
 
-static void SendRelease(uint32_t destination_ip) {
+void SendRelease(uint32_t destination_ip) {
     DHCP_DEBUG_ENTRY();
     DHCP_DEBUG_PRINTF(IPSTR, IP2STR(destination_ip));
 
@@ -221,6 +224,7 @@ static void SendRelease(uint32_t destination_ip) {
 
     DHCP_DEBUG_EXIT();
 }
+} // namespace
 
 void Input(const uint8_t* buffer, uint32_t size, [[maybe_unused]] uint32_t from_ip, uint16_t from_port) {
     DHCP_DEBUG_ENTRY();
@@ -250,7 +254,7 @@ void Inform() {
 
     const auto kHandle = network::udp::Begin(network::iana::Ports::kPortDhcpClient, nullptr);
     if (kHandle < 0) {
-        ERROR("No handle\n");
+        ERROR(kNoHandle);
         return;
     }
 
@@ -373,7 +377,7 @@ static void Rebind() {
     DHCP_DEBUG_EXIT();
 }
 
-#if defined(CONFIG_NET_DHCP_USE_ACD)
+#ifdef CONFIG_NET_DHCP_USE_ACD
 static void SendDecline() {
     DHCP_DEBUG_ENTRY();
     auto* dhcp = reinterpret_cast<struct dhcp::Dhcp*>(netif::global::netif_default.dhcp);
@@ -458,18 +462,18 @@ static void Check() {
 
     DHCP_DEBUG_EXIT();
 }
-#endif
+#endif // CONFIG_NET_DHCP_USE_ACD
 
 static void Discover() {
     DHCP_DEBUG_ENTRY();
     auto* dhcp = reinterpret_cast<struct dhcp::Dhcp*>(netif::global::netif_default.dhcp);
     assert(dhcp != nullptr);
 
-#if defined(CONFIG_NET_DHCP_USE_AUTOIP)
+#ifdef CONFIG_NET_DHCP_USE_AUTOIP
     if (dhcp->tries >= DHCP_AUTOIP_COOP_TRIES) {
         autoip::Start();
     }
-#endif
+#endif // CONFIG_NET_DHCP_USE_AUTOIP
 
     dhcp->offered.offered_ip_addr.addr = 0;
 
@@ -689,16 +693,16 @@ bool Start() {
     dhcp->handle = network::udp::Begin(network::iana::Ports::kPortDhcpClient, dhcp::Input);
 
     if (dhcp->handle < 0) {
-        ERROR("No handle.\n");
+        ERROR(kNoHandle);
         DHCP_DEBUG_EXIT();
         return false;
     }
 
     MessageInit();
 
-#if defined(CONFIG_NET_DHCP_USE_ACD)
+#ifdef CONFIG_NET_DHCP_USE_ACD
     network::acd::Add(&dhcp->acd, ConflictCallback);
-#endif
+#endif // CONFIG_NET_DHCP_USE_ACD
 
     if (!netif::IsLinkUp()) {
         SetState(dhcp, dhcp::State::kInit);
@@ -746,9 +750,9 @@ void ReleaseAndStop() {
         netif::SetAddr(any, any, any);
     }
 
-#if defined(CONFIG_NET_DHCP_USE_ACD)
+#ifdef CONFIG_NET_DHCP_USE_ACD
     acd::Remove(&dhcp->acd);
-#endif
+#endif // CONFIG_NET_DHCP_USE_ACD
 
     delete reinterpret_cast<struct dhcp::Dhcp*>(netif::global::netif_default.dhcp);
     netif::global::netif_default.dhcp = nullptr;
@@ -867,11 +871,11 @@ void Process(const dhcp::Message* const kResponse, uint32_t size) {
         // in requesting state or just reconnected to the network?
         if ((dhcp->state == dhcp::State::kRequesting) || (dhcp->state == dhcp::State::kRebooting)) {
             HandleAck(kResponse);
-#if defined(CONFIG_NET_DHCP_USE_ACD)
+#ifdef CONFIG_NET_DHCP_USE_ACD
             Check();
 #else
             Bind();
-#endif
+#endif // CONFIG_NET_DHCP_USE_ACD
         } else if ((dhcp->state == dhcp::State::kRebinding) || (dhcp->state == dhcp::State::kRenewing)) {
             HandleAck(kResponse);
             Bind();

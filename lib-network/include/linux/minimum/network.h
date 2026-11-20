@@ -167,4 +167,4 @@ class Network {
     uint8_t m_buffer[MAX_SEGMENT_LENGTH];
 };
 
-#endif /* LINUX_MINIMUM_NETWORK_H_ */
+#endif // LINUX_MINIMUM_NETWORK_H_

@@ -1,4 +1,4 @@
-#if !defined(CONFIG_NETWORK_USE_MINIMUM)
+#ifndef CONFIG_NETWORK_USE_MINIMUM
 /**
  * @file network_tcp.cpp
  *
@@ -26,7 +26,7 @@
 
 #ifdef DEBUG_NETWORK
 #undef NDEBUG
-#endif
+#endif // DEBUG_NETWORK
 
 #include <cstdio>
 #include <string.h>
@@ -236,5 +236,5 @@ void Run() {
         }
     }
 }
-#endif
+#endif // CONFIG_NETWORK_USE_MINIMUM
 } // namespace network::tcp

@@ -30,7 +30,7 @@
 #include "core/ip4/dhcp.h"
 #include "firmware/debug/debug_debug.h"
 
-#if defined(DEBUG_NETIF)
+#ifdef DEBUG_NETIF
 #define NETIF_DEBUG_ENTRY() DEBUG_ENTRY()
 #define NETIF_DEBUG_EXIT() DEBUG_EXIT()
 #define NETIF_DEBUG_PRINTF(...) DEBUG_PRINTF(__VA_ARGS__)
@@ -48,7 +48,7 @@
 #define NETIF_DEBUG_PUTS(...) \
     do {                      \
     } while (false)
-#endif
+#endif // DEBUG_NETIF
 
 namespace network::igmp {
 void ReportGroups();

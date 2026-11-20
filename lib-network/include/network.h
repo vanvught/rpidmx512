@@ -27,19 +27,19 @@
 #define NETWORK_H_
 
 #if defined(__linux__) || defined(__APPLE__)
-#if defined(CONFIG_NETWORK_USE_MINIMUM)
+#ifdef CONFIG_NETWORK_USE_MINIMUM
 #include "linux/minimum/network.h"
 #else
 #include "linux/network.h"
-#endif
+#endif // CONFIG_NETWORK_USE_MINIMUM
 #else
-#if defined(ESP8266)
+#ifdef ESP8266
 #include "esp8266/network.h"
 #elif defined(NO_EMAC)
 #include "noemac/network.h"
 #else
 #include "emac/network.h"
-#endif
-#endif
+#endif // ESP8266
+#endif // defined(__linux__) || defined(__APPLE__)
 
 #endif // NETWORK_H_

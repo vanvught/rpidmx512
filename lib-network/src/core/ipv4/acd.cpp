@@ -45,7 +45,7 @@
 #include "softwaretimers.h"
 #include "firmware/debug/debug_debug.h"
 
-#if defined(DEBUG_NETWORK_ACD)
+#ifdef DEBUG_NETWORK_ACD
 #define ACD_DEBUG_ENTRY() DEBUG_ENTRY()
 #define ACD_DEBUG_EXIT() DEBUG_EXIT()
 #define ACD_DEBUG_PRINTF(...) DEBUG_PRINTF(__VA_ARGS__)
@@ -63,7 +63,7 @@
 #define ACD_DEBUG_PUTS(...) \
     do {                    \
     } while (false)
-#endif
+#endif // DEBUG_NETWORK_ACD
 
 namespace network::acd {
 static constexpr uint32_t kAcdTmrInterval = 100;
@@ -102,7 +102,7 @@ static void Timer([[maybe_unused]] TimerHandle_t handle) {
                     acd->sent_num = 0;
                     acd->ttw = static_cast<uint16_t>(kAnnounceWait * acd::kAcdTicksPerSecond);
                 } else {
-                    acd->ttw = static_cast<uint16_t>(static_cast<uint32_t>(random()) % (((kProbeMax - kProbeMin) * acd::kAcdTicksPerSecond)) + (kProbeMin * acd::kAcdTicksPerSecond));
+                    acd->ttw = static_cast<uint16_t>(static_cast<uint32_t>(rand()) % (((kProbeMax - kProbeMin) * acd::kAcdTicksPerSecond)) + (kProbeMin * acd::kAcdTicksPerSecond));
                 }
             }
             break;
@@ -218,7 +218,7 @@ void Start(struct acd::Acd* acd, ip4_addr_t ipaddr) {
 
     acd->ipaddr.addr = ipaddr.addr;
     acd->state = acd::State::kAcdStateProbeWait;
-    acd->ttw = static_cast<uint16_t>(static_cast<uint32_t>(random()) % (kProbeWait * acd::kAcdTicksPerSecond));
+    acd->ttw = static_cast<uint16_t>(static_cast<uint32_t>(rand()) % (kProbeWait * acd::kAcdTicksPerSecond));
 
     s_timer_id = SoftwareTimerAdd(acd::kAcdTmrInterval, Timer);
     assert(s_timer_id != kTimerIdNone);

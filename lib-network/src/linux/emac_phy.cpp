@@ -1,4 +1,5 @@
-#if !defined(CONFIG_NETWORK_USE_MINIMUM)
+#include "common/utils/utils_string.h"
+#ifndef CONFIG_NETWORK_USE_MINIMUM
 /**
  * net_phy.cpp
  *
@@ -28,7 +29,7 @@
 #include <cstdio>
 #include <cstring>
 #include <cstdint>
-#if !defined(__APPLE__)
+#ifndef __APPLE__
 #include <errno.h>
 #include <unistd.h>
 #include <sys/socket.h>
@@ -36,12 +37,12 @@
 #include <net/if.h>
 #include <linux/ethtool.h>
 #include <linux/sockios.h>
-#endif
+#endif // __APPLE__
 
 #include "linux/network.h"
 #include "firmware/debug/debug_debug.h"
 
-#if !defined(__APPLE__)
+#ifndef __APPLE__
 static struct ethtool_link_settings* ethtoolLinkSettings;
 
 static int _phy_customized_status() {
@@ -100,7 +101,7 @@ static int _phy_customized_status() {
 
 #undef DUPLEX_HALF
 #undef DUPLEX_FULL
-#endif
+#endif // __APPLE__
 
 #include "emac/emac_phy.h"
 
@@ -111,7 +112,7 @@ void CustomizedStatus(phy::Status& phyStatus) {
     phyStatus.speed = emac::phy::Speed::kSpeed1000;
     phyStatus.autonegotiation = true;
 
-#if !defined(__APPLE__)
+#ifndef __APPLE__
     if (_phy_customized_status() < 0) {
         return;
     }
@@ -132,12 +133,12 @@ void CustomizedStatus(phy::Status& phyStatus) {
 
     phyStatus.duplex = (ethtoolLinkSettings->duplex == 1) ? emac::phy::Duplex::kDuplexFull : emac::phy::Duplex::kDuplexHalf;
     phyStatus.autonegotiation = (ethtoolLinkSettings->autoneg == 1);
-#endif
+#endif // __APPLE__
 }
 
 // Ensure order matches enum class Speed
 constexpr const char* kSpeedNames[] = {
-    "Unknown",
+    common::kUnknown,
     "10baseT",   // Speed::SPEED10
     "100baseTX", // Speed::SPEED100
     "1000baseT"  // Speed::SPEED1000
@@ -174,4 +175,4 @@ const char* ToStringAutonegotiation(bool autonegotiation) {
     return autonegotiation ? "on" : "off";
 }
 } // namespace emac::phy
-#endif
+#endif // CONFIG_NETWORK_USE_MINIMUM

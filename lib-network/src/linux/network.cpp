@@ -1,4 +1,4 @@
-#if !defined(CONFIG_NETWORK_USE_MINIMUM)
+#ifndef CONFIG_NETWORK_USE_MINIMUM
 /**
  * @file network.cpp
  *
@@ -26,7 +26,7 @@
 
 #ifdef DEBUG_NETWORK
 #undef NDEBUG
-#endif
+#endif // DEBUG_NETWORK
 
 #include <cstdio>
 #include <cstdint>
@@ -36,6 +36,8 @@
 #include <arpa/inet.h>
 #include <sys/ioctl.h>
 #include <sys/types.h>
+#include <sys/socket.h>
+#include <netinet/in.h>
 #include <net/if.h>
 #include <ifaddrs.h>
 #include <errno.h>
@@ -43,23 +45,23 @@
 
 #include "linux/network.h"
 #include "core/netif.h"
-#if !defined(CONFIG_NET_APPS_NO_MDNS)
+#ifndef CONFIG_NET_APPS_NO_MDNS
 #include "apps/mdns.h"
-#endif
+#endif // CONFIG_NET_APPS_NO_MDNS
 #include "network_iface.h"
 #include "network_store.h"
 #include "json/networkparams.h"
 #include "../../config/net_config.h"
 #include "core/protocol/udp.h"
-#include "firmware/debug/debug_debug.h"
+#include "network_debug.h"
 
 static int IfGetByAddress(const char*, char*, size_t);
-#if defined(__linux__)
+#ifdef __linux__
 static bool IsDhclient(const char*);
-#endif
-#if defined(__APPLE__)
+#endif // __linux__
+#ifdef __APPLE__
 bool OSxGetMacaddress(const char*, uint8_t*);
-#endif
+#endif // __APPLE__
 
 /**
  * BEGIN - needed H3 code compatibility
@@ -98,7 +100,7 @@ char s_if_name[IFNAMSIZ];
 static int s_if_index;
 extern uint32_t s_nameservers[network::iface::kNameserversCount];
 
-#if defined(__linux__)
+#ifdef __linux__
 static bool IsDhclient(const char* if_name) {
     char cmd[255];
     char buf[1024];
@@ -124,7 +126,7 @@ static bool IsDhclient(const char* if_name) {
 
     return false;
 }
-#endif
+#endif // __linux__
 
 static uint32_t GetDefaultGateway() {
     char cmd[255];
@@ -214,7 +216,7 @@ static int IfDetails(const char* pIfInterface) {
     gw.addr = GetDefaultGateway();
     netif::SetGw(gw);
 
-#if defined(__APPLE__)
+#ifdef __APPLE__
     if (!(OSxGetMacaddress(pIfInterface, netif::global::netif_default.hwaddr))) {
         return -5;
     }
@@ -227,7 +229,7 @@ static int IfDetails(const char* pIfInterface) {
 
     const uint8_t* mac = reinterpret_cast<uint8_t*>(ifr.ifr_ifru.ifru_hwaddr.sa_data);
     memcpy(netif::global::netif_default.hwaddr, mac, network::iface::kMacSize);
-#endif
+#endif // __APPLE__
 
     close(fd);
 
@@ -265,8 +267,8 @@ uint32_t InterfaceIndex() {
 } // namespace iface
 namespace udp {
 int32_t Begin(uint16_t nPort, UdpCallbackFunctionPtr callback) {
-    DEBUG_ENTRY();
-    DEBUG_PRINTF("port = %d", nPort);
+    NETWORK_DEBUG_ENTRY();
+    NETWORK_DEBUG_PRINTF("port = %d", nPort);
 
     int nSocket;
     struct sockaddr_in si_me;
@@ -288,7 +290,7 @@ int32_t Begin(uint16_t nPort, UdpCallbackFunctionPtr callback) {
             portInfo.callback = callback;
             portInfo.nPort = nPort;
 
-            DEBUG_PRINTF("i=%d, local_port=%d[%x], callback=%p", i, nPort, nPort, reinterpret_cast<void*>(callback));
+            NETWORK_DEBUG_PRINTF("i=%d, local_port=%d[%x], callback=%p", i, nPort, nPort, reinterpret_cast<void*>(callback));
             break;
         }
     }
@@ -298,7 +300,7 @@ int32_t Begin(uint16_t nPort, UdpCallbackFunctionPtr callback) {
         exit(EXIT_FAILURE);
     }
 
-    DEBUG_PRINTF("i=%d, nPort=%d", i, nPort);
+    NETWORK_DEBUG_PRINTF("i=%d, nPort=%d", i, nPort);
 
     /**
      * END
@@ -351,7 +353,7 @@ int32_t Begin(uint16_t nPort, UdpCallbackFunctionPtr callback) {
      * BEGIN - needed H3 code compatibility
      */
     for (uint32_t i = 0; i < UDP_MAX_PORTS_ALLOWED; i++) {
-        DEBUG_PRINTF("s_Ports[%2u].info.nPort=%4u", i, s_Ports[i].info.nPort);
+        NETWORK_DEBUG_PRINTF("s_Ports[%2u].info.nPort=%4u", i, s_Ports[i].info.nPort);
     }
     /**
      * END
@@ -359,20 +361,20 @@ int32_t Begin(uint16_t nPort, UdpCallbackFunctionPtr callback) {
 
     s_Ports[i].nSocket = nSocket;
 
-    DEBUG_PRINTF("nSocket=%d", nSocket);
-    DEBUG_EXIT();
+    NETWORK_DEBUG_PRINTF("nSocket=%d", nSocket);
+    NETWORK_DEBUG_EXIT();
     return nSocket;
 }
 
 int32_t End(uint16_t nPort) {
-    DEBUG_ENTRY();
-    DEBUG_PRINTF("nPort = %d", nPort);
+    NETWORK_DEBUG_ENTRY();
+    NETWORK_DEBUG_PRINTF("nPort = %d", nPort);
     /**
      * BEGIN - needed H3 code compatibility
      */
 
     for (uint32_t i = 0; i < UDP_MAX_PORTS_ALLOWED; i++) {
-        DEBUG_PRINTF("s_Ports[%2u].info.nPort=%4u", i, s_Ports[i].info.nPort);
+        NETWORK_DEBUG_PRINTF("s_Ports[%2u].info.nPort=%4u", i, s_Ports[i].info.nPort);
     }
 
     for (auto i = 0; i < UDP_MAX_PORTS_ALLOWED; i++) {
@@ -397,21 +399,51 @@ int32_t End(uint16_t nPort) {
 
 void Send(int32_t handle, const uint8_t* pPacket, uint32_t nSize, uint32_t nToIp, uint16_t nRemotePort) {
     struct sockaddr_in si_other;
-    socklen_t slen = sizeof(si_other);
+    //    socklen_t slen = sizeof(si_other);
 
-#ifndef NDEBUG
+#ifdef DEBUG_NETWORK
     struct in_addr in;
     in.s_addr = nToIp;
     printf("network_sendto(%d, %s, %d)\n", nSize, inet_ntoa(in), nRemotePort);
-#endif
+#endif // NDEBUG
 
     si_other.sin_family = AF_INET;
     si_other.sin_addr.s_addr = nToIp;
     si_other.sin_port = htons(nRemotePort);
 
-    if (sendto(handle, pPacket, nSize, 0, reinterpret_cast<struct sockaddr*>(&si_other), slen) == -1) {
+    // #ifdef __APPLE__
+    //     in_pktinfo pktinfo{};
+    //     pktinfo.ipi_spec_dst.s_addr = network::GetPrimaryIp();
+    //
+    //     iovec iov{};
+    //     iov.iov_base = const_cast<uint8_t*>(pPacket);
+    //     iov.iov_len = nSize;
+    //
+    //     alignas(cmsghdr) char control[CMSG_SPACE(sizeof(in_pktinfo))]{};
+    //
+    //     msghdr msg{};
+    //     msg.msg_name = &si_other;
+    //     msg.msg_namelen = sizeof(si_other);
+    //     msg.msg_iov = &iov;
+    //     msg.msg_iovlen = 1;
+    //     msg.msg_control = control;
+    //     msg.msg_controllen = sizeof(control);
+    //
+    //     auto* cmsg = CMSG_FIRSTHDR(&msg);
+    //     cmsg->cmsg_level = IPPROTO_IP;
+    //     cmsg->cmsg_type = IP_PKTINFO;
+    //     cmsg->cmsg_len = CMSG_LEN(sizeof(in_pktinfo));
+    //
+    //     memcpy(CMSG_DATA(cmsg), &pktinfo, sizeof(pktinfo));
+    //
+    //     if (sendmsg(handle, &msg, 0) == -1) {
+    //         perror("sendmsg(IP_PKTINFO)");
+    //     }
+    // #else
+    if (sendto(handle, pPacket, nSize, 0, reinterpret_cast<sockaddr*>(&si_other), sizeof(si_other)) == -1) {
         perror("sendto");
     }
+    // #endif
 }
 } // namespace udp
 
@@ -421,8 +453,8 @@ void Run();
 
 namespace igmp {
 void JoinGroup(int32_t handle, uint32_t ip) {
-    DEBUG_ENTRY();
-    DEBUG_PRINTF("handle=%d, ip=%x", handle, ip);
+    NETWORK_DEBUG_ENTRY();
+    NETWORK_DEBUG_PRINTF("handle=%d, ip=%x", handle, ip);
 
     struct ip_mreq mreq;
 
@@ -433,7 +465,7 @@ void JoinGroup(int32_t handle, uint32_t ip) {
         perror("setsockopt(IP_ADD_MEMBERSHIP)");
     }
 
-    DEBUG_EXIT();
+    NETWORK_DEBUG_EXIT();
 }
 
 void LeaveGroup(int32_t handle, uint32_t ip) {
@@ -449,18 +481,36 @@ void LeaveGroup(int32_t handle, uint32_t ip) {
 } // namespace igmp
 
 void Run() {
-    for (uint32_t nPortIndex = 0; nPortIndex < UDP_MAX_PORTS_ALLOWED; nPortIndex++) {
-        struct sockaddr_in si_other;
-        socklen_t slen = sizeof(si_other);
+    for (uint32_t nPortIndex = 0; nPortIndex < UDP_MAX_PORTS_ALLOWED; ++nPortIndex) {
+        const auto& port = s_Ports[nPortIndex];
 
-        const auto& portInfo = s_Ports[nPortIndex].info;
+        if (port.info.callback == nullptr) {
+            continue;
+        }
 
-        if (portInfo.callback != nullptr) {
+        while (true) {
             uint8_t data[MAX_SEGMENT_LENGTH];
-            int nDataLength;
-            if ((nDataLength = recvfrom(s_Ports[nPortIndex].nSocket, data, MAX_SEGMENT_LENGTH, 0, reinterpret_cast<struct sockaddr*>(&si_other), &slen)) > 0) {
-                portInfo.callback(data, nDataLength, si_other.sin_addr.s_addr, ntohs(si_other.sin_port));
+
+            sockaddr_in from{};
+            socklen_t from_length = sizeof(from);
+
+            const auto length = recvfrom(port.nSocket, data, sizeof(data), MSG_DONTWAIT, reinterpret_cast<sockaddr*>(&from), &from_length);
+
+            if (length > 0) {
+                port.info.callback(data, static_cast<uint32_t>(length), from.sin_addr.s_addr, ntohs(from.sin_port));
+
+                continue;
             }
+
+            if (length < 0 && errno == EINTR) {
+                continue;
+            }
+
+            if (length < 0 && errno != EAGAIN && errno != EWOULDBLOCK) {
+                perror("recvfrom");
+            }
+
+            break;
         }
     }
 
@@ -468,13 +518,13 @@ void Run() {
 }
 
 void SetPrimaryIp([[maybe_unused]] uint32_t np_in) {
-    DEBUG_ENTRY();
+    NETWORK_DEBUG_ENTRY();
 
-#if defined(__linux__)
+#ifdef __linux__
     auto& netif = netif::global::netif_default;
 
     if (np_in == netif.ip.addr) {
-        DEBUG_EXIT();
+        NETWORK_DEBUG_EXIT();
         return;
     }
 
@@ -516,16 +566,16 @@ void SetPrimaryIp([[maybe_unused]] uint32_t np_in) {
 
     network::store::SaveDhcp(false);
     network::store::SaveIp(np_in);
-#endif
+#endif // __linux__
 
-    DEBUG_EXIT();
+    NETWORK_DEBUG_EXIT();
 }
 
 void SetNetmask(uint32_t netmask_in) {
-    DEBUG_ENTRY();
+    NETWORK_DEBUG_ENTRY();
 
     if (netmask_in == netif::Netmask()) {
-        DEBUG_EXIT();
+        NETWORK_DEBUG_EXIT();
         return;
     }
 
@@ -536,14 +586,14 @@ void SetNetmask(uint32_t netmask_in) {
 
     network::store::SaveNetmask(netmask_in);
 
-    DEBUG_EXIT();
+    NETWORK_DEBUG_EXIT();
 }
 
 void SetGatewayIp(uint32_t gateway_ip) {
-    DEBUG_ENTRY();
+    NETWORK_DEBUG_ENTRY();
 
     if (gateway_ip == netif::Gw()) {
-        DEBUG_EXIT();
+        NETWORK_DEBUG_EXIT();
         return;
     }
 
@@ -554,7 +604,7 @@ void SetGatewayIp(uint32_t gateway_ip) {
 
     network::store::SaveGatewayIp(gateway_ip);
 
-    DEBUG_EXIT();
+    NETWORK_DEBUG_EXIT();
 }
 } // namespace network
 
@@ -585,20 +635,33 @@ Network::Network(int argc, char** argv) {
 
     netif::Init();
 
-    if (IfGetByAddress(argv[1], s_if_name, sizeof(s_if_name)) == 0) {
+    in_addr requested_ip{};
+
+    const bool has_requested_ip = inet_pton(AF_INET, argv[1], &requested_ip) == 1;
+
+    if (has_requested_ip) {
+        if (IfGetByAddress(argv[1], s_if_name, sizeof(s_if_name)) != 0) {
+            fprintf(stderr, "IP address %s not configured\n", argv[1]);
+            exit(EXIT_FAILURE);
+        }
     } else {
         strncpy(s_if_name, argv[1], IFNAMSIZ - 1);
+        s_if_name[IFNAMSIZ - 1] = '\0';
     }
 
-    DEBUG_PRINTF("m_aIfName=%s", m_aIfName);
+    NETWORK_DEBUG_PRINTF("s_if_name=%s", s_if_name);
 
-    auto result = IfDetails(s_if_name);
+    const auto result = IfDetails(s_if_name);
 
     if (result < 0) {
-        fprintf(stderr, "Not able to start network on : %s\n", argv[1]);
+        fprintf(stderr, "Not able to start network on: %s\n", argv[1]);
         exit(EXIT_FAILURE);
     }
-#if defined(__linux__)
+
+    if (has_requested_ip) {
+        netif::global::netif_default.ip.addr = requested_ip.s_addr;
+    }
+#ifdef __linux__
     else {
         if (IsDhclient(s_if_name)) {
             netif::SetFlags(netif::Netif::kNetifFlagDhcpOk);
@@ -606,7 +669,7 @@ Network::Network(int argc, char** argv) {
             netif::ClearFlags(netif::Netif::kNetifFlagDhcpOk);
         }
     }
-#endif
+#endif // __linux__
 
     s_if_index = if_nametoindex(const_cast<char*>(s_if_name));
 
@@ -639,9 +702,9 @@ Network::Network(int argc, char** argv) {
 
     network::iface::SetHostname(s_hostname);
 
-#if !defined(CONFIG_NET_APPS_NO_MDNS)
+#ifndef CONFIG_NET_APPS_NO_MDNS
     network::apps::mdns::Init();
-#endif
+#endif // CONFIG_NET_APPS_NO_MDNS
 }
 
 Network::~Network() {
@@ -652,4 +715,4 @@ Network::~Network() {
     }
 }
 
-#endif
+#endif // CONFIG_NETWORK_USE_MINIMUM

@@ -31,9 +31,9 @@
 #include "core/protocol/ethernet.h"
 #include "core/protocol/ip4.h"
 
-#if !defined(PACKED)
+#ifndef PACKED
 #define PACKED __attribute__((packed))
-#endif
+#endif // PACKED
 
 namespace network::icmp {
 struct Type {

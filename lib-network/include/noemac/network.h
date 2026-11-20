@@ -26,9 +26,9 @@
 #ifndef NOEMAC_NETWORK_H_
 #define NOEMAC_NETWORK_H_
 
-#if !defined(NO_EMAC)
+#ifndef NO_EMAC
 #error
-#endif
+#endif // NO_EMAC
 
 #include <cassert>
 #include "firmware/debug/debug_debug.h"

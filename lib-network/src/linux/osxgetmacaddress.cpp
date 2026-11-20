@@ -1,4 +1,4 @@
-#if defined(__APPLE__)
+#ifdef __APPLE__
 /**
  * @file osxgetmacaddress.cpp
  *
@@ -65,7 +65,7 @@ bool OSxGetMacaddress(const char *pIfName, uint8_t *pMacAddress) {
 	const unsigned char *ptr = (unsigned char *) LLADDR(sdl);
 #ifndef NDEBUG
 	printf("%02x:%02x:%02x:%02x:%02x:%02x\n", *ptr, *(ptr + 1), *(ptr + 2), *(ptr + 3), *(ptr + 4), *(ptr + 5));
-#endif
+#endif // NDEBUG
 
 	for(unsigned i = 0; i < 6;i++) {
 		pMacAddress[i] = ptr[i];
@@ -75,5 +75,5 @@ bool OSxGetMacaddress(const char *pIfName, uint8_t *pMacAddress) {
 
 	return true;
 }
-#endif
+#endif // __APPLE__
 
