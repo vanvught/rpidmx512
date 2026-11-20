@@ -26,11 +26,11 @@
 #ifndef RDM_DISCOVERY_STATEMACHINE_H_
 #define RDM_DISCOVERY_STATEMACHINE_H_
 
-#include "rdm_tod.h"
 #include <cstdint>
 #include <algorithm>
 
 #include "rdmmessage.h"
+#include "rdm_tod.h"
 
 namespace rdm::discovery {
 inline constexpr uint32_t kReceiveTimeOut = 5800;
@@ -42,17 +42,11 @@ inline constexpr uint32_t kDiscoveryCounter = 3;
 inline constexpr uint32_t kQuikfindCounter = 5;
 inline constexpr uint32_t kQuikfindDiscoveryCounter = 5;
 
-enum class State { 
-	kIdle, 
-	kUnmute, 
-	kMute, 
-	kDiscovery, 
-	kDiscoverySingleDevice, 
-	kDub, 
-	kQuickfind, 
-	kQuickfindDiscovery, 
-	kLateResponse, 
-	kFinished
+enum class State { kIdle, kUnmute, kMute, kDiscovery, kDiscoverySingleDevice, kDub, kQuickfind, kQuickfindDiscovery, kLateResponse, kFinished };
+
+struct UidRange {
+    uint64_t lower_bound;
+    uint64_t upper_bound;
 };
 
 class StateMachine {
@@ -86,10 +80,10 @@ class StateMachine {
         return false;
     }
 
-    uint32_t CopyWorkingQueue(char* out_buffer, uint32_t out_buffer_size);
+    [[nodiscard]] bool GetWorkingQueueEntry(uint32_t index, UidRange& range) const noexcept;
 
     void Run() {
-        if (__builtin_expect((state_ == rdm::discovery::State::kIdle), 1)) {
+        if (state_ == rdm::discovery::State::kIdle) [[likely]] {
             return;
         }
 
@@ -137,7 +131,7 @@ class StateMachine {
         struct {
             bool Push(uint64_t lower_bound, uint64_t upper_bound) {
                 if (top == rdm::discovery::kDiscoveryStackSize - 1) {
-                    assert(0);
+                    assert(false && "Stack is full.");
                     return false;
                 }
 

@@ -27,44 +27,43 @@
 
 #include "firmware/firmwareversion.h"
 
-namespace rdm::device
-{
+#ifndef _TIME_STAMP_
+#define _TIME_STAMP_ 0
+#endif
+
+namespace rdm::device {
 static constexpr char kRootLabel[] =
-#if defined(CONFIG_RDM_DEVICE_ROOT_LABEL)
+#ifdef CONFIG_RDM_DEVICE_ROOT_LABEL
     CONFIG_RDM_DEVICE_ROOT_LABEL;
-#elif defined(RASPPI)
+#elifdef RASPPI
     "Raspberry Pi RDM Device";
-#elif defined(__linux__)
+#elifdef __linux__
     "Linux RDM Device";
-#elif defined(__APPLE__)
+#elifdef __APPLE__
     "MacOS RDM Device";
 #else
     "RDM Device";
-#endif
+#endif // CONFIG_RDM_DEVICE_ROOT_LABEL
 
-const char* RootLabel(uint8_t& length)
-{
+const char* RootLabel(uint8_t& length) {
     length = sizeof(rdm::device::kRootLabel) - 1;
     return kRootLabel;
 }
-uint16_t DeviceModel()
-{
+uint16_t DeviceModel() {
     return 0;
 }
 
-uint32_t BootSoftwareVersionId()
-{
+uint32_t BootSoftwareVersionId() {
     return 0;
 }
 
-uint32_t SoftwareVersionId()
-{
+uint32_t SoftwareVersionId() {
     return _TIME_STAMP_;
 }
 
-const char* SoftwareVersionLabel(uint32_t& length)
-{
-    length = firmwareversion::length::kSoftwareVersion;
-    return FirmwareVersion::Get()->GetSoftwareVersion();
+const char* SoftwareVersionLabel(uint32_t& length) {
+    const auto& info = FirmwareVersion::Instance().GetVersion();
+    length = static_cast<uint32_t>(info.software_version.size());
+    return info.software_version.data();
 }
 } // namespace rdm::device

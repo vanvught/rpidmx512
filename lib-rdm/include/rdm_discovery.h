@@ -46,8 +46,9 @@ void Finished(uint32_t port_index, Type type);
 class Discovery : rdm::discovery::StateMachine {
    public:
     static constexpr auto kPorts = dmx::config::max::kPorts;
+    static_assert(kPorts > 0 && kPorts <= 8);
 
-    Discovery() : rdm::discovery::StateMachine(rdm::device::Base::Instance().GetUID()) {
+    Discovery() noexcept : rdm::discovery::StateMachine(rdm::device::Base::Instance().GetUID()) {
         assert(s_this == nullptr);
         s_this = this;
     }
@@ -64,7 +65,7 @@ class Discovery : rdm::discovery::StateMachine {
         enabled_ |= Bit(port_index);
     }
 
-    bool IsEnabled(uint32_t port_index) const { return ((Bit(port_index) & enabled_) == Bit(port_index)); }
+    [[nodiscard]] bool IsEnabled(uint32_t port_index) const { return ((Bit(port_index) & enabled_) == Bit(port_index)); }
 
     void Disable(uint32_t port_index) {
         assert(port_index < kPorts);
@@ -90,7 +91,7 @@ class Discovery : rdm::discovery::StateMachine {
             Stop(port_index);
         }
 
-        if (s_bg_discovery == 0) {
+        if (s_bg_discovery == 0 && s_timer_id >= 0) {
             SoftwareTimerDelete(s_timer_id);
         }
     }
@@ -129,9 +130,7 @@ class Discovery : rdm::discovery::StateMachine {
         }
     }
 
-    bool IsRunning(uint32_t portindex, bool& is_incremental) { return rdm::discovery::StateMachine::IsRunning(portindex, is_incremental); }
-
-    bool IsRunning(uint32_t port_index) {
+    [[nodiscard]] bool IsRunning(uint32_t port_index) const {
         assert(port_index < kPorts);
 
         uint32_t portindex;
@@ -166,12 +165,12 @@ class Discovery : rdm::discovery::StateMachine {
 
     [[nodiscard]] uint8_t GetBackgroundIntervalMinutes() const { return background_interval_minutes_; }
 
-    uint32_t CopyWorkingQueue(char* out_buffer, uint32_t out_buffer_size) { return rdm::discovery::StateMachine::CopyWorkingQueue(out_buffer, out_buffer_size); }
+    [[nodiscard]] bool GetWorkingQueueEntry(uint32_t index, discovery::UidRange& range) const noexcept { return rdm::discovery::StateMachine::GetWorkingQueueEntry(index, range); }
 
     void Run() {
         rdm::discovery::StateMachine::Run();
 
-        if (__builtin_expect((!running_), 1)) {
+        if (!running_) [[likely]] {
             return;
         }
 
@@ -227,8 +226,10 @@ class Discovery : rdm::discovery::StateMachine {
         return s_tod[port_index].UidCount();
     }
 
-    bool TodCopyUidEntry(uint32_t port_index, uint32_t index, uint8_t uid[rdm::kUidSize]) {
-        assert(port_index < kPorts);
+    [[nodiscard]] bool TodCopyUidEntry(uint32_t port_index, uint32_t index, uint8_t uid[rdm::kUidSize]) noexcept {
+        if (port_index >= kPorts) {
+            return false;
+        }
         return s_tod[port_index].CopyUidEntry(index, uid);
     }
 

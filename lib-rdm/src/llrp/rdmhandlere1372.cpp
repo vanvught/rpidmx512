@@ -25,6 +25,7 @@
 
 #include <cstring>
 #include <algorithm>
+#include <cstdint>
 
 #include "rdmhandler.h"
 #include "e120.h"
@@ -169,14 +170,14 @@ static bool ApplyQueuedConfig() {
  */
 
 bool RDMHandler::CheckInterfaceID([[maybe_unused]] const struct TRdmMessageNoSc* rdm_data_in) {
-#if !defined(DMX_WORKSHOP_DEFECT)
+#ifndef DMX_WORKSHOP_DEFECT
     const auto kInterfaceID = static_cast<uint32_t>((rdm_data_in->param_data[0] << 24) + (rdm_data_in->param_data[1] << 16) + (rdm_data_in->param_data[2] << 8) + rdm_data_in->param_data[3]);
 
     if (kInterfaceID != network::iface::InterfaceIndex()) {
         RespondMessageNack(E120_NR_DATA_OUT_OF_RANGE);
         return false;
     }
-#endif
+#endif // DMX_WORKSHOP_DEFECT
     return true;
 }
 
@@ -629,8 +630,3 @@ void RDMHandler::SetDomainName([[maybe_unused]] bool is_broadcast, [[maybe_unuse
 
     RDM_LLRP_DEBUG_EXIT();
 }
-
-#undef RDM_LLRP_DEBUG_ENTRY
-#undef RDM_LLRP_DEBUG_EXIT
-#undef RDM_LLRP_DEBUG_PRINTF
-#undef RDM_LLRP_DEBUG_PUTS

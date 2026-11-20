@@ -28,45 +28,40 @@
 #include "h3_board.h"
 #include "firmware/firmwareversion.h"
 
-namespace rdm::device
-{
+namespace rdm::device {
 static constexpr char kRootLabel[] =
-#if defined(CONFIG_RDM_DEVICE_ROOT_LABEL)
+#ifdef CONFIG_RDM_DEVICE_ROOT_LABEL
     CONFIG_RDM_DEVICE_ROOT_LABEL;
 #else
     H3_BOARD_NAME " RDM Device";
 #endif
 
-const char* RootLabel(uint8_t& length)
-{
+const char* RootLabel(uint8_t& length) {
     length = sizeof(rdm::device::kRootLabel) - 1;
     return kRootLabel;
 }
 
-uint16_t DeviceModel()
-{
-#if defined(ORANGE_PI)
+uint16_t DeviceModel() {
+#ifdef ORANGE_PI
     return 0;
-#elif defined(ORANGE_PI_ONE)
+#elifdef ORANGE_PI_ONE
     return 1;
 #else
 #error Platform not supported
 #endif
 }
 
-uint32_t BootSoftwareVersionId()
-{
+uint32_t BootSoftwareVersionId() {
     return 0;
 }
 
-uint32_t SoftwareVersionId()
-{
+uint32_t SoftwareVersionId() {
     return _TIME_STAMP_;
 }
 
-const char* SoftwareVersionLabel(uint32_t& length)
-{
-    length = firmwareversion::length::kSoftwareVersion;
-    return FirmwareVersion::Get()->GetSoftwareVersion();
+const char* SoftwareVersionLabel(uint32_t& length) {
+    const auto& info = FirmwareVersion::Instance().GetVersion();
+    length = static_cast<uint32_t>(info.software_version.size());
+    return info.software_version.data();
 }
 } // namespace rdm::device

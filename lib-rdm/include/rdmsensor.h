@@ -28,11 +28,10 @@
 
 #include <cstdint>
 #include <cstdio>
-#include <cassert>
 #include <algorithm>
+#include <cassert>
 
 #include "rdm_e120.h"
-
 #include "firmware/debug/debug_debug.h"
 
 namespace rdm::sensor {
@@ -67,12 +66,14 @@ inline constexpr int16_t TEMPERATURE_ABS_ZERO = -273;
 inline constexpr uint8_t RECORDED_SUPPORTED = (1U << 0);
 inline constexpr uint8_t LOW_HIGH_DETECT = (1U << 1);
 
-template <class T> constexpr int16_t SafeRangeMax(const T& a) {
+template <class T>
+constexpr int16_t SafeRangeMax(const T& a) {
     static_assert(sizeof(int16_t) <= sizeof(T), "T");
     return (a > static_cast<T>(INT16_MAX)) ? INT16_MAX : static_cast<int16_t>(a);
 }
 
-template <class T> constexpr int16_t SafeRangeMin(const T& a) {
+template <class T>
+constexpr int16_t SafeRangeMin(const T& a) {
     static_assert(sizeof(int16_t) <= sizeof(T), "T");
     return (a < static_cast<T>(INT16_MIN)) ? INT16_MIN : static_cast<int16_t>(a);
 }
@@ -106,7 +107,6 @@ class RDMSensor {
 
     virtual ~RDMSensor() = default;
 
-   public:
     void SetType(uint8_t type) { sensor_defintion_.type = type; }
 
     void SetUnit(uint8_t unit) { sensor_defintion_.unit = unit; }
@@ -144,7 +144,7 @@ class RDMSensor {
         printf(" NormalMax %d\n", sensor_defintion_.normal_max);
     }
 
-    uint8_t GetSensor() const { return sensor_; }
+    [[nodiscard]] uint8_t GetSensor() const { return sensor_; }
 
     const struct rdm::sensor::Defintion* GetDefintion() { return &sensor_defintion_; }
 
