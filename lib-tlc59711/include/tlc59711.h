@@ -27,7 +27,7 @@
 #define TLC59711_H_
 
 #include <cstdint>
-#include <cstring>
+#include <strings.h>
 #include <cassert>
 
 namespace tlc59711 {
@@ -39,7 +39,7 @@ inline constexpr const char kTypes[static_cast<uint32_t>(tlc59711::Type::kUndefi
     "TLC59711W" // RGBW led's
 };
 
-[[nodiscard]] inline constexpr const char* GetType(tlc59711::Type type) {
+[[nodiscard]] constexpr const char* GetType(tlc59711::Type type) {
     return type < tlc59711::Type::kUndefined ? kTypes[static_cast<uint32_t>(type)] : "Undefined";
 }
 
@@ -69,28 +69,28 @@ class TLC59711 {
     explicit TLC59711(uint8_t boards = 1, uint32_t spi_speed_hz = TLC59711SpiSpeed::kDefault);
     ~TLC59711();
 
-    int GetBlank() const;
+    [[nodiscard]] int GetBlank() const;
     void SetBlank(bool blank = false);
 
-    int GetDisplayRepeat() const;
+    [[nodiscard]] int GetDisplayRepeat() const;
     void SetDisplayRepeat(bool display_repeat = true);
 
-    int GetDisplayTimingReset() const;
+    [[nodiscard]] int GetDisplayTimingReset() const;
     void SetDisplayTimingReset(bool display_timing_reset = true);
 
-    int GetExternalClock() const;
+    [[nodiscard]] int GetExternalClock() const;
     void SetExternalClock(bool external_clock = false);
 
-    int GetOnOffTiming() const;
+    [[nodiscard]] int GetOnOffTiming() const;
     void SetOnOffTiming(bool on_off_timing = false);
 
-    uint8_t GetGbcRed() const;
+    [[nodiscard]] uint8_t GetGbcRed() const;
     void SetGbcRed(uint8_t value = 0x7F);
 
-    uint8_t GetGbcGreen() const;
+    [[nodiscard]] uint8_t GetGbcGreen() const;
     void SetGbcGreen(uint8_t value = 0x7F);
 
-    uint8_t GetGbcBlue() const;
+    [[nodiscard]] uint8_t GetGbcBlue() const;
     void SetGbcBlue(uint8_t value = 0x7F);
 
     bool Get(uint32_t channel, uint16_t& value);
@@ -111,7 +111,6 @@ class TLC59711 {
    private:
     void UpdateFirst32();
 
-   private:
     uint8_t boards_;
     uint32_t spi_speed_hz_;
     uint32_t first32_{0};
