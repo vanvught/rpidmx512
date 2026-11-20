@@ -26,7 +26,7 @@
 #include <cstdio>
 
 #include "h3.h"
-#include "ansi_colour.h"
+#include "firmware/ansi_colour.h"
 
 extern "C" void DebugException(unsigned int type, unsigned int address) {
     __sync_synchronize();

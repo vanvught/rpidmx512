@@ -42,7 +42,7 @@ void DelayUs(uint32_t us, uint32_t offset) {
         ticks_previous = offset;
     }
 
-    while (1) {
+    while (true) {
         const auto kTicksNow = H3_HS_TIMER->CURNT_LO;
 
         if (kTicksNow != ticks_previous) {

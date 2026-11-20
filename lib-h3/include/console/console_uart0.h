@@ -32,7 +32,7 @@
 
 #include <cstdint>
 
-#include "ansi_colour.h"
+#include "firmware/ansi_colour.h"
 
 namespace console {
 void Init();

@@ -36,11 +36,6 @@ const char* Website() {
     return "www.orangepi-dmx.org";
 }
 
-const char* BoardName(uint8_t& length) {
-    length = sizeof(H3_BOARD_NAME) - 1;
-    return H3_BOARD_NAME;
-}
-
 const char* SysName(uint8_t& length) {
     static constexpr const char kSysName[] = "Baremetal";
     static constexpr auto kSysNameLength = sizeof(kSysName) - 1;
@@ -49,10 +44,10 @@ const char* SysName(uint8_t& length) {
 }
 
 const char* SocName(uint8_t& length) {
-#if defined(ORANGE_PI)
+#ifdef ORANGE_PI
     static constexpr const char kSocName[] = "H2+";
     static constexpr auto kSocNameLength = sizeof(kSocName) - 1;
-#elif defined(ORANGE_PI_ONE)
+#elifdef ORANGE_PI_ONE
     static constexpr char kSocName[] = "H3";
     static constexpr auto kSocNameLength = sizeof(kSocName) - 1;
 #endif

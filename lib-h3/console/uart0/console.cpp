@@ -26,7 +26,7 @@
 #include <cstring>
 
 #include "console.h"
-#include "ansi_colour.h"
+#include "firmware/ansi_colour.h"
 
 namespace uart0 {
 void Init();

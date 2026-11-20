@@ -26,6 +26,7 @@
 #ifndef H3_BOARD_H_
 #define H3_BOARD_H_
 
+#include <string_view>
 #include "h3.h"
 
 #if defined(ORANGE_PI)
@@ -93,6 +94,19 @@ void h3_board_dump();
 #include "firmware/debug/debug_stack.h"
 
 namespace board {
+inline constexpr std::string_view kBoardName = H3_BOARD_NAME;
+
+constexpr std::string_view BoardName() {
+    return kBoardName;
+}
+
+constexpr const char* BoardName(uint8_t& length) {
+    static_assert(kBoardName.size() <= UINT8_MAX);
+
+    length = static_cast<uint8_t>(kBoardName.size());
+    return kBoardName.data();
+}
+	
 inline void Run() {
     SoftwareTimerRun();
     debug::stack::Run();
