@@ -23,7 +23,7 @@
  * THE SOFTWARE.
  */
 
-#include "ansi_colour.h"
+#include "firmware/ansi_colour.h"
 #include "board.h"
 #include "console/console_fb.h"
 #include "watchdog.h"
