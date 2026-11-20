@@ -26,9 +26,14 @@
 #ifndef LINUX_BOARD_H_
 #define LINUX_BOARD_H_
 
+#include <string_view>
+
 #include "superloop/softwaretimers.h"
 
 namespace board {
+std::string_view BoardName();
+const char* BoardName(uint8_t& length);
+
 inline void Run() {
     SoftwareTimerRun();
 }

@@ -31,11 +31,19 @@
 namespace timing {
 [[nodiscard]] uint32_t Micros();
 [[nodiscard]] uint32_t Millis();
-[[nodiscard]] uint32_t Micros();
 
 [[nodiscard]] uint32_t UpTime();
 
 void DelayUs(uint32_t us, uint32_t offset = 0);
+
+struct CpuTicks {
+    uint32_t value;
+    explicit CpuTicks(uint32_t raw_ticks) : value(raw_ticks) {}
+};
+
+inline void DelayUs(uint32_t micros, CpuTicks start_ticks) {
+    DelayUs(micros, start_ticks.value);
+}
 } // namespace timing
 
 #endif // LINUX_TIMING_H_

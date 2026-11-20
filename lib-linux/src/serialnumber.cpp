@@ -30,7 +30,7 @@
 
 void SerialNumber(uint8_t sn[kSnSize]) {
     const auto kIp = network::GetPrimaryIp();
-#if !defined(CONFIG_RDMDEVICE_REVERSE_UID)
+#ifndef CONFIG_RDMDEVICE_REVERSE_UID
     sn[0] = static_cast<uint8_t>(kIp >> 24);
     sn[1] = (kIp >> 16) & 0xFF;
     sn[2] = (kIp >> 8) & 0xFF;

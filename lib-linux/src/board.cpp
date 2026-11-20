@@ -23,14 +23,11 @@
  * THE SOFTWARE.
  */
 
-#if defined(DEBUG_HAL)
-#undef NDEBUG
-#endif
-
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <string_view>
 #include <cassert>
 #include <time.h>
 #include <unistd.h>
@@ -60,14 +57,18 @@ static char s_cpu_name[64];
 static char s_soc_name[64];
 static char s_board_name[64];
 
-#if !defined(DISABLE_RTC)
+#ifndef DISABLE_RTC
 static HwClock hw_clock;
 #endif
 
 static char* StrFindReplace(char* str, const char* find, const char* replace) {
     assert(strlen(replace) <= strlen(find));
 
-    unsigned i, j, k, n, m;
+    unsigned i;
+    unsigned j;
+    unsigned k;
+    unsigned n;
+    unsigned m;
 
     i = j = m = n = 0;
 
@@ -101,7 +102,6 @@ static char* StrFindReplace(char* str, const char* find, const char* replace) {
 namespace board {
 void Init() {
     DEBUG_ENTRY();
-
     memset(&s_utsname, 0, sizeof(struct utsname));
 
     strcpy(s_cpu_name, kUnknown);
@@ -111,7 +111,7 @@ void Init() {
     uname(&s_utsname);
 
     { // Board Name
-#if defined(__APPLE__)
+#ifdef __APPLE__
         constexpr char kCat[] = "sysctl -n hw.model";
         exec_cmd(kCat, s_board_name, sizeof(s_board_name));
 #else
@@ -176,7 +176,7 @@ float CoreTemperatureCurrent() {
 } // namespace board
 
 bool PowerOff() {
-#if defined(__APPLE__)
+#ifdef __APPLE__
     return false;
 #else
     if (geteuid() == 0) {
@@ -196,6 +196,10 @@ bool PowerOff() {
 }
 
 namespace board {
+std::string_view BoardName() {
+    return {s_board_name, strlen(s_board_name)};
+}
+
 const char* BoardName(uint8_t& length) {
     length = strlen(s_board_name);
     return s_board_name;
@@ -218,7 +222,7 @@ const char* CpuName(uint8_t& length) {
 
 bool Reboot() {
     ConfigstoreCommit();
-#if defined(__APPLE__)
+#ifdef __APPLE__
     return false;
 #else
     if (geteuid() == 0) {

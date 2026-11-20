@@ -25,7 +25,7 @@
 
 #include <cstdio>
 
-#include "ansi_colour.h"
+#include "firmware/ansi_colour.h"
 
 namespace console {
 void Status(ansi::Colours::Colour colour, const char* s) {
