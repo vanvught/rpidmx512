@@ -31,10 +31,8 @@
 #include "json/json_key.h"
 #include "json/json_params_base.h"
 
-namespace json
-{
-class RemoteConfigParams : public JsonParamsBase<RemoteConfigParams>
-{
+namespace json {
+class RemoteConfigParams : public JsonParamsBase<RemoteConfigParams> {
    public:
     RemoteConfigParams();
 
@@ -45,14 +43,14 @@ class RemoteConfigParams : public JsonParamsBase<RemoteConfigParams>
     RemoteConfigParams& operator=(RemoteConfigParams&&) = delete;
 
     void Load() { JsonParamsBase::Load(RemoteConfigParamsConst::kFileName); }
-    void Store(const char* buffer, uint32_t buffer_size);
+    void Store(std::string_view buffer);
     void Set();
 
    protected:
     void Dump();
 
    private:
-    static void SetDisplayName(const char* val, uint32_t len);
+    static void SetDisplayName(std::string_view value);
 
     static constexpr json::Key kRemoteConfigKeys[] = {
         MakeKey(SetDisplayName, RemoteConfigParamsConst::kDisplayName),
@@ -64,4 +62,4 @@ class RemoteConfigParams : public JsonParamsBase<RemoteConfigParams>
 };
 } // namespace json
 
-#endif  // JSON_REMOTECONFIGPARAMS_H_
+#endif // JSON_REMOTECONFIGPARAMS_H_

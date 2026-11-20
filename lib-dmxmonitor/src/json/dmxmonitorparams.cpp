@@ -22,7 +22,6 @@
  * THE SOFTWARE.
  */
 
-#include <cstring>
 #include <utility>
 
 #include "dmxmonitor.h"
@@ -37,30 +36,30 @@ DmxMonitorParams::DmxMonitorParams() {
     ConfigStore::Instance().Copy(&store_dmxmonitor, &ConfigurationStore::dmx_monitor);
 }
 
-void DmxMonitorParams::SetDmxStartAddress(const char* val, uint32_t len) {
-    auto v = ParseValue<uint16_t>(val, len);
-    store_dmxmonitor.dmx_start_address = v;
+void DmxMonitorParams::SetDmxStartAddress(std::string_view value) {
+    store_dmxmonitor.dmx_start_address = ParseValue<uint16_t>(value);
 }
 
-void DmxMonitorParams::SetDmxMaxChannels(const char* val, uint32_t len) {
-    auto v = ParseValue<uint16_t>(val, len);
-    store_dmxmonitor.dmx_max_channels = v;
+void DmxMonitorParams::SetDmxMaxChannels(std::string_view value) {
+    store_dmxmonitor.dmx_max_channels = ParseValue<uint16_t>(value);
 }
 
-void DmxMonitorParams::SetFormat(const char* val, uint32_t len) {
-    if (len != 3) return;
+void DmxMonitorParams::SetFormat(std::string_view value) {
+    if (value.size() != 3) {
+        return;
+    }
 
-    if (memcmp(val, "pct", 3) == 0) {
+    if (value == "pct") {
         store_dmxmonitor.format = std::to_underlying(dmxmonitor::Format::kPct);
-    } else if (memcmp(val, "dec", 3) == 0) {
+    } else if (value == "dec") {
         store_dmxmonitor.format = std::to_underlying(dmxmonitor::Format::kDec);
     } else {
         store_dmxmonitor.format = std::to_underlying(dmxmonitor::Format::kHex);
     }
 }
 
-void DmxMonitorParams::Store(const char* buffer, uint32_t buffer_size) {
-    ParseJsonWithTable(buffer, buffer_size, kDmxMonitorKeys);
+void DmxMonitorParams::Store(std::string_view buffer) {
+    ParseJsonWithTable(buffer,kDmxMonitorKeys);
     ConfigStore::Instance().Store(&store_dmxmonitor, &ConfigurationStore::dmx_monitor);
 }
 

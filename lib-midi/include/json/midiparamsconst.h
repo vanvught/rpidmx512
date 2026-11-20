@@ -2,7 +2,7 @@
  * @file midiparamsconst.h
  *
  */
-/* Copyright (C) 2025 by Arjan van Vught mailto:info@gd32-dmx.org
+/* Copyright (C) 2025-2026 by Arjan van Vught mailto:info@gd32-dmx.org
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -27,14 +27,13 @@
 #define JSON_MIDIPARAMSCONST_H_
 
 #include "json/json_key.h"
-#include "common/utils/utils_hash.h"
 
 namespace json {
 struct MidiParamsConst {
     static constexpr char kFileName[] = "midi.json";
 
-    static constexpr auto kBaudrate = json::MakeSimpleKey("baudrate");
-    static constexpr auto kActiveSense = json::MakeSimpleKey("active_sense");
+    static constexpr auto kBaudrate = json::MakeKey("baudrate");
+    static constexpr auto kActiveSense = json::MakeKey("active_sense");
 };
 } // namespace json
 

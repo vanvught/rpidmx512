@@ -40,7 +40,8 @@
 using common::store::ltc::Flags;
 
 namespace json::config {
-template <ltc::Destination::Output output> bool IsDisabledOutputSet(uint8_t disabled_outputs) {
+template <ltc::Destination::Output output>
+bool IsDisabledOutputSet(uint8_t disabled_outputs) {
     return (disabled_outputs & std::to_underlying(output)) == std::to_underlying(output);
 }
 
@@ -99,43 +100,41 @@ uint32_t GetLtc(char* buffer, uint32_t length) {
         char offset[format::kOffsetBufferSize];
         doc[LtcParamsConst::kUtcOffset.name] = format::UtcOffset(hours, minutes, offset);
         // source=internal
-        doc[LtcParamsConst::kFps.name] = kFps;
-        doc[LtcParamsConst::kStartFrame.name] = kStartFrame;
-        doc[LtcParamsConst::kStartSecond.name] = kStartSecond;
-        doc[LtcParamsConst::kStartMinute.name] = kStartMinute;
-        doc[LtcParamsConst::kStartHour.name] = kStartHour;
+        doc[LtcParamsConst::kFps.name] = static_cast<uint32_t>(kFps);
+        doc[LtcParamsConst::kStartFrame.name] = static_cast<uint32_t>(kStartFrame);
+        doc[LtcParamsConst::kStartSecond.name] = static_cast<uint32_t>(kStartSecond);
+        doc[LtcParamsConst::kStartMinute.name] = static_cast<uint32_t>(kStartMinute);
+        doc[LtcParamsConst::kStartHour.name] = static_cast<uint32_t>(kStartHour);
         doc[LtcParamsConst::kIgnoreStart.name] = common::IsFlagSet(kFlags, Flags::Flag::kIgnoreStart);
-        doc[LtcParamsConst::kStopFrame.name] = kStopFrame;
-        doc[LtcParamsConst::kStopSecond.name] = kStopSecond;
-        doc[LtcParamsConst::kStopMinute.name] = kStopMinute;
-        doc[LtcParamsConst::kStopHour.name] = kStopHour;
+        doc[LtcParamsConst::kStopFrame.name] = static_cast<uint32_t>(kStopFrame);
+        doc[LtcParamsConst::kStopSecond.name] = static_cast<uint32_t>(kStopSecond);
+        doc[LtcParamsConst::kStopMinute.name] = static_cast<uint32_t>(kStopMinute);
+        doc[LtcParamsConst::kStopHour.name] = static_cast<uint32_t>(kStopHour);
         doc[LtcParamsConst::kIgnoreStop.name] = common::IsFlagSet(kFlags, Flags::Flag::kIgnoreStop);
         doc[LtcParamsConst::kAltFunction.name] = common::IsFlagSet(kFlags, Flags::Flag::kIsAltFuntion);
-        doc[LtcParamsConst::kSkipSeconds.name] = kSkipSeconds;
+        doc[LtcParamsConst::kSkipSeconds.name] = static_cast<uint32_t>(kSkipSeconds);
         doc[LtcParamsConst::kSkipFree.name] = common::IsFlagSet(kFlags, Flags::Flag::kSkipFree);
         // Art-Net
         char ip[net::kIpBufferSize];
         doc[LtcParamsConst::kTimecodeIp.name] = net::FormatIp(kTimecodeIp, ip);
         // LTC output
-        doc[LtcParamsConst::kLtcVolume.name] = kVolume;
+        doc[LtcParamsConst::kLtcVolume.name] = static_cast<uint32_t>(kVolume);
         // NTP
         doc[LtcParamsConst::kNtpEnable.name] = common::IsFlagSet(kFlags, Flags::Flag::kNtpEnable);
-        doc[LtcParamsConst::kNtpYear.name] = kNtpYear;
-        doc[LtcParamsConst::kNtpMonth.name] = kNtpMonth;
-        doc[LtcParamsConst::kNtpDay.name] = kNtpDay;
+        doc[LtcParamsConst::kNtpYear.name] = static_cast<uint32_t>(kNtpYear);
+        doc[LtcParamsConst::kNtpMonth.name] = static_cast<uint32_t>(kNtpMonth);
+        doc[LtcParamsConst::kNtpDay.name] = static_cast<uint32_t>(kNtpDay);
         // OSC
         doc[LtcParamsConst::kOscEnable.name] = common::IsFlagSet(kFlags, Flags::Flag::kOscEnabled);
-        doc[LtcParamsConst::kOscPort.name] = kOscPort;
+        doc[LtcParamsConst::kOscPort.name] = static_cast<uint32_t>(kOscPort);
         // WS28xx Display
         doc[LtcParamsConst::kWS28xxEnable.name] = (kRgbLedType == std::to_underlying(ltc::display::rgb::Type::kWS28Xx));
-#if !defined(CONFIG_LTC_DISABLE_RGB_PANEL)
         doc[LtcParamsConst::kRgbpanelEnable.name] = (kRgbLedType == std::to_underlying(ltc::display::rgb::Type::kRgbpanel));
-#endif
     });
 }
 
-void SetLtc(const char* buffer, uint32_t buffer_size) {
+void SetLtc(const char* buffer, uint32_t size) {
     ::json::LtcParams ltc_params;
-    ltc_params.Store(buffer, buffer_size);
+    ltc_params.Store(std::string_view{buffer, size});
 }
 } // namespace json::config

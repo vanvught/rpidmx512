@@ -22,7 +22,6 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
  * THE SOFTWARE.
  */
- 
 
 #ifndef JSON_TLC59711DMXPARAMS_H_
 #define JSON_TLC59711DMXPARAMS_H_
@@ -33,10 +32,8 @@
 #include "json/dmxnodeparamsconst.h"
 #include "json/json_params_base.h"
 
-namespace json
-{
-class Tlc59711DmxParams : public JsonParamsBase<Tlc59711DmxParams>
-{
+namespace json {
+class Tlc59711DmxParams : public JsonParamsBase<Tlc59711DmxParams> {
    public:
     Tlc59711DmxParams();
 
@@ -47,24 +44,23 @@ class Tlc59711DmxParams : public JsonParamsBase<Tlc59711DmxParams>
     Tlc59711DmxParams& operator=(Tlc59711DmxParams&&) = delete;
 
     void Load() { JsonParamsBase::Load(json::DmxLedParamsConst::kFileName); }
-    void Store(const char* buffer, uint32_t buffer_size);
+    void Store(std::string_view buffer);
     void Set();
 
    protected:
     void Dump();
 
    private:
-    static void SetType(const char* val, uint32_t len);
-    static void SetCount(const char* val, uint32_t len);
-    static void SetSpiSpeedHz(const char* val, uint32_t len);
-	static void SetDmxStartAddress(const char* val, uint32_t len);
-
+    static void SetType(std::string_view value);
+    static void SetCount(std::string_view value);
+    static void SetSpiSpeedHz(std::string_view value);
+    static void SetDmxStartAddress(std::string_view value);
 
     static constexpr json::Key kPixelDmxKeys[] = {
 		MakeKey(SetType, DmxLedParamsConst::kType), 
 		MakeKey(SetCount, DmxLedParamsConst::kCount),
 		MakeKey(SetDmxStartAddress, DmxNodeParamsConst::kDmxStartAddress),
-		MakeKey(SetSpiSpeedHz, DmxLedParamsConst::kSpiSpeedHz)
+		MakeKey(SetSpiSpeedHz, DmxLedParamsConst::kSpiSpeedHz),
     };
 
     inline static common::store::DmxLed store_dmxled;

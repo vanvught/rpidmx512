@@ -2,7 +2,7 @@
  * @file midiparams.cpp
  *
  */
-/* Copyright (C) 2025 by Arjan van Vught mailto:info@gd32-dmx.org
+/* Copyright (C) 2025-2026 by Arjan van Vught mailto:info@gd32-dmx.org
 *
 * Permission is hereby granted, free of charge, to any person obtaining a copy
 * of this software and associated documentation files (the "Software"), to deal
@@ -33,6 +33,7 @@
 #include "configstore.h"
 #include "configurationstore.h"
 #include "common/utils/utils_flags.h"
+#include "midi_debug.h"
 
 using common::store::midi::Flags;
 
@@ -41,8 +42,8 @@ MidiParams::MidiParams() {
     ConfigStore::Instance().Copy(&store_midi, &ConfigurationStore::midi);
 }
 
-void MidiParams::SetBaudrate(const char* val, uint32_t len) {
-    const auto kValue = ParseValue<uint32_t>(val, len);
+void MidiParams::SetBaudrate(std::string_view value) {
+    const auto kValue = ParseValue<uint32_t>(value);
 
     if (kValue == 0) {
         store_midi.baudrate = midi::defaults::BAUDRATE;
@@ -51,32 +52,30 @@ void MidiParams::SetBaudrate(const char* val, uint32_t len) {
     }
 }
 
-void MidiParams::SetActiveSense(const char* val, uint32_t len) {
-    if (len != 1) {
+void MidiParams::SetActiveSense(std::string_view value) {
+    if (value.length() != 1) {
         return;
     }
 
-    store_midi.flags = common::SetFlagValue(store_midi.flags, Flags::Flag::kActiveSense, val[0] != '0');
+    store_midi.flags = common::SetFlagValue(store_midi.flags, Flags::Flag::kActiveSense, value.front() != '0');
 }
 
-void MidiParams::Store(const char* buffer, uint32_t buffer_size) {
-    ParseJsonWithTable(buffer, buffer_size, kMidiKeys);
+void MidiParams::Store(std::string_view buffer) {
+    ParseJsonWithTable(buffer, kMidiKeys);
     ConfigStore::Instance().Store(&store_midi, &ConfigurationStore::midi);
 
-#ifndef NDEBUG
     Dump();
-#endif
 }
 
 void MidiParams::Set() {
-#ifndef NDEBUG
     Dump();
-#endif
 }
 
 void MidiParams::Dump() {
-    printf("%s::%s \'%s\':\n", __FILE__, __FUNCTION__, json::MidiParamsConst::kFileName);
-    printf(" %s=%u\n", MidiParamsConst::kBaudrate.name, static_cast<unsigned>(store_midi.baudrate));
-    printf(" %s=%u\n", MidiParamsConst::kActiveSense.name, static_cast<unsigned>(common::IsFlagSet(store_midi.flags, Flags::Flag::kActiveSense)));
+    if constexpr (kDebugMidiEnabled) {
+        printf("%s::%s \'%s\':\n", __FILE__, __FUNCTION__, json::MidiParamsConst::kFileName);
+        printf(" %s=%u\n", MidiParamsConst::kBaudrate.name, static_cast<unsigned>(store_midi.baudrate));
+        printf(" %s=%u\n", MidiParamsConst::kActiveSense.name, static_cast<unsigned>(common::IsFlagSet(store_midi.flags, Flags::Flag::kActiveSense)));
+    }
 }
 } // namespace json

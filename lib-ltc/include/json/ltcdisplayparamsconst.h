@@ -2,7 +2,7 @@
  * @file ltcdisplayparamsconst.h
  *
  */
-/* Copyright (C) 2025 by Arjan van Vught mailto:info@gd32-dmx.org
+/* Copyright (C) 2025-2026 by Arjan van Vught mailto:info@gd32-dmx.org
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -33,16 +33,16 @@ struct LtcDisplayParamsConst {
     static constexpr char kFileName[] = "ltcdisplay.json";
 
     // OLED SSD1306 / SSD1311
-    static constexpr auto kOledIntensity = json::MakeSimpleKey("oled_intensity");
+    static constexpr auto kOledIntensity = json::MakeKey("oled_intensity");
     // Rotary control
-    static constexpr auto kRotaryFullstep = json::MakeSimpleKey("rotary_fullstep");
+    static constexpr auto kRotaryFullstep = json::MakeKey("rotary_fullstep");
     // MAX7219 7-segment / matrix
-    static constexpr auto kMax7219Type = json::MakeSimpleKey("max7219_type");
-    static constexpr auto kMax7219Intensity = json::MakeSimpleKey("max7219_intensity");
+    static constexpr auto kMax7219Type = json::MakeKey("max7219_type");
+    static constexpr auto kMax7219Intensity = json::MakeKey("max7219_intensity");
     // PixelOutput specific
-    static constexpr auto kPixelType = json::MakeSimpleKey("pixel_type");
+    static constexpr auto kPixelType = json::MakeKey("pixel_type");
     // RGB panel specific
-    static constexpr auto kInfoMsg = json::MakeSimpleKey("info_msg");
+    static constexpr auto kInfoMsg = json::MakeKey("info_msg");
 };
 } // namespace json
 

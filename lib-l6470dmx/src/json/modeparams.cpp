@@ -37,6 +37,7 @@
 #include "common/utils/utils_flags.h"
 #include "firmware/debug/debug_printbits.h"
 #include "firmware/debug/debug_debug.h"
+#include "l6470dmx_debug.h"
 
 using common::store::l6470dmx::mode::Flags;
 
@@ -51,85 +52,78 @@ ModeParams::ModeParams(uint32_t motor_index) : motor_index_(motor_index) {
     ConfigStore::Instance().DmxL6470CopyModeIndexed(motor_index, &store_mode);
 }
 
-void ModeParams::SetDmxMode(const char* val, uint32_t len) {
-    if (len == 1) {
-        const auto kMode = json::ParseValue<uint8_t>(val, 1);
+void ModeParams::SetDmxMode(std::string_view value) {
+    if (value.size() == 1) {
+        const auto kMode = json::ParseValue<uint8_t>(value);
         if (kMode < L6470DMXMODE_UNDEFINED) {
             store_mode.dmx_mode = kMode;
         }
     }
 }
 
-void ModeParams::SetDmxStartAddress(const char* val, uint32_t len) {
-    const auto kV = ParseValue<uint16_t>(val, len);
-    store_mode.dmx_start_address = kV;
+void ModeParams::SetDmxStartAddress(std::string_view value) {
+    store_mode.dmx_start_address = ParseValue<uint16_t>(value);
 }
 
-void ModeParams::SetMaxSteps(const char* val, uint32_t len) {
-    const auto kV = ParseValue<uint32_t>(val, len);
-    store_mode.max_steps = kV;
+void ModeParams::SetMaxSteps(std::string_view value) {
+    store_mode.max_steps = ParseValue<uint32_t>(value);
 }
 
-void ModeParams::SetSwitchAct(const char* val, uint32_t len) {
-    if (len == 4) {
-        if (memcmp(val, "copy", 4) == 0) {
-            store_mode.switch_action = L6470_ABSPOS_COPY;
-        }
+void ModeParams::SetSwitchAct(std::string_view value) {
+    if (value == "copy") {
+        store_mode.switch_action = L6470_ABSPOS_COPY;
     }
 }
 
-void ModeParams::SetSwitchDir(const char* val, uint32_t len) {
-    if (len == 7) {
-        if (memcmp(val, "forward", 7) == 0) {
-            store_mode.switch_dir = L6470_DIR_FWD;
-        }
+void ModeParams::SetSwitchDir(std::string_view value) {
+    if (value == "forward") {
+        store_mode.switch_dir = L6470_DIR_FWD;
     }
 }
 
-void ModeParams::SetSwitchSps(const char* val, uint32_t len) {
-    const auto kV = ParseValue<uint32_t>(val, len);
-    store_mode.switch_steps_per_sec = kV;
+void ModeParams::SetSwitchSps(std::string_view value) {
+    store_mode.switch_steps_per_sec = ParseValue<uint32_t>(value);
 }
 
-void ModeParams::SetSwitch(const char* val, [[maybe_unused]] uint32_t len) {
-    if (len != 1) {
+void ModeParams::SetSwitch(std::string_view value) {
+    if (value.size() != 1) {
         return;
     }
 
-    store_mode.flags = common::SetFlagValue(store_mode.flags, Flags::Flag::kUseSwitch, val[0] != '0');
+    store_mode.flags = common::SetFlagValue(store_mode.flags, Flags::Flag::kUseSwitch, value.front() != '0');
 }
 
-void ModeParams::Store(const char* buffer, uint32_t buffer_size) {
+void ModeParams::Store(std::string_view buffer) {
     store_mode.flags = 0;
     store_mode.dmx_mode = L6470DMXMODE_UNDEFINED;
     store_mode.dmx_start_address = dmxnode::kAddressInvalid;
     store_mode.switch_action = L6470_ABSPOS_RESET;
     store_mode.switch_dir = L6470_DIR_REV;
 
-    ParseJsonWithTable(buffer, buffer_size, kModeKeys);
+    ParseJsonWithTable(buffer, kModeKeys);
     ConfigStore::Instance().DmxL6470StoreModeIndexed(motor_index_, &store_mode);
 
-#ifndef NDEBUG
     Dump();
-#endif
 }
 
 void ModeParams::Dump() {
-    const auto kFlags = store_mode.flags;
-    debug::PrintBits(kFlags);
-    printf("flags=%.4x\n", static_cast<unsigned>(kFlags));
-    printf(" %s=%u\n", ModeParamsConst::kDmxMode.name, static_cast<unsigned>(store_mode.dmx_mode));
-    printf(" %s=%u\n", DmxNodeParamsConst::kDmxStartAddress.name, static_cast<unsigned>(store_mode.dmx_start_address));
+    if constexpr (kDebugL6470DmxEnabled) {
+        const auto kFlags = store_mode.flags;
+        debug::PrintBits(kFlags);
+        printf("flags=%.4x\n", static_cast<unsigned>(kFlags));
+        printf(" %s=%u\n", ModeParamsConst::kDmxMode.name, static_cast<unsigned>(store_mode.dmx_mode));
+        printf(" %s=%u\n", DmxNodeParamsConst::kDmxStartAddress.name, static_cast<unsigned>(store_mode.dmx_start_address));
 
-    for (uint32_t i = 0; i < common::store::l6470dmx::mode::kMaxDmxFootprint; i++) {
-        printf(" SlotInfo\n");
-        printf("  Slot:%u %2x:%4x\n", static_cast<unsigned>(i), store_mode.slot_info[i].type, store_mode.slot_info[i].category);
+        for (uint32_t i = 0; i < common::store::l6470dmx::mode::kMaxDmxFootprint; i++) {
+            printf(" SlotInfo\n");
+            printf("  Slot:%u %2x:%4x\n", static_cast<unsigned>(i), store_mode.slot_info[i].type, store_mode.slot_info[i].category);
+        }
+
+        printf(" %s=%u steps\n", ModeParamsConst::kMaxSteps.name, static_cast<unsigned>(store_mode.max_steps));
+        printf(" %s=%u\n", ModeParamsConst::kSwitchAct.name, static_cast<unsigned>(store_mode.switch_action));
+        printf(" %s=%u\n", ModeParamsConst::kSwitchDir.name, static_cast<unsigned>(store_mode.switch_dir));
+        printf(" %s=%u step/s\n", ModeParamsConst::kSwitchSps.name, static_cast<unsigned>(store_mode.switch_steps_per_sec));
+        printf(" %s=%u\n", ModeParamsConst::kSwitch.name, static_cast<unsigned>(common::IsFlagSet(kFlags, common::store::l6470dmx::mode::Flags::Flag::kUseSwitch)));
     }
-
-    printf(" %s=%u steps\n", ModeParamsConst::kMaxSteps.name, static_cast<unsigned>(store_mode.max_steps));
-    printf(" %s=%u\n", ModeParamsConst::kSwitchAct.name, static_cast<unsigned>(store_mode.switch_action));
-    printf(" %s=%u\n", ModeParamsConst::kSwitchDir.name, static_cast<unsigned>(store_mode.switch_dir));
-    printf(" %s=%u step/s\n", ModeParamsConst::kSwitchSps.name, static_cast<unsigned>(store_mode.switch_steps_per_sec));
-    printf(" %s=%u\n", ModeParamsConst::kSwitch.name, static_cast<unsigned>(common::IsFlagSet(kFlags, common::store::l6470dmx::mode::Flags::Flag::kUseSwitch)));
 }
 } // namespace json

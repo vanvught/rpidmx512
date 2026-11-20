@@ -172,14 +172,16 @@ uint32_t GetDmxL6470Motor7(char*, uint32_t);
 void SetDmxL6470Motor7(const char*, uint32_t);
 } // namespace config
 
-#define ENTRY(get, set, del, filename_literal, config_label, status_label) MakeJsonFileInfo(get, set, del, filename_literal, Fnv1a32(filename_literal, static_cast<uint8_t>(sizeof(filename_literal) - 1)), config_label, status_label)
+#define ENTRY(get, set, del, filename_literal, config_label, status_label) MakeJsonFileInfo(get, set, del, filename_literal, Fnv1a32(filename_literal), config_label, status_label)
 
 constexpr Info kFileInfos[] = {
     ENTRY(GetList, nullptr, nullptr, "list", nullptr, nullptr), 
 	ENTRY(GetVersion, nullptr, nullptr, "version", nullptr, nullptr), 
 	ENTRY(GetUptime, nullptr, nullptr, "uptime", nullptr, nullptr), 
+#ifdef HAVE_TIMEOFDAY
 	ENTRY(GetTimeofday, SetTimeofday, nullptr, "timedate", nullptr, nullptr),
-#if !defined(CONFIG_HTTP_HTML_INDEX_ONLY)
+#endif // HAVE_TIMEOFDAY
+#ifndef CONFIG_HTTP_HTML_INDEX_ONLY
     // Status
 	ENTRY(status::Directory, nullptr, nullptr, "status/directory", nullptr, nullptr),
     ENTRY(status::Identify, nullptr, nullptr, "status/identify", nullptr, "Identify"), 
@@ -188,78 +190,78 @@ constexpr Info kFileInfos[] = {
     ENTRY(status::emac::Emac, nullptr, nullptr, "status/emac", nullptr, "Emac"),
 #if defined(OUTPUT_DMX_SEND) || defined(OUTPUT_DMX_SEND_MULTI)
     ENTRY(status::Dmx, nullptr, nullptr, "status/dmx", nullptr, "Dmx"),
-#endif
-#if defined(DMXNODE_OUTPUT_PIXEL)
+#endif // defined(OUTPUT_DMX_SEND) || defined(OUTPUT_DMX_SEND_MULTI)
+#ifdef DMXNODE_OUTPUT_PIXEL
     ENTRY(status::Pixel, nullptr, nullptr, "status/pixel", nullptr, "Pixel"), 
 	ENTRY(status::PixelDmx, nullptr, nullptr, "status/pixeldmx", nullptr, "PixelDmx"),
-#endif
-#if defined(RDM_CONTROLLER)
+#endif // DMXNODE_OUTPUT_PIXEL
+#ifdef RDM_CONTROLLER
     ENTRY(status::Rdm, nullptr, nullptr, "status/rdm", nullptr, "Rdm"), 
 	ENTRY(status::RdmQueue, nullptr, nullptr, "status/rdm/queue", nullptr, "RdmQueue"),
-#endif
-#if defined(NODE_SHOWFILE)
+#endif // RDM_CONTROLLER
+#ifdef NODE_SHOWFILE
     ENTRY(status::ShowFile, nullptr, nullptr, "status/showfile", nullptr, "Showfile"),
-#endif
+#endif // NODE_SHOWFILE
     // Action
     ENTRY(nullptr, action::Set, nullptr, "action", nullptr, nullptr),
-#if defined(NODE_SHOWFILE)
+#ifdef NODE_SHOWFILE
     ENTRY(nullptr, action::SetShowFile, nullptr, "action/showfile", nullptr, nullptr),
-#endif
-#endif
+#endif // NODE_SHOWFILE
+#endif // CONFIG_HTTP_HTML_INDEX_ONLY
     // Config
     ENTRY(config::Directory, nullptr, nullptr, "config/directory", nullptr, nullptr), 
 	ENTRY(config::GetRemoteConfig, config::SetRemoteConfig, nullptr, "config/remote", "Remote configuration", nullptr),
     ENTRY(config::GetGlobal, config::SetGlobal, nullptr, "config/global", "Global", nullptr), 
 	ENTRY(config::GetNetwork, config::SetNetwork, nullptr, "config/network", "Network", nullptr),
-#if defined(DISPLAY_UDF)
+#ifdef DISPLAY_UDF
     ENTRY(config::GetDisplayUdf, config::SetDisplayUdf, nullptr, "config/display", "Display", nullptr),
-#endif
+#endif // DISPLAY_UDF
 // Config Node
 #if defined(DMXNODE_TYPE_ARTNET) || defined(DMXNODE_TYPE_E131)
     ENTRY(config::GetDmxNode, config::SetDmxNode, nullptr, "config/dmxnode", "DMX Node", nullptr),
-#if defined(DMXNODE_TYPE_ARTNET)
+#ifdef DMXNODE_TYPE_ARTNET
     ENTRY(config::GetArtNet, config::SetArtNet, nullptr, "config/artnet", "Art-Net", nullptr),
-#endif
+#endif // DMXNODE_TYPE_ARTNET
 #if defined(DMXNODE_TYPE_E131) || (ARTNET_VERSION >= 4)
     ENTRY(config::GetE131, config::SetE131, nullptr, "config/e131", "sACN E1.31", nullptr),
-#endif
-#endif
-#if defined(NODE_OSC_CLIENT)
+#endif // defined(DMXNODE_TYPE_E131) || (ARTNET_VERSION >= 4)
+#endif // defined(DMXNODE_TYPE_ARTNET) || defined(DMXNODE_TYPE_E131)
+#ifdef NODE_OSC_CLIENT
     ENTRY(config::GetOscClient, config::SetOscClient, nullptr, "config/oscclient", "OSC Client", nullptr),
-#endif
-#if defined(NODE_OSC_SERVER)
+#endif // NODE_OSC_CLIENT
+#ifdef NODE_OSC_SERVER
     ENTRY(config::GetOscServer, config::SetOscServer, nullptr, "config/oscserver", "OSC Server", nullptr),
-#endif
+#endif // NODE_OSC_SERVER
 #if defined(RDM_CONTROLLER) || defined(RDM_RESPONDER)
     ENTRY(config::GetRdmDevice, config::SetRdmDevice, nullptr, "config/rdmdevice", "RDM Device", nullptr),
-#if defined(CONFIG_RDM_ENABLE_SENSORS)
+#ifdef CONFIG_RDM_ENABLE_SENSORS
     ENTRY(config::GetRdmSensors, config::SetRdmSensors, nullptr, "config/rdmsensors", "RDM Sensors", nullptr),
-#endif
-#endif
+#endif // CONFIG_RDM_ENABLE_SENSORS
+#endif // defined(RDM_CONTROLLER) || defined(RDM_RESPONDER)
 // Config Output
-#if defined(DMXNODE_OUTPUT_DMX)
+#ifdef DMXNODE_OUTPUT_DMX
     ENTRY(config::GetDmxSend, config::SetDmxSend, nullptr, "config/dmxsend", "DMX Transmit", nullptr),
-#endif
-#if defined(DMXNODE_OUTPUT_PCA9685)
+#endif // DMXNODE_OUTPUT_DMX
+#ifdef DMXNODE_OUTPUT_PCA9685
     ENTRY(config::GetPca9685Dmx, config::SetPca9685Dmx, nullptr, "config/dmxpca9685", "DMX PCA9685", nullptr),
-#endif
-#if defined(OUTPUT_DMX_TLC59711)
+#endif // DMXNODE_OUTPUT_PCA9685
+#ifdef OUTPUT_DMX_TLC59711
     ENTRY(config::GetTlc59711Dmx, config::SetTlc59711Dmx, nullptr, "config/dmxtlc59711", "DMX TLC59711", nullptr),
-#endif
-#if defined(DMXNODE_OUTPUT_PIXEL)
+#endif // OUTPUT_DMX_TLC59711
+#ifdef DMXNODE_OUTPUT_PIXEL
     ENTRY(config::GetPixelDmx, config::SetPixelDmx, nullptr, "config/dmxpixel", "DMX Pixel", nullptr),
-#endif
-#if defined(OUTPUT_DMX_MONITOR)
+#endif // DMXNODE_OUTPUT_PIXEL
+#ifdef OUTPUT_DMX_MONITOR
     ENTRY(config::GetDmxMonitor, config::SetDmxMonitor, nullptr, "config/dmxmonitor", "DMX Monitor", nullptr),
-#endif
+#endif // OUTPUT_DMX_MONITOR
 
-#if defined(DMXNODE_OUTPUT_SERIAL)
+#ifdef DMXNODE_OUTPUT_SERIAL
     ENTRY(config::GetDmxSerial, config::SetDmxSerial, nullptr, "config/dmxserial", "DMX Serial", nullptr),
-#endif
-#if defined(OUTPUT_RGB_PANEL)
+#endif // DMXNODE_OUTPUT_SERIAL
+#ifdef OUTPUT_RGB_PANEL
     ENTRY(config::GetRgbPanel, config::SetRgbPanel, nullptr, "config/rgbpanel", "RGB Panel", nullptr),
-#endif
-#if defined(OUTPUT_DMX_STEPPER)
+#endif // OUTPUT_RGB_PANEL
+#ifdef OUTPUT_DMX_STEPPER
     ENTRY(config::GetSparkFunDmx, config::SetSparkFunDmx, nullptr, "config/sparkfundmx", "SparkFun DMX (global)", nullptr), 
 	ENTRY(config::GetDmxL6470Motor0, config::SetDmxL6470Motor0, nullptr, "config/dmxl6470/0", "DMX L6470-0", nullptr),
     ENTRY(config::GetDmxL6470Motor1, config::SetDmxL6470Motor1, nullptr, "config/dmxl6470/1", "DMX L6470-1", nullptr), 
@@ -269,24 +271,26 @@ constexpr Info kFileInfos[] = {
     ENTRY(config::GetDmxL6470Motor5, config::SetDmxL6470Motor5, nullptr, "config/dmxl6470/5", "DMX L6470-5", nullptr), 
 	ENTRY(config::GetDmxL6470Motor6, config::SetDmxL6470Motor6, nullptr, "config/dmxl6470/6", "DMX L6470-6", nullptr),
     ENTRY(config::GetDmxL6470Motor7, config::SetDmxL6470Motor7, nullptr, "config/dmxl6470/7", "DMX L6470-7", nullptr),
-#endif
+#endif // OUTPUT_DMX_STEPPER
 // LTC SMPTE
-#if defined(NODE_LTC_SMPTE)
+#ifdef NODE_LTC_SMPTE
     ENTRY(config::GetLtc, config::SetLtc, nullptr, "config/ltc", "LTC SMPTE", nullptr), 
 	ENTRY(config::GetLtcDisplay, config::SetLtcDisplay, nullptr, "config/ltcdisplays", "LTC Displays", nullptr),
     ENTRY(config::GetGps, config::SetGps, nullptr, "config/gps", "GPS", nullptr), 
 	ENTRY(config::GetTcNet, config::SetTcNet, nullptr, "config/tcnet", "TCNet", nullptr), 
 	ENTRY(config::GetLtcEtc, config::SetLtcEtc, nullptr, "config/etc", "ETC Connect", nullptr),
-#endif
+#endif // NODE_LTC_SMPTE
 // Config Features
-#if defined(NODE_SHOWFILE)
+#ifdef NODE_SHOWFILE
     ENTRY(config::GetShowFile, config::SetShowFile, nullptr, "config/showfile", "Showfile", nullptr), 
 	ENTRY(ShowFileDirectory, config::SetShowFile, nullptr, "showfile/directory", nullptr, nullptr),
-#endif
-#if !defined(DISABLE_FS)
+#endif // NODE_SHOWFILE
+#ifndef DISABLE_FS
     ENTRY(storage::Directory, nullptr, nullptr, "storage/directory", nullptr, nullptr)
-#endif
+#endif // DISABLE_FS
 };
+
+#undef ENTRY
 
 constexpr size_t kFileInfosSize = sizeof(kFileInfos) / sizeof(kFileInfos[0]);
 

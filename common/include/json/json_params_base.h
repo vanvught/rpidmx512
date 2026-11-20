@@ -26,35 +26,40 @@
 #ifndef JSON_JSON_PARAMS_BASE_H_
 #define JSON_JSON_PARAMS_BASE_H_
 
-#include <cstdio>
 #include <cstdint>
+#ifndef DISABLE_FS
+#include <cstdio>
+#include <string_view>
+#endif // DISABLE_FS
 
 #include "json/json_debug.h"
 
 namespace json {
-template <typename Derived> 
+constexpr uint32_t kMaxBufferSize = 512; // Adjust as needed for max config size
+
+template <typename Derived>
 class JsonParamsBase {
    public:
     void Load([[maybe_unused]] const char* file_name) {
-#if !defined(DISABLE_FS)
+#ifndef DISABLE_FS
         FILE* file = fopen(file_name, "r");
         if (file != nullptr) {
-            char buffer[512]; // Adjust as needed for max config size
+            char buffer[kMaxBufferSize];
             size_t size = fread(buffer, 1, sizeof(buffer), file);
             fclose(file);
 
             if (size > 0) {
-                static_cast<Derived*>(this)->Store(buffer, static_cast<uint32_t>(size));
+                static_cast<Derived*>(this)->Store(std::string_view{buffer, size});
             } else {
                 JSON_DEBUG_PUTS("Empty or failed read");
             }
 #ifdef DEBUG_JSON
             static_cast<Derived*>(this)->Dump();
-#endif
+#endif // DEBUG_JSON
         } else {
             JSON_DEBUG_PRINTF("Failed to open file: %s", file_name);
         }
-#endif
+#endif // DISABLE_FS
     }
 
    protected:

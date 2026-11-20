@@ -2,7 +2,7 @@
  * @file ltcparams.h
  *
  */
-/* Copyright (C) 2025 by Arjan van Vught mailto:info@gd32-dmx.org
+/* Copyright (C) 2025-2026 by Arjan van Vught mailto:info@gd32-dmx.org
 *
 * Permission is hereby granted, free of charge, to any person obtaining a copy
 * of this software and associated documentation files (the "Software"), to deal
@@ -49,52 +49,52 @@ class LtcParams : public JsonParamsBase<LtcParams> {
     LtcParams& operator=(LtcParams&&) = delete;
 
     void Load() { JsonParamsBase::Load(LtcParamsConst::kFileName); }
-    void Store(const char* buffer, uint32_t buffer_size);
+    void Store(std::string_view buffer);
     void Set(struct ltc::TimeCode* start_time_code, struct ltc::TimeCode* stop_time_code);
 
    protected:
     void Dump();
 
    private:
-    static void SetSource(const char* val, uint32_t len);
+    static void SetSource(std::string_view value);
     // Output options
-    static void SetDisableDisplayOled(const char* val, uint32_t len);
-    static void SetDisableMax7219(const char* val, uint32_t len);
-    static void SetDisableMidi(const char* val, uint32_t len);
-    static void SetDisableArtnet(const char* val, uint32_t len);
-    static void SetDisableLtc(const char* val, uint32_t len);
-    static void SetDisableRtpmidi(const char* val, uint32_t len);
-    static void SetDisableEtc(const char* val, uint32_t len);
+    static void SetDisableDisplayOled(std::string_view value);
+    static void SetDisableMax7219(std::string_view value);
+    static void SetDisableMidi(std::string_view value);
+    static void SetDisableArtnet(std::string_view value);
+    static void SetDisableLtc(std::string_view value);
+    static void SetDisableRtpmidi(std::string_view value);
+    static void SetDisableEtc(std::string_view value);
     // System clock / RTC
-    static void SetShowSystime(const char* val, uint32_t len);
-    static void SetDisableTimesync(const char* val, uint32_t len);
+    static void SetShowSystime(std::string_view value);
+    static void SetDisableTimesync(std::string_view value);
     // source=systime
-    static void SetAutoStart(const char* val, uint32_t len);
-    static void SetGpsStart(const char* val, uint32_t len);
-    static void SetUtcOffset(const char* val, uint32_t len);
+    static void SetAutoStart(std::string_view value);
+    static void SetGpsStart(std::string_view value);
+    static void SetUtcOffset(std::string_view value);
     // source=internal
-    static void SetFps(const char* val, uint32_t len);
-    static void SetStartFrame(const char* val, uint32_t len);
-    static void SetStartSecond(const char* val, uint32_t len);
-    static void SetStartMinute(const char* val, uint32_t len);
-    static void SetStartHour(const char* val, uint32_t len);
-    static void SetIgnoreStart(const char* val, uint32_t len);
-    static void SetStopFrame(const char* val, uint32_t len);
-    static void SetStopSecond(const char* val, uint32_t len);
-    static void SetStopMinute(const char* val, uint32_t len);
-    static void SetStopHour(const char* val, uint32_t len);
-    static void SetIgnoreStop(const char* val, uint32_t len);
+    static void SetFps(std::string_view value);
+    static void SetStartFrame(std::string_view value);
+    static void SetStartSecond(std::string_view value);
+    static void SetStartMinute(std::string_view value);
+    static void SetStartHour(std::string_view value);
+    static void SetIgnoreStart(std::string_view value);
+    static void SetStopFrame(std::string_view value);
+    static void SetStopSecond(std::string_view value);
+    static void SetStopMinute(std::string_view value);
+    static void SetStopHour(std::string_view value);
+    static void SetIgnoreStop(std::string_view value);
     // Art-Net
-    static void SetTimecodeIp(const char* val, uint32_t len);
+    static void SetTimecodeIp(std::string_view value);
     // LTC output
-    static void SetLtcVolume(const char* val, uint32_t len);
+    static void SetLtcVolume(std::string_view value);
     // WS28xx Display
 #if !defined(CONFIG_LTC_DISABLE_WS28XX)
-    static void SetWS28xxEnable(const char* val, uint32_t len);
+    static void SetWS28xxEnable(std::string_view value);
 #endif
 #if !defined(CONFIG_LTC_DISABLE_RGB_PANEL)
     // RGB panel
-    static void SetRgbpanelEnable(const char* val, uint32_t len);
+    static void SetRgbpanelEnable(std::string_view value);
 #endif
 
     static constexpr json::Key kLtcKeys[] = {

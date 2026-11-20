@@ -11,10 +11,8 @@
 #include "json/json_key.h"
 #include "json/json_params_base.h"
 
-namespace json
-{
-class GlobalParams : public JsonParamsBase<GlobalParams>
-{
+namespace json {
+class GlobalParams : public JsonParamsBase<GlobalParams> {
    public:
     GlobalParams();
 
@@ -25,23 +23,23 @@ class GlobalParams : public JsonParamsBase<GlobalParams>
     GlobalParams& operator=(GlobalParams&&) = delete;
 
     void Load() { JsonParamsBase::Load(json::GlobalParamsConst::kFileName); }
-    void Store(const char* buffer, uint32_t buffer_size);
+    void Store(std::string_view buffer);
     void Set();
 
    protected:
     void Dump();
 
    private:
-    static void SetUtcOffset(const char* val, uint32_t len);
-    
+    static void SetUtcOffset(std::string_view value);
+
     static constexpr json::Key kGlobalKeys[] = {
-		json::MakeKey(SetUtcOffset, GlobalParamsConst::kUtcOffset), 
-	};
-    
+        json::MakeKey(SetUtcOffset, GlobalParamsConst::kUtcOffset),
+    };
+
     inline static common::store::Global store_global;
 
     friend class JsonParamsBase<GlobalParams>;
 };
 } // namespace json
 
-#endif  // JSON_GLOBALPARAMS_H_
+#endif // JSON_GLOBALPARAMS_H_

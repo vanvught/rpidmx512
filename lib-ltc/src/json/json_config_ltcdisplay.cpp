@@ -54,9 +54,9 @@ uint32_t GetLtcDisplay(char* buffer, uint32_t length) {
     });
 }
 
-void SetLtcDisplay(const char* buffer, uint32_t buffer_size) {
+void SetLtcDisplay(const char* buffer, uint32_t size) {
     ::json::LtcDisplayParams ltcdisplay_params;
-    ltcdisplay_params.Store(buffer, buffer_size);
+    ltcdisplay_params.Store(std::string_view{buffer, size});
     ltcdisplay_params.Set();
 }
 } // namespace json::config

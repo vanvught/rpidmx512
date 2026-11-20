@@ -2,7 +2,7 @@
  * @file sparkfundmxparamsconst.h
  *
  */
-/* Copyright (C) 2025 by Arjan van Vught mailto:info@gd32-dmx.org
+/* Copyright (C) 2025-2026 by Arjan van Vught mailto:info@gd32-dmx.org
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -33,12 +33,10 @@ struct SparkFunDmxParamsConst {
     static constexpr char kFileName[] = "sparkfun.json";
     static constexpr char kFileNameMotor[] = "motor?.json";
 
-    static constexpr auto kPosition = json::MakeSimpleKey("sparkfun_position");
-    // #if !defined (H3)
-    static constexpr auto kSpiCs = json::MakeSimpleKey("sparkfun_spi_cs");
-    // #endif
-    static constexpr auto kResetPin = json::MakeSimpleKey("sparkfun_reset_pin");
-    static constexpr auto kBusyPin = json::MakeSimpleKey("sparkfun_busy_pin");
+    static constexpr auto kPosition = json::MakeKey("sparkfun_position");
+    static constexpr auto kSpiCs = json::MakeKey("sparkfun_spi_cs");
+    static constexpr auto kResetPin = json::MakeKey("sparkfun_reset_pin");
+    static constexpr auto kBusyPin = json::MakeKey("sparkfun_busy_pin");
 };
 } // namespace json
 

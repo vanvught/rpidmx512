@@ -24,6 +24,7 @@
  */
 
 #include <cstdint>
+#include <string_view>
 
 #include "json/json_helpers.h"
 #include "json/oscparamsconst.h"
@@ -36,8 +37,8 @@ uint32_t GetOscServer(char* buffer, uint32_t length) {
     auto& oscserver = OscServer::Instance();
 
     return json::helpers::Serialize(buffer, length, [&](JsonDoc& doc) {
-        doc[OscParamsConst::kIncomingPort.name] = oscserver.GetPortIncoming();
-		doc[OscParamsConst::kOutgoingPort.name] = oscserver.GetPortOutgoing();
+        doc[OscParamsConst::kIncomingPort.name] = static_cast<uint32_t>(oscserver.GetPortIncoming());
+        doc[OscParamsConst::kOutgoingPort.name] = static_cast<uint32_t>(oscserver.GetPortOutgoing());
         doc[OscServerParamsConst::kPath.name] = oscserver.GetPath();
         doc[OscServerParamsConst::kPathInfo.name] = oscserver.GetPathInfo();
         doc[OscServerParamsConst::kPathBlackout.name] = oscserver.GetPathBlackOut();
@@ -45,9 +46,9 @@ uint32_t GetOscServer(char* buffer, uint32_t length) {
     });
 }
 
-void SetOscServer(const char* buffer, uint32_t buffer_size) {
+void SetOscServer(const char* buffer, uint32_t size) {
     ::json::OscServerParams oscserver_params;
-    oscserver_params.Store(buffer, buffer_size);
+    oscserver_params.Store(std::string_view{buffer, size});
     oscserver_params.Set();
 }
 } // namespace json::config

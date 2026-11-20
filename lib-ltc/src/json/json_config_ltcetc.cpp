@@ -32,27 +32,24 @@
 #include "json/ltcetcparamsconst.h"
 #include "json/ltcetcparams.h"
 
-namespace json::config
-{
-uint32_t GetLtcEtc(char* buffer, uint32_t length)
-{
-	auto* etc = LtcEtc::Get();
-	assert(etc != nullptr);
-	
-	return json::helpers::Serialize(buffer, length, [&](JsonDoc& doc) {
-		char ip[net::kIpBufferSize];
-		doc[LtcEtcParamsConst::kDestinationIp.name] = net::FormatIp(etc->GetDestinationIp(), ip);
-		doc[LtcEtcParamsConst::kDestinationPort.name] = etc->GetDestinationPort();
-    	doc[LtcEtcParamsConst::kSourceMulticastIp.name] = net::FormatIp(etc->GetSourceMulticastIp(), ip);
-    	doc[LtcEtcParamsConst::kSourcePort.name] = etc->GetSourcePort();
-    	doc[LtcEtcParamsConst::kUdpTerminator.name] = ltcetc::GetUdpTerminator(etc->GetUdpTerminator());
+namespace json::config {
+uint32_t GetLtcEtc(char* buffer, uint32_t length) {
+    auto* etc = LtcEtc::Get();
+    assert(etc != nullptr);
+
+    return json::helpers::Serialize(buffer, length, [&](JsonDoc& doc) {
+        char ip[net::kIpBufferSize];
+        doc[LtcEtcParamsConst::kDestinationIp.name] = net::FormatIp(etc->GetDestinationIp(), ip);
+        doc[LtcEtcParamsConst::kDestinationPort.name] = static_cast<uint32_t>(etc->GetDestinationPort());
+        doc[LtcEtcParamsConst::kSourceMulticastIp.name] = net::FormatIp(etc->GetSourceMulticastIp(), ip);
+        doc[LtcEtcParamsConst::kSourcePort.name] = static_cast<uint32_t>(etc->GetSourcePort());
+        doc[LtcEtcParamsConst::kUdpTerminator.name] = ltcetc::GetUdpTerminator(etc->GetUdpTerminator());
     });
 }
 
-void SetLtcEtc(const char* buffer, uint32_t buffer_size)
-{
+void SetLtcEtc(const char* buffer, uint32_t size) {
     ::json::LtcEtcParams ltcetc_params;
-    ltcetc_params.Store(buffer, buffer_size);
+    ltcetc_params.Store(std::string_view{buffer, size});
     ltcetc_params.Set();
 }
 } // namespace json::config

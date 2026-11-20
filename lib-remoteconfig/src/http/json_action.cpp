@@ -1,7 +1,7 @@
 /**
  * @file json_action.cpp
  */
-/* Copyright (C) 2025 by Arjan van Vught mailto:info@gd32-dmx.org
+/* Copyright (C) 2025-2026 by Arjan van Vught mailto:info@gd32-dmx.org
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -22,7 +22,7 @@
  * THE SOFTWARE.
  */
 
-#include <cstdint>
+#include <string_view>
 
 #include "display.h"
 #include "board_statusled.h"
@@ -30,36 +30,46 @@
 #include "json/json_key.h"
 #include "json/json_parser.h"
 
-static void SetDisplay(const char* val, uint32_t len) {
-    if (len != 1) return;
+namespace {
+void SetDisplay(std::string_view value) {
+    if (value.empty()) {
+        return;
+    }
 
-    Display::Get()->SetSleep(val[0] == '0');
+    Display::Get()->SetSleep(value.front() == 't');
 }
 
-static void SetIdentify(const char* val, uint32_t len) {
-    if (len != 1) return;
+void SetIdentify(std::string_view value) {
+    if (value.empty()) {
+        return;
+    }
 
-    if (val[0] != '0') {
-        board::statusled::SetMode(board::statusled::Mode::kFast);
-    } else {
-        board::statusled::SetMode(board::statusled::Mode::kNormal);
+    board::statusled::SetMode(value.front() == 't' ? board::statusled::Mode::kFast : board::statusled::Mode::kNormal);
+}
+
+void SetReboot(std::string_view value) {
+    if (value.empty()) {
+        return;
+    }
+
+    if (value.front() == 't') {
+        board::Reboot();
     }
 }
 
-// TODO (a) Subject for deletion
-static void SetReboot(const char* val, uint32_t len) {
-    if (len != 1) return;
-    if (val[0] != '0') board::Reboot();
-}
+constexpr auto kDisplay = json::MakeKey("display");
+constexpr auto kIdentify = json::MakeKey("identify");
+constexpr auto kReboot = json::MakeKey("reboot");
 
-static constexpr auto kDisplay = json::MakeSimpleKey("display");
-static constexpr auto kIdentify = json::MakeSimpleKey("identify");
-static constexpr auto kReboot = json::MakeSimpleKey("reboot");
-
-static constexpr json::Key kActionKeys[] = {json::MakeKey(SetDisplay, kDisplay), json::MakeKey(SetIdentify, kIdentify), json::MakeKey(SetReboot, kReboot)};
+constexpr json::Key kActionKeys[] = {
+    json::MakeKey(SetDisplay, kDisplay),
+    json::MakeKey(SetIdentify, kIdentify),
+    json::MakeKey(SetReboot, kReboot),
+};
+} // namespace
 
 namespace json::action {
-void Set(const char* buffer, uint32_t buffer_size) {
-    ParseJsonWithTable(buffer, buffer_size, kActionKeys);
+void Set(const char* buffer, uint32_t size) {
+    ParseJsonWithTable(std::string_view{buffer, size}, kActionKeys);
 }
 } // namespace json::action

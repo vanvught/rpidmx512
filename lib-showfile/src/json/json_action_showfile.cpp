@@ -1,7 +1,7 @@
 /**
  * @file json_action_showfile.cpp
  */
-/* Copyright (C) 2025 by Arjan van Vught mailto:info@gd32-dmx.org
+/* Copyright (C) 2025-2026 by Arjan van Vught mailto:info@gd32-dmx.org
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -23,60 +23,67 @@
  */
 
 #include <cstdint>
+#include <string_view>
 
 #include "json/json_key.h"
 #include "json/json_parser.h"
-#include "json/json_parsehelper.h"
+#include "common/utils/utils_string.h"
 #include "showfile.h"
 
-static void SetPlayer(const char* val, uint32_t len) {
-    if (memcmp(val, "play", len) == 0) {
+namespace {
+void SetPlayer(std::string_view value) {
+    if (value == "play") {
         ShowFile::Instance().Play();
         return;
     }
 
-    if (memcmp(val, "stop", len) == 0) {
+    if (value == "stop") {
         ShowFile::Instance().Stop();
         return;
     }
 
-    if (memcmp(val, "resume", len) == 0) {
+    if (value == "resume") {
         ShowFile::Instance().Resume();
         return;
     }
 
-#if !defined(CONFIG_SHOWFILE_DISABLE_RECORD)
-    if (memcmp(val, "record", len) == 0) {
+#ifndef CONFIG_SHOWFILE_DISABLE_RECORD
+    if (value == "record") {
         ShowFile::Instance().Record();
         return;
     }
 #endif
 }
 
-static void SetLoop(const char* val, uint32_t len) {
-    if (len != 1) return;
+void SetLoop(std::string_view value) {
+    if (value.empty()) {
+        return;
+    }
 
-    ShowFile::Instance().DoLoop(val[0] != '0');
+    ShowFile::Instance().DoLoop(value.front() == 't');
 }
 
-static void SetShow(const char* val, uint32_t len) {
-    if (len > 2) return;
+void SetShow(std::string_view value) {
+    if (value.size() > 2) {
+        return;
+    }
 
-    ShowFile::Instance().SetPlayerShowFileCurrent(json::Atoi(val, len));
+    ShowFile::Instance().SetPlayerShowFileCurrent(common::Atoi(value));
 }
 
-static constexpr auto kPlayer = json::MakeSimpleKey("player");
-static constexpr auto kLoop = json::MakeSimpleKey("loop");
-static constexpr auto kShow = json::MakeSimpleKey("show");
+constexpr auto kPlayer = json::MakeKey("player");
+constexpr auto kLoop = json::MakeKey("loop");
+constexpr auto kShow = json::MakeKey("show");
 
-static constexpr json::Key kActionKeys[] = {
-	json::MakeKey(SetPlayer, kPlayer), 
-	json::MakeKey(SetLoop, kLoop), 
-	json::MakeKey(SetShow, kShow)
+constexpr json::Key kActionKeys[] = {
+    json::MakeKey(SetPlayer, kPlayer), //
+    json::MakeKey(SetLoop, kLoop),     //
+    json::MakeKey(SetShow, kShow),     //
 };
+} // namespace
 
 namespace json::action {
-void SetShowFile(const char* buffer, uint32_t buffer_size) {
-    ParseJsonWithTable(buffer, buffer_size, kActionKeys);
+void SetShowFile(const char* buffer, uint32_t size) {
+    ParseJsonWithTable(std::string_view{buffer, size}, kActionKeys);
 }
 } // namespace json::action

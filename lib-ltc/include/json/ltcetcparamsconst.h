@@ -2,7 +2,7 @@
  * @file ltcetcparamsconst.h
  *
  */
-/* Copyright (C) 2025 by Arjan van Vught mailto:info@gd32-dmx.org
+/* Copyright (C) 2025-2026 by Arjan van Vught mailto:info@gd32-dmx.org
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -32,11 +32,11 @@ namespace json {
 struct LtcEtcParamsConst {
     static constexpr char kFileName[] = "ltcetc.json";
 
-    static constexpr auto kDestinationIp = json::MakeSimpleKey("destination_ip");
-    static constexpr auto kDestinationPort = json::MakeSimpleKey("destination_port");
-    static constexpr auto kSourceMulticastIp = json::MakeSimpleKey("source_multicast_ip");
-    static constexpr auto kSourcePort = json::MakeSimpleKey("source_port");
-    static constexpr auto kUdpTerminator = json::MakeSimpleKey("udp_terminator");
+    static constexpr auto kDestinationIp = json::MakeKey("destination_ip");
+    static constexpr auto kDestinationPort = json::MakeKey("destination_port");
+    static constexpr auto kSourceMulticastIp = json::MakeKey("source_multicast_ip");
+    static constexpr auto kSourcePort = json::MakeKey("source_port");
+    static constexpr auto kUdpTerminator = json::MakeKey("udp_terminator");
 };
 } // namespace json
 

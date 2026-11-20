@@ -32,33 +32,30 @@
 #include "common/utils/utils_hex.h"
 #include "dmxserial.h"
 
-namespace json::config
-{
-uint32_t GetDmxSerial(char* buffer, uint32_t length)
-{    
+namespace json::config {
+uint32_t GetDmxSerial(char* buffer, uint32_t length) {
     auto& dmxserial = *DmxSerial::Get();
 
-	return json::helpers::Serialize(buffer, length, [&](JsonDoc& doc) { 
-	    doc[json::DmxSerialParamsConst::kType.name] = serial::GetType(dmxserial.GetType());
-	    // UART
-	    doc[json::DmxSerialParamsConst::kUartBaud.name] = dmxserial.GetUartBaud();
-	    doc[json::DmxSerialParamsConst::kUartBits.name] = dmxserial.GetUartBits();
-	 	doc[json::DmxSerialParamsConst::kUartParity.name] = serial::uart::GetParity(dmxserial.GetUartParity());
-	    doc[json::DmxSerialParamsConst::kUartStopbits.name] = dmxserial.GetUartStopBits();
-	 	// SPI
-	 	doc[json::DmxSerialParamsConst::kSpiSpeedHz.name] = dmxserial.GetSpiSpeedHz();
-	 	doc[json::DmxSerialParamsConst::kSpiMode.name] = dmxserial.GetSpiMode();
-	 	// I2C   
-	    char address[3];
-	    doc[json::DmxSerialParamsConst::kI2CAddress.name] = common::hex::ToStringLower<2>(address, dmxserial.GetI2cAddress());
-	    doc[json::DmxSerialParamsConst::kI2CSpeedMode.name] = serial::i2c::GetSpeedMode(dmxserial.GetI2cSpeed());
+    return json::helpers::Serialize(buffer, length, [&](JsonDoc& doc) {
+        doc[json::DmxSerialParamsConst::kType.name] = serial::GetType(dmxserial.GetType());
+        // UART
+        doc[json::DmxSerialParamsConst::kUartBaud.name] = dmxserial.GetUartBaud();
+        doc[json::DmxSerialParamsConst::kUartBits.name] = dmxserial.GetUartBits();
+        doc[json::DmxSerialParamsConst::kUartParity.name] = serial::uart::GetParity(dmxserial.GetUartParity());
+        doc[json::DmxSerialParamsConst::kUartStopbits.name] = dmxserial.GetUartStopBits();
+        // SPI
+        doc[json::DmxSerialParamsConst::kSpiSpeedHz.name] = dmxserial.GetSpiSpeedHz();
+        doc[json::DmxSerialParamsConst::kSpiMode.name] = static_cast<uint32_t>(dmxserial.GetSpiMode());
+        // I2C
+        char address[3];
+        doc[json::DmxSerialParamsConst::kI2CAddress.name] = common::hex::ToStringLower<2>(address, dmxserial.GetI2cAddress());
+        doc[json::DmxSerialParamsConst::kI2CSpeedMode.name] = serial::i2c::GetSpeedMode(dmxserial.GetI2cSpeed());
     });
 }
 
-void SetDmxSerial(const char* buffer, uint32_t buffer_size)
-{
+void SetDmxSerial(const char* buffer, uint32_t size) {
     ::json::DmxSerialParams dmxserial_params;
-    dmxserial_params.Store(buffer, buffer_size);
+    dmxserial_params.Store(std::string_view{buffer, size});
     dmxserial_params.Set();
 }
 } // namespace json::config

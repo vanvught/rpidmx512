@@ -34,10 +34,8 @@
 #include "json/json_params_base.h"
 #include "l6470.h"
 
-namespace json
-{
-class L6470Params : public JsonParamsBase<L6470Params>
-{
+namespace json {
+class L6470Params : public JsonParamsBase<L6470Params> {
    public:
     explicit L6470Params(uint32_t motor_index);
 
@@ -47,41 +45,39 @@ class L6470Params : public JsonParamsBase<L6470Params>
     L6470Params(L6470Params&&) = delete;
     L6470Params& operator=(L6470Params&&) = delete;
 
-    void Load()
-    {
-        if (motor_index_ < common::store::l6470dmx::kMaxMotors)
-        {
+    void Load() {
+        if (motor_index_ < common::store::l6470dmx::kMaxMotors) {
             JsonParamsBase::Load(file_name_);
         }
     }
-    void Store(const char* buffer, uint32_t buffer_size);
+    void Store(std::string_view buffer);
     void Set(L6470*);
-    
+
    protected:
     void Dump();
 
    private:
-    static void SetMinSpeed(const char* val, uint32_t len);
-    static void SetMaxSpeed(const char* val, uint32_t len);
-    static void SetAcc(const char* val, uint32_t len);
-    static void SetDec(const char* val, uint32_t len);
-    static void SetKvalHold(const char* val, uint32_t len);
-    static void SetKvalRun(const char* val, uint32_t len);
-    static void SetKvalAcc(const char* val, uint32_t len);
-    static void SetKvalDec(const char* val, uint32_t len);
-    static void SetMicroSteps(const char* val, uint32_t len);
+    static void SetMinSpeed(std::string_view value);
+    static void SetMaxSpeed(std::string_view value);
+    static void SetAcc(std::string_view value);
+    static void SetDec(std::string_view value);
+    static void SetKvalHold(std::string_view value);
+    static void SetKvalRun(std::string_view value);
+    static void SetKvalAcc(std::string_view value);
+    static void SetKvalDec(std::string_view value);
+    static void SetMicroSteps(std::string_view value);
 
     static constexpr Key kL6470Keys[] = {
-		MakeKey(SetMinSpeed, L6470ParamsConst::kMinSpeed), 
-		MakeKey(SetMaxSpeed, L6470ParamsConst::kMaxSpeed),                                        
-		MakeKey(SetAcc, L6470ParamsConst::kAcc),
-		MakeKey(SetDec, L6470ParamsConst::kDec),
-		MakeKey(SetKvalHold, L6470ParamsConst::kKvalHold),
-		MakeKey(SetKvalRun, L6470ParamsConst::kKvalRun),
-		MakeKey(SetKvalAcc, L6470ParamsConst::kKvalAcc),
-		MakeKey(SetKvalDec, L6470ParamsConst::kKvalDec),
-		MakeKey(SetMicroSteps, L6470ParamsConst::kMicroSteps)
-	};
+        MakeKey(SetMinSpeed, L6470ParamsConst::kMinSpeed),     //
+        MakeKey(SetMaxSpeed, L6470ParamsConst::kMaxSpeed),     //
+        MakeKey(SetAcc, L6470ParamsConst::kAcc),               //
+        MakeKey(SetDec, L6470ParamsConst::kDec),               //
+        MakeKey(SetKvalHold, L6470ParamsConst::kKvalHold),     //
+        MakeKey(SetKvalRun, L6470ParamsConst::kKvalRun),       //
+        MakeKey(SetKvalAcc, L6470ParamsConst::kKvalAcc),       //
+        MakeKey(SetKvalDec, L6470ParamsConst::kKvalDec),       //
+        MakeKey(SetMicroSteps, L6470ParamsConst::kMicroSteps), //
+    };
 
     uint32_t motor_index_{common::store::l6470dmx::kMaxMotors};
     char file_name_[16];
@@ -92,4 +88,4 @@ class L6470Params : public JsonParamsBase<L6470Params>
 };
 } // namespace json
 
-#endif  // JSON_L6470PARAMS_H_
+#endif // JSON_L6470PARAMS_H_

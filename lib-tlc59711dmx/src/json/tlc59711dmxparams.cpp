@@ -2,7 +2,7 @@
  * @file tlc59711dmxparams.cpp
  *
  */
-/* Copyright (C) 2025 by Arjan van Vught mailto:info@gd32-dmx.org
+/* Copyright (C) 2025-2026 by Arjan van Vught mailto:info@gd32-dmx.org
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -40,30 +40,32 @@ Tlc59711DmxParams::Tlc59711DmxParams() {
     ConfigStore::Instance().Copy(&store_dmxled, &ConfigurationStore::dmx_led);
 }
 
-void Tlc59711DmxParams::SetType(const char* val, uint32_t len) {
-    if (len >= tlc59711::kTypesMaxNameLength) return;
+void Tlc59711DmxParams::SetType(std::string_view value) {
+    if (value.size() >= tlc59711::kTypesMaxNameLength) {
+        return;
+    }
 
     char type[tlc59711::kTypesMaxNameLength];
-    memcpy(type, val, len);
-    type[len] = '\0';
+    memcpy(type, value.data(), value.size());
+    type[value.size()] = '\0';
 
     store_dmxled.type = std::to_underlying(tlc59711::GetType(type));
 }
 
-void Tlc59711DmxParams::SetCount(const char* val, uint32_t len) {
-    store_dmxled.count = ParseValue<uint16_t>(val, len);
+void Tlc59711DmxParams::SetCount(std::string_view value) {
+    store_dmxled.count = ParseValue<uint16_t>(value);
 }
 
-void Tlc59711DmxParams::SetSpiSpeedHz(const char* val, uint32_t len) {
-    store_dmxled.spi_speed_hz = ParseValue<uint32_t>(val, len);
+void Tlc59711DmxParams::SetSpiSpeedHz(std::string_view value) {
+    store_dmxled.spi_speed_hz = ParseValue<uint32_t>(value);
 }
 
-void Tlc59711DmxParams::SetDmxStartAddress(const char* val, uint32_t len) {
-    store_dmxled.dmx_start_address = ParseValue<uint16_t>(val, len);
+void Tlc59711DmxParams::SetDmxStartAddress(std::string_view value) {
+    store_dmxled.dmx_start_address = ParseValue<uint16_t>(value);
 }
 
-void Tlc59711DmxParams::Store(const char* buffer, uint32_t buffer_size) {
-    ParseJsonWithTable(buffer, buffer_size, kPixelDmxKeys);
+void Tlc59711DmxParams::Store(std::string_view buffer) {
+    ParseJsonWithTable(buffer,kPixelDmxKeys);
     ConfigStore::Instance().Store(&store_dmxled, &ConfigurationStore::dmx_led);
 }
 

@@ -31,16 +31,11 @@
 
 #include "http/info_utils.h"
 
-namespace json
-{
-
-struct Info
-{
-    constexpr Info(uint32_t (*get_in)(char*, uint32_t), void (*set_in)(const char*, uint32_t), void (*del_in)(const char*, uint32_t), const char* name_in,
-                   uint8_t length_in, uint32_t hash_in, const char* config_in, const char* status_in) noexcept
-        : get(get_in), set(set_in), del(del_in), name(name_in), length(length_in), hash(hash_in), config_label(config_in), status_label(status_in)
-    {
-    }
+namespace json {
+struct Info {
+    constexpr Info(uint32_t (*get_in)(char*, uint32_t), void (*set_in)(const char*, uint32_t), void (*del_in)(const char*, uint32_t), const char* name_in, uint8_t length_in, uint32_t hash_in, const char* config_in,
+                   const char* status_in) noexcept
+        : get(get_in), set(set_in), del(del_in), name(name_in), length(length_in), hash(hash_in), config_label(config_in), status_label(status_in) {}
 
     uint32_t (*get)(char*, uint32_t);
     void (*set)(const char*, uint32_t);
@@ -49,24 +44,18 @@ struct Info
     uint8_t length;
     uint32_t hash;
     const char* config_label;
-	const char* status_label;
+    const char* status_label;
 };
 
-template <size_t N>
-constexpr Info MakeJsonFileInfo(uint32_t (*get)(char*, uint32_t), void (*set)(const char*, uint32_t), void (*del)(const char*, uint32_t), const char (&str)[N],
-                                uint32_t hash, const char* config_label, const char* status_label)
-{
-    return Info{get, set, del, str, static_cast<uint8_t>(N - 1), hash, config_label, status_label};
+template <size_t kN>
+constexpr Info MakeJsonFileInfo(uint32_t (*get)(char*, uint32_t), void (*set)(const char*, uint32_t), void (*del)(const char*, uint32_t), const char (&str)[kN], uint32_t hash, const char* config_label, const char* status_label) {
+    return Info{get, set, del, str, static_cast<uint8_t>(kN - 1), hash, config_label, status_label};
 }
 
-constexpr bool HasUniqueHashes(const Info* entries, size_t count)
-{
-    for (size_t i = 0; i < count; ++i)
-    {
-        for (size_t j = i + 1; j < count; ++j)
-        {
-            if (entries[i].hash == entries[j].hash)
-            {
+constexpr bool HasUniqueHashes(const Info* entries, size_t count) {
+    for (size_t i = 0; i < count; ++i) {
+        for (size_t j = i + 1; j < count; ++j) {
+            if (entries[i].hash == entries[j].hash) {
                 return false;
             }
         }
@@ -77,13 +66,11 @@ constexpr bool HasUniqueHashes(const Info* entries, size_t count)
 extern const Info kFileInfos[];
 extern const size_t kFileInfosSize;
 
-inline int32_t GetFileIndex(const char* name)
-{
+inline int32_t GetFileIndex(const char* name) {
     return GetFileIndexGeneric(kFileInfos, kFileInfosSize, name);
 }
 
-inline void CheckHashCollisions()
-{
+inline void CheckHashCollisions() {
     CheckHashCollisionsGeneric(kFileInfos, kFileInfosSize);
 }
 } // namespace json

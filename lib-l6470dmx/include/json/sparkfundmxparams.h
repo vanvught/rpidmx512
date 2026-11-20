@@ -33,10 +33,8 @@
 #include "json/json_params_base.h"
 #include "sparkfundmx.h"
 
-namespace json
-{
-class SparkFunDmxParams : public JsonParamsBase<SparkFunDmxParams>
-{
+namespace json {
+class SparkFunDmxParams : public JsonParamsBase<SparkFunDmxParams> {
    public:
     SparkFunDmxParams();
     explicit SparkFunDmxParams(uint32_t motor_index);
@@ -47,34 +45,30 @@ class SparkFunDmxParams : public JsonParamsBase<SparkFunDmxParams>
     SparkFunDmxParams(SparkFunDmxParams&&) = delete;
     SparkFunDmxParams& operator=(SparkFunDmxParams&&) = delete;
 
-    void Load()
-    {
-        if (motor_index_ < common::store::l6470dmx::kMaxMotors)
-        {
+    void Load() {
+        if (motor_index_ < common::store::l6470dmx::kMaxMotors) {
             JsonParamsBase::Load(file_name_);
-        }
-        else
-        {
+        } else {
             JsonParamsBase::Load(SparkFunDmxParamsConst::kFileName);
         }
     }
-    void Store(const char* buffer, uint32_t buffer_size);
+    void Store(std::string_view buffer);
     void Set(SparkFunDmx* sparkfundmx);
 
    protected:
     void Dump();
 
    private:
-    static void SetPosition(const char* val, uint32_t len);
-    static void SetSpiCs(const char* val, uint32_t len);
-    static void SetResetPin(const char* val, uint32_t len);
-    static void SetBusyPin(const char* val, uint32_t len);
+    static void SetPosition(std::string_view value);
+    static void SetSpiCs(std::string_view value);
+    static void SetResetPin(std::string_view value);
+    static void SetBusyPin(std::string_view value);
 
     static constexpr Key kSparkFunKeys[] = {
         MakeKey(SetPosition, SparkFunDmxParamsConst::kPosition), //
         MakeKey(SetSpiCs, SparkFunDmxParamsConst::kSpiCs),       //
         MakeKey(SetResetPin, SparkFunDmxParamsConst::kResetPin), //
-        MakeKey(SetBusyPin, SparkFunDmxParamsConst::kBusyPin)    //
+        MakeKey(SetBusyPin, SparkFunDmxParamsConst::kBusyPin),   //
     };
 
     uint32_t motor_index_{common::store::l6470dmx::kMaxMotors};
@@ -86,4 +80,4 @@ class SparkFunDmxParams : public JsonParamsBase<SparkFunDmxParams>
 };
 } // namespace json
 
-#endif  // JSON_SPARKFUNDMXPARAMS_H_
+#endif // JSON_SPARKFUNDMXPARAMS_H_

@@ -27,79 +27,76 @@
 #define JSON_DISPLAYUDFPARAMSCONST_H_
 
 #include "json/json_key.h"
-#include "common/utils/utils_hash.h"
-#if defined(DMXNODE_PORTS) && (DMXNODE_PORTS > 0)
-#include "json/dmxnodeparamsconst.h"
-#endif
-#if defined(NODE_ARTNET) || defined(NODE_ARTNET_MULTI)
+#include "dmxnode_outputtype.h" // IWYU pragma: keep
+#include "dmxnode_nodetype.h"
+#ifdef DMXNODE_TYPE_ARTNET
 #include "json/artnetparamsconst.h"
 #endif
-#include "dmxnode_outputtype.h"
-#if defined(DMXNODE_OUTPUT_DMX)
-#include "dmx.h"
+#if defined(DMXNODE_PORTS) && (DMXNODE_PORTS > 0)
+#include "json/dmxnodeparamsconst.h"
 #endif
 
 namespace json {
 struct DisplayUdfParamsConst {
     static constexpr char kFileName[] = "display.json";
 
-    static constexpr auto kIntensity = json::MakeSimpleKey("intensity");
-    static constexpr auto kSleepTimeout = json::MakeSimpleKey("sleep_timeout");
-    static constexpr auto kFlipVertically = json::MakeSimpleKey("flip_vertically");
-    static constexpr json::PortKey kTitle{"title", 5, Fnv1a32("title", 5)};
-    static constexpr json::PortKey kBoardName{"board_name", 10, Fnv1a32("board_name", 10)};
-    static constexpr json::PortKey kVersion{"version", 7, Fnv1a32("version", 7)};
-    static constexpr json::PortKey kActivePorts{"active_ports", 12, Fnv1a32("active_ports", 12)};
-    static constexpr json::PortKey kHostname{"hostname", 8, Fnv1a32("hostname", 8)};
-    static constexpr json::PortKey kIpAddress{"ip_address", 10, Fnv1a32("ip_address", 10)};
-    static constexpr json::PortKey kNetMask{"net_mask", 8, Fnv1a32("net_mask", 8)};
-    static constexpr json::PortKey kDefaultGateway{"default_gateway", 15, Fnv1a32("default_gateway", 15)};
-    static constexpr json::PortKey kDmxStartAddress{"dmx_start_address", 17, Fnv1a32("dmx_start_address", 17)};
+    static constexpr auto kIntensity = json::MakeKey("intensity");
+    static constexpr auto kSleepTimeout = json::MakeKey("sleep_timeout");
+    static constexpr auto kFlipVertically = json::MakeKey("flip_vertically");
+    static constexpr auto kTitle = json::MakeKey("title");
+    static constexpr auto kBoardName = json::MakeKey("board_name");
+    static constexpr auto kVersion = json::MakeKey("version");
+    static constexpr auto kActivePorts = json::MakeKey("active_ports");
+    static constexpr auto kHostname = json::MakeKey("hostname");
+    static constexpr auto kIpAddress = json::MakeKey("ip_address");
+    static constexpr auto kNetMask = json::MakeKey("net_mask");
+    static constexpr auto kDefaultGateway = json::MakeKey("default_gateway");
+    static constexpr auto kDmxStartAddress = json::MakeKey("dmx_start_address");
 
-    static constexpr json::PortKey kLabels[] = {kTitle,
-                                                kBoardName,
-                                                kVersion,
-                                                kHostname,
-                                                kIpAddress,
-                                                kNetMask,
-                                                kDefaultGateway,
-                                                kActivePorts,
-                                                kDmxStartAddress,
-#if defined(DMX_MAX_PORTS)
+    static constexpr json::KeyDefinition kLabels[] = {kTitle,
+                                                      kBoardName,
+                                                      kVersion,
+                                                      kHostname,
+                                                      kIpAddress,
+                                                      kNetMask,
+                                                      kDefaultGateway,
+                                                      kActivePorts,
+                                                      kDmxStartAddress,
+#ifdef DMX_MAX_PORTS
 #if (DMX_MAX_PORTS == 1)
-                                                DmxNodeParamsConst::kUniversePortA,
-#if defined(NODE_ARTNET) || defined(NODE_ARTNET_MULTI)
-                                                ArtNetParamsConst::kDestinationIpPortA
+                                                      DmxNodeParamsConst::kUniversePortA,
+#ifdef DMXNODE_TYPE_ARTNET
+                                                      ArtNetParamsConst::kDestinationIpPortA
 #endif
 #endif
 #if (DMX_MAX_PORTS == 2)
-                                                DmxNodeParamsConst::kUniversePortA,
-                                                DmxNodeParamsConst::kUniversePortB,
-#if defined(NODE_ARTNET) || defined(NODE_ARTNET_MULTI)
-                                                ArtNetParamsConst::kDestinationIpPortA,
-                                                ArtNetParamsConst::kDestinationIpPortB
+                                                      DmxNodeParamsConst::kUniversePortA,
+                                                      DmxNodeParamsConst::kUniversePortB,
+#ifdef DMXNODE_TYPE_ARTNET
+                                                      ArtNetParamsConst::kDestinationIpPortA,
+                                                      ArtNetParamsConst::kDestinationIpPortB
 #endif
 #endif
 #if (DMX_MAX_PORTS == 3)
-                                                DmxNodeParamsConst::kUniversePortA,
-                                                DmxNodeParamsConst::kUniversePortB,
-                                                DmxNodeParamsConst::kUniversePortC,
-#if defined(NODE_ARTNET) || defined(NODE_ARTNET_MULTI)
-                                                ArtNetParamsConst::kDestinationIpPortA,
-                                                ArtNetParamsConst::kDestinationIpPortB,
-                                                ArtNetParamsConst::kDestinationIpPortC
+                                                      DmxNodeParamsConst::kUniversePortA,
+                                                      DmxNodeParamsConst::kUniversePortB,
+                                                      DmxNodeParamsConst::kUniversePortC,
+#ifdef DMXNODE_TYPE_ARTNET
+                                                      ArtNetParamsConst::kDestinationIpPortA,
+                                                      ArtNetParamsConst::kDestinationIpPortB,
+                                                      ArtNetParamsConst::kDestinationIpPortC
 #endif
 #endif
 #if (DMX_MAX_PORTS == 4)
-                                                DmxNodeParamsConst::kUniversePortA,
-                                                DmxNodeParamsConst::kUniversePortB,
-                                                DmxNodeParamsConst::kUniversePortC,
-                                                DmxNodeParamsConst::kUniversePortD,
-#if defined(NODE_ARTNET) || defined(NODE_ARTNET_MULTI)
-                                                ArtNetParamsConst::kDestinationIpPortA,
-                                                ArtNetParamsConst::kDestinationIpPortB,
-                                                ArtNetParamsConst::kDestinationIpPortC,
-                                                ArtNetParamsConst::kDestinationIpPortD
+                                                      DmxNodeParamsConst::kUniversePortA,
+                                                      DmxNodeParamsConst::kUniversePortB,
+                                                      DmxNodeParamsConst::kUniversePortC,
+                                                      DmxNodeParamsConst::kUniversePortD,
+#ifdef DMXNODE_TYPE_ARTNET
+                                                      ArtNetParamsConst::kDestinationIpPortA,
+                                                      ArtNetParamsConst::kDestinationIpPortB,
+                                                      ArtNetParamsConst::kDestinationIpPortC,
+                                                      ArtNetParamsConst::kDestinationIpPortD
 #endif
 #endif
 #endif

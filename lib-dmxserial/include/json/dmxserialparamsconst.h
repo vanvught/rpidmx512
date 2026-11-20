@@ -32,18 +32,18 @@ namespace json {
 struct DmxSerialParamsConst {
     static constexpr char kFileName[] = "dmxserial.json";
 
-    static constexpr auto kType = json::MakeSimpleKey("type");
+    static constexpr auto kType = json::MakeKey("type");
     // UART
-    static constexpr auto kUartBaud = json::MakeSimpleKey("uart_baud");
-    static constexpr auto kUartBits = json::MakeSimpleKey("uart_bits");
-    static constexpr auto kUartParity = json::MakeSimpleKey("uart_parity");
-    static constexpr auto kUartStopbits = json::MakeSimpleKey("uart_stopbits");
+    static constexpr auto kUartBaud = json::MakeKey("uart_baud");
+    static constexpr auto kUartBits = json::MakeKey("uart_bits");
+    static constexpr auto kUartParity = json::MakeKey("uart_parity");
+    static constexpr auto kUartStopbits = json::MakeKey("uart_stopbits");
     // SPI
-    static constexpr auto kSpiSpeedHz = json::MakeSimpleKey("spi_speed_hz");
-    static constexpr auto kSpiMode = json::MakeSimpleKey("spi_mode");
+    static constexpr auto kSpiSpeedHz = json::MakeKey("spi_speed_hz");
+    static constexpr auto kSpiMode = json::MakeKey("spi_mode");
     // I2C
-    static constexpr auto kI2CAddress = json::MakeSimpleKey("i2c_address");
-    static constexpr auto kI2CSpeedMode = json::MakeSimpleKey("i2c_speed_mode");
+    static constexpr auto kI2CAddress = json::MakeKey("i2c_address");
+    static constexpr auto kI2CSpeedMode = json::MakeKey("i2c_speed_mode");
 };
 } // namespace json
 

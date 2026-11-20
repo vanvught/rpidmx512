@@ -24,8 +24,8 @@
  */
 
 #include <cstdint>
-#include <cstring>
 #include <algorithm>
+#include <string_view>
 
 #include "rdmdevice.h"
 #include "json/rdmdeviceparams.h"
@@ -40,18 +40,19 @@ RdmDeviceParams::RdmDeviceParams() {
     ConfigStore::Instance().Copy(&store_rdmdevice, &ConfigurationStore::rdm_device);
 }
 
-void RdmDeviceParams::SetLabel(const char* val, uint32_t len) {
-    memcpy(store_rdmdevice.device_root_label, val, std::max(len, static_cast<uint32_t>(rdm::device::kLabelMaxLength)));
-    store_rdmdevice.device_root_label_length = static_cast<uint8_t>(len);
+void RdmDeviceParams::SetLabel(std::string_view value) {
+    const auto kLength = std::max(value.size(), static_cast<size_t>(rdm::device::kLabelMaxLength));
+    memcpy(store_rdmdevice.device_root_label, value.data(), kLength);
+    store_rdmdevice.device_root_label_length = static_cast<uint8_t>(kLength);
 }
 
-void RdmDeviceParams::Store(const char* buffer, uint32_t buffer_size) {
-    ParseJsonWithTable(buffer, buffer_size, kRdmDeviceKeys);
+void RdmDeviceParams::Store(std::string_view buffer) {
+    ParseJsonWithTable(buffer,kRdmDeviceKeys);
     ConfigStore::Instance().Store(&store_rdmdevice, &ConfigurationStore::rdm_device);
 
 #ifdef DEBUG_RDM_DEVICE_PARAMS
     Dump();
-#endif
+#endif // DEBUG_RDM_DEVICE_PARAMS
 }
 
 void RdmDeviceParams::Set() {
@@ -64,7 +65,7 @@ void RdmDeviceParams::Set() {
 
 #ifdef DEBUG_RDM_DEVICE_PARAMS
     Dump();
-#endif
+#endif // DEBUG_RDM_DEVICE_PARAMS
     RDM_DEVICE_PARAMS_DEBUG_EXIT();
 }
 

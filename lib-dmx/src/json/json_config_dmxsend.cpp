@@ -1,7 +1,7 @@
 /**
  * @file json_config_dmxsend.cpp
  */
-/* Copyright (C) 2025 by Arjan van Vught mailto:info@gd32-dmx.org
+/* Copyright (C) 2025-2026 by Arjan van Vught mailto:info@gd32-dmx.org
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -23,6 +23,7 @@
  */
 
 #include <cstdint>
+#include <string_view>
 
 #include "json/dmxsendparams.h"
 #include "json/dmxsendparamsconst.h"
@@ -38,13 +39,13 @@ uint32_t GetDmxSend(char* buffer, uint32_t length) {
         doc[DmxSendParamsConst::kBreakTime.name] = dmx.TransmitBreakTime();
         doc[DmxSendParamsConst::kMabTime.name] = dmx.TransmitMabTime();
         doc[DmxSendParamsConst::kRefreshRate.name] = 1000000U / kPeriod;
-        doc[DmxSendParamsConst::kSlotsCount.name] = dmx.TransmitSlots();
+        doc[DmxSendParamsConst::kSlotsCount.name] = static_cast<uint32_t>(dmx.TransmitSlots());
     });
 }
 
-void SetDmxSend(const char* buffer, uint32_t buffer_size) {
+void SetDmxSend(const char* buffer, uint32_t size) {
     ::json::DmxSendParams dmx_send_params;
-    dmx_send_params.Store(buffer, buffer_size);
+    dmx_send_params.Store(std::string_view{buffer, size});
     dmx_send_params.Set();
 }
 } // namespace json::config

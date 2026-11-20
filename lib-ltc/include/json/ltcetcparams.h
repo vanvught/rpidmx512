@@ -45,25 +45,25 @@ class LtcEtcParams : public JsonParamsBase<LtcEtcParams>
     LtcEtcParams& operator=(LtcEtcParams&&) = delete;
 
     void Load() { JsonParamsBase::Load(LtcEtcParamsConst::kFileName); }
-    void Store(const char* buffer, uint32_t buffer_size);
+    void Store(std::string_view buffer);
     void Set();
 
    protected:
     void Dump();
 
    private:
-    static void SetDestinationIp(const char* val, uint32_t len);
-    static void SetDestinationPort(const char* val, uint32_t len);
-    static void SetSourceMulticastIp(const char* val, uint32_t len);
-    static void SetSourcePort(const char* val, uint32_t len);
-    static void SetUdpTerminator(const char* val, uint32_t len);
+    static void SetDestinationIp(std::string_view value);
+    static void SetDestinationPort(std::string_view value);
+    static void SetSourceMulticastIp(std::string_view value);
+    static void SetSourcePort(std::string_view value);
+    static void SetUdpTerminator(std::string_view value);
 
     static constexpr json::Key kLtcEtcKeys[] = {
-		MakeKey(SetDestinationIp, LtcEtcParamsConst::kDestinationIp),
-		MakeKey(SetDestinationPort, LtcEtcParamsConst::kDestinationPort),
-		MakeKey(SetSourceMulticastIp, LtcEtcParamsConst::kSourceMulticastIp),
-		MakeKey(SetSourcePort, LtcEtcParamsConst::kDestinationPort),
-		MakeKey(SetUdpTerminator, LtcEtcParamsConst::kUdpTerminator)
+		MakeKey(SetDestinationIp, LtcEtcParamsConst::kDestinationIp),//
+		MakeKey(SetDestinationPort, LtcEtcParamsConst::kDestinationPort),//
+		MakeKey(SetSourceMulticastIp, LtcEtcParamsConst::kSourceMulticastIp),//
+		MakeKey(SetSourcePort, LtcEtcParamsConst::kDestinationPort),//
+		MakeKey(SetUdpTerminator, LtcEtcParamsConst::kUdpTerminator),//
     };
 
     inline static common::store::LtcEtc store_ltcetc;

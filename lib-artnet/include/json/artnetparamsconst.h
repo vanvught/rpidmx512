@@ -25,119 +25,116 @@
 #ifndef JSON_ARTNETPARAMSCONST_H_
 #define JSON_ARTNETPARAMSCONST_H_
 
-#include "common/utils/utils_hash.h"
 #include "json/json_key.h"
 #include "dmxnode_outputtype.h"
-#if defined(DMXNODE_OUTPUT_DMX)
-#include "dmx.h"
-#endif
 
 namespace json {
 struct ArtNetParamsConst {
     static constexpr char kFileName[] = "artnet.json";
-    static constexpr auto kMapUniverse0 = json::MakeSimpleKey("map_universe0");
+    static constexpr auto kMapUniverse0 = json::MakeKey("map_universe0");
 
 #if defined(RDM_CONTROLLER) || defined(RDM_RESPONDER)
-    static constexpr auto kEnableRdm = json::MakeSimpleKey("enable_rdm");
+    static constexpr auto kEnableRdm = json::MakeKey("enable_rdm");
 
-    static constexpr json::PortKey kRdmEnablePortA{"rdm_enable_port_a", 17, Fnv1a32("rdm_enable_port_a", 17)};
+    static constexpr auto kRdmEnablePortA = json::MakeKey("rdm_enable_port_a");
 #if (DMX_MAX_PORTS > 1)
-    static constexpr json::PortKey kRdmEnablePortB{"rdm_enable_port_b", 17, Fnv1a32("rdm_enable_port_b", 17)};
-#endif
+    static constexpr auto kRdmEnablePortB = json::MakeKey("rdm_enable_port_b");
+#endif // (DMX_MAX_PORTS > 1)
 #if (DMX_MAX_PORTS > 2)
-    static constexpr json::PortKey kRdmEnablePortC{"rdm_enable_port_c", 17, Fnv1a32("rdm_enable_port_c", 17)};
-#endif
+    static constexpr auto kRdmEnablePortC = json::MakeKey("rdm_enable_port_c");
+#endif // (DMX_MAX_PORTS > 2)
 #if (DMX_MAX_PORTS == 4)
-    static constexpr json::PortKey kRdmEnablePortD{"rdm_enable_port_d", 17, Fnv1a32("rdm_enable_port_d", 17)};
-#endif
+    static constexpr auto kRdmEnablePortD = json::MakeKey("rdm_enable_port_d");
+#endif // (DMX_MAX_PORTS == 4)
 
-    static constexpr json::PortKey kRdmEnablePort[] = {
+    static constexpr json::KeyDefinition kRdmEnablePort[] = {
         kRdmEnablePortA,
 #if (DMX_MAX_PORTS > 1)
         kRdmEnablePortB,
-#endif
+#endif // (DMX_MAX_PORTS > 1)
 #if (DMX_MAX_PORTS > 2)
         kRdmEnablePortC,
-#endif
+#endif // (DMX_MAX_PORTS > 2)
 #if (DMX_MAX_PORTS == 4)
         kRdmEnablePortD,
-#endif
+#endif // (DMX_MAX_PORTS == 4)
     };
-#endif
+#endif // defined(RDM_CONTROLLER) || defined(RDM_RESPONDER)
 
-#if defined(DMX_MAX_PORTS)
-    static constexpr json::PortKey kDestinationIpPortA{"destination_ip_port_a", 21, Fnv1a32("destination_ip_port_a", 21)};
+#ifdef DMX_MAX_PORTS
+    static constexpr auto kDestinationIpPortA = json::MakeKey("destination_ip_port_a");
 #if (DMX_MAX_PORTS > 1)
-    static constexpr json::PortKey kDestinationIpPortB{"destination_ip_port_b", 21, Fnv1a32("destination_ip_port_b", 21)};
-#endif
+    static constexpr auto kDestinationIpPortB = json::MakeKey("destination_ip_port_b");
+#endif // (DMX_MAX_PORTS > 1)
 #if (DMX_MAX_PORTS > 2)
-    static constexpr json::PortKey kDestinationIpPortC{"destination_ip_port_c", 21, Fnv1a32("destination_ip_port_c", 21)};
-#endif
+    static constexpr auto kDestinationIpPortC = json::MakeKey("destination_ip_port_c");
+#endif // (DMX_MAX_PORTS > 2)
 #if (DMX_MAX_PORTS == 4)
-    static constexpr json::PortKey kDestinationIpPortD{"destination_ip_port_d", 21, Fnv1a32("destination_ip_port_d", 21)};
-#endif
+    static constexpr auto kDestinationIpPortD = json::MakeKey("destination_ip_port_d");
+#endif // (DMX_MAX_PORTS == 4)
 
-    static constexpr json::PortKey kDestinationIpPort[] = {
+    static constexpr json::KeyDefinition kDestinationIpPort[] = {
         kDestinationIpPortA,
 #if (DMX_MAX_PORTS > 1)
         kDestinationIpPortB,
-#endif
+#endif // (DMX_MAX_PORTS > 1)
 #if (DMX_MAX_PORTS > 2)
         kDestinationIpPortC,
-#endif
+#endif // (DMX_MAX_PORTS > 2)
 #if (DMX_MAX_PORTS == 4)
         kDestinationIpPortD,
-#endif
+#endif // (DMX_MAX_PORTS == 4)
     };
 
-    static constexpr json::PortKey kProtocolPortA{"protocol_port_a", 15, Fnv1a32("protocol_port_a", 15)};
+    static constexpr auto kProtocolPortA = json::MakeKey("protocol_port_a");
 #if (DMX_MAX_PORTS > 1)
-    static constexpr json::PortKey kProtocolPortB{"protocol_port_b", 15, Fnv1a32("protocol_port_b", 15)};
-#endif
+    static constexpr auto kProtocolPortB = json::MakeKey("protocol_port_b");
+#endif // (DMX_MAX_PORTS > 1)
 #if (DMX_MAX_PORTS > 2)
-    static constexpr json::PortKey kProtocolPortC{"protocol_port_c", 15, Fnv1a32("protocol_port_c", 15)};
-#endif
+    static constexpr auto kProtocolPortC = json::MakeKey("protocol_port_c");
+#endif // (DMX_MAX_PORTS > 2)
 #if (DMX_MAX_PORTS == 4)
-    static constexpr json::PortKey kProtocolPortD{"protocol_port_d", 15, Fnv1a32("protocol_port_d", 15)};
-#endif
+    static constexpr auto kProtocolPortD = json::MakeKey("protocol_port_d");
+#endif // (DMX_MAX_PORTS == 4)
 
-    static constexpr json::PortKey kProtocolPort[] = {
+    static constexpr json::KeyDefinition kProtocolPort[] = {
         kProtocolPortA,
 #if (DMX_MAX_PORTS > 1)
         kProtocolPortB,
-#endif
+#endif // (DMX_MAX_PORTS > 1)
 #if (DMX_MAX_PORTS > 2)
         kProtocolPortC,
-#endif
+#endif // (DMX_MAX_PORTS > 2)
 #if (DMX_MAX_PORTS == 4)
         kProtocolPortD,
-#endif
+#endif // (DMX_MAX_PORTS == 4)
     };
 
-    static constexpr json::PortKey kBgDiscoveryPortA{"bg_discovery_port_a", 19, Fnv1a32("bg_discovery_port_a", 19)};
-#if (DMX_MAX_PORTS > 1)
-    static constexpr json::PortKey kBgDiscoveryPortB{"bg_discovery_port_b", 19, Fnv1a32("bg_discovery_port_b", 19)};
-#endif
-#if (DMX_MAX_PORTS > 2)
-    static constexpr json::PortKey kBgDiscoveryPortC{"bg_discovery_port_c", 19, Fnv1a32("bg_discovery_port_c", 19)};
-#endif
-#if (DMX_MAX_PORTS == 4)
-    static constexpr json::PortKey kBgDiscoveryPortD{"bg_discovery_port_d", 19, Fnv1a32("bg_discovery_port_d", 19)};
-#endif
+    static constexpr auto kBgDiscoveryPortA = json::MakeKey("bg_discovery_port_a");
 
-    static constexpr json::PortKey kBgDiscoveryPort[] = {
+#if (DMX_MAX_PORTS > 1)
+    static constexpr auto kBgDiscoveryPortB = json::MakeKey("bg_discovery_port_b");
+#endif // (DMX_MAX_PORTS > 1)
+#if (DMX_MAX_PORTS > 2)
+    static constexpr auto kBgDiscoveryPortC = json::MakeKey("bg_discovery_port_c");
+#endif // (DMX_MAX_PORTS > 2)
+#if (DMX_MAX_PORTS == 4)
+    static constexpr auto kBgDiscoveryPortD = json::MakeKey("bg_discovery_port_d");
+#endif // (DMX_MAX_PORTS == 4)
+
+    static constexpr json::KeyDefinition kBgDiscoveryPort[] = {
         kBgDiscoveryPortA,
 #if (DMX_MAX_PORTS > 1)
         kBgDiscoveryPortB,
-#endif
+#endif // (DMX_MAX_PORTS > 1)
 #if (DMX_MAX_PORTS > 2)
         kBgDiscoveryPortC,
-#endif
+#endif // (DMX_MAX_PORTS > 2)
 #if (DMX_MAX_PORTS == 4)
         kBgDiscoveryPortD,
-#endif
+#endif // (DMX_MAX_PORTS == 4)
     };
-#endif
+#endif // DMX_MAX_PORTS
 };
 } // namespace json
 

@@ -24,6 +24,7 @@
  */
 
 #include <cstdint>
+#include <string_view>
 
 #include "ip4/ip4_helpers.h"
 #include "json/oscclientparams.h"
@@ -44,8 +45,8 @@ uint32_t GetOscClient(char* buffer, uint32_t length) {
     return json::helpers::Serialize(buffer, length, [&](JsonDoc& doc) {
         char ip_address[net::kIpBufferSize];
         doc[OscClientParamsConst::kServerIp.name] = net::FormatIp(oscclient.GetServerIP(), ip_address);
-        doc[OscParamsConst::kIncomingPort.name] = oscclient.GetPortIncoming();
-        doc[OscParamsConst::kOutgoingPort.name] = oscclient.GetPortOutgoing();
+        doc[OscParamsConst::kIncomingPort.name] = static_cast<uint32_t>(oscclient.GetPortIncoming());
+        doc[OscParamsConst::kOutgoingPort.name] = static_cast<uint32_t>(oscclient.GetPortOutgoing());
         doc[OscClientParamsConst::kPingDisable.name] = common::IsFlagSet(kFlags, Flags::Flag::kPingDisable);
         doc[OscClientParamsConst::kPingDelay.name] = oscclient.GetPingDelaySeconds();
 
@@ -59,9 +60,9 @@ uint32_t GetOscClient(char* buffer, uint32_t length) {
     });
 }
 
-void SetOscClient(const char* buffer, uint32_t buffer_size) {
+void SetOscClient(const char* buffer, uint32_t size) {
     ::json::OscClientParams oscclient_params;
-    oscclient_params.Store(buffer, buffer_size);
+    oscclient_params.Store(std::string_view{buffer, size});
     oscclient_params.Set();
 }
 } // namespace json::config

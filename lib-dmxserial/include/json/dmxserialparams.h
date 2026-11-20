@@ -2,7 +2,7 @@
  * @file dmxserialparams.h
  *
  */
-/* Copyright (C) 2025 by Arjan van Vught mailto:info@gd32-dmx.org
+/* Copyright (C) 2025-2026 by Arjan van Vught mailto:info@gd32-dmx.org
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -31,10 +31,8 @@
 #include "json/json_params_base.h"
 #include "json/dmxserialparamsconst.h"
 
-namespace json
-{
-class DmxSerialParams : public JsonParamsBase<DmxSerialParams>
-{
+namespace json {
+class DmxSerialParams : public JsonParamsBase<DmxSerialParams> {
    public:
     DmxSerialParams();
 
@@ -45,18 +43,17 @@ class DmxSerialParams : public JsonParamsBase<DmxSerialParams>
     DmxSerialParams& operator=(DmxSerialParams&&) = delete;
 
     void Load() { JsonParamsBase::Load(DmxSerialParamsConst::kFileName); }
-    void Store(const char* buffer, uint32_t buffer_size);
+    void Store(std::string_view buffer);
     void Set();
 
    protected:
     void Dump();
 
    private:
-    static void SetType(const char* val, uint32_t len);
+    static void SetType(std::string_view value);
 
     static constexpr json::Key kDmxSerialKeys[] = {
         MakeKey(SetType, DmxSerialParamsConst::kType),
-
     };
 
     inline static common::store::DmxSerial store_dmxserial;
@@ -65,4 +62,4 @@ class DmxSerialParams : public JsonParamsBase<DmxSerialParams>
 };
 } // namespace json
 
-#endif  // JSON_DMXSERIALPARAMS_H_
+#endif // JSON_DMXSERIALPARAMS_H_

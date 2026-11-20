@@ -30,15 +30,15 @@
 
 namespace json {
 struct L6470ParamsConst {
-    static constexpr auto kMinSpeed = json::MakeSimpleKey("l6470_min_speed");
-    static constexpr auto kMaxSpeed = json::MakeSimpleKey("l6470_max_speed");
-    static constexpr auto kAcc = json::MakeSimpleKey("l6470_acc");
-    static constexpr auto kDec = json::MakeSimpleKey("l6470_dec");
-    static constexpr auto kKvalHold = json::MakeSimpleKey("l6470_kval_hold");
-    static constexpr auto kKvalRun = json::MakeSimpleKey("l6470_kval_run");
-    static constexpr auto kKvalAcc = json::MakeSimpleKey("l6470_kval_acc");
-    static constexpr auto kKvalDec = json::MakeSimpleKey("l6470_kval_dec");
-    static constexpr auto kMicroSteps = json::MakeSimpleKey("l6470_micro_steps");
+    static constexpr auto kMinSpeed = json::MakeKey("l6470_min_speed");
+    static constexpr auto kMaxSpeed = json::MakeKey("l6470_max_speed");
+    static constexpr auto kAcc = json::MakeKey("l6470_acc");
+    static constexpr auto kDec = json::MakeKey("l6470_dec");
+    static constexpr auto kKvalHold = json::MakeKey("l6470_kval_hold");
+    static constexpr auto kKvalRun = json::MakeKey("l6470_kval_run");
+    static constexpr auto kKvalAcc = json::MakeKey("l6470_kval_acc");
+    static constexpr auto kKvalDec = json::MakeKey("l6470_kval_dec");
+    static constexpr auto kMicroSteps = json::MakeKey("l6470_micro_steps");
 };
 } // namespace json
 

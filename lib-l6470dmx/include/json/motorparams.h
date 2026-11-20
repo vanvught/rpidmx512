@@ -2,7 +2,7 @@
  * @file motorparams.h
  *
  */
-/* Copyright (C) 2025 by Arjan van Vught mailto:info@gd32-dmx.org
+/* Copyright (C) 2025-2026 by Arjan van Vught mailto:info@gd32-dmx.org
 *
 * Permission is hereby granted, free of charge, to any person obtaining a copy
 * of this software and associated documentation files (the "Software"), to deal
@@ -27,16 +27,15 @@
 #define JSON_MOTORPARAMS_H_
 
 #include <cstdint>
+
 #include "configurationstore.h"
 #include "json/motorparamsconst.h"
 #include "json/json_key.h"
 #include "json/json_params_base.h"
 #include "l6470dmxmodes.h"
 
-namespace json
-{
-class MotorParams : public JsonParamsBase<MotorParams>
-{
+namespace json {
+class MotorParams : public JsonParamsBase<MotorParams> {
    public:
     explicit MotorParams(uint32_t motor_index);
 
@@ -46,33 +45,31 @@ class MotorParams : public JsonParamsBase<MotorParams>
     MotorParams(MotorParams&&) = delete;
     MotorParams& operator=(MotorParams&&) = delete;
 
-    void Load()
-    {
-        if (motor_index_ < common::store::l6470dmx::kMaxMotors)
-        {
+    void Load() {
+        if (motor_index_ < common::store::l6470dmx::kMaxMotors) {
             JsonParamsBase::Load(file_name_);
         }
     }
-    void Store(const char* buffer, uint32_t buffer_size);
+    void Store(std::string_view buffer);
     void Set(L6470* l6470);
-    
+
    protected:
     void Dump();
 
    private:
-    static void SetStepAngel(const char* val, uint32_t len);
-    static void SetVoltage(const char* val, uint32_t len);
-    static void SetCurrent(const char* val, uint32_t len);
-    static void SetResistance(const char* val, uint32_t len);
-	static void SetInductance(const char* val, uint32_t len);
+    static void SetStepAngel(std::string_view value);
+    static void SetVoltage(std::string_view value);
+    static void SetCurrent(std::string_view value);
+    static void SetResistance(std::string_view value);
+    static void SetInductance(std::string_view value);
 
     static constexpr Key kMotorKeys[] = {
-		MakeKey(SetStepAngel, MotorParamsConst::kStepAngel), 
-		MakeKey(SetVoltage, MotorParamsConst::kVoltage),                                        
-		MakeKey(SetCurrent, MotorParamsConst::kCurrent),
-		MakeKey(SetResistance, MotorParamsConst::kResistance),
-		MakeKey(SetInductance, MotorParamsConst::kInductance)
-	};
+        MakeKey(SetStepAngel, MotorParamsConst::kStepAngel),   //
+        MakeKey(SetVoltage, MotorParamsConst::kVoltage),       //
+        MakeKey(SetCurrent, MotorParamsConst::kCurrent),       //
+        MakeKey(SetResistance, MotorParamsConst::kResistance), //
+        MakeKey(SetInductance, MotorParamsConst::kInductance), //
+    };
 
     uint32_t motor_index_{common::store::l6470dmx::kMaxMotors};
     char file_name_[16];
@@ -83,4 +80,4 @@ class MotorParams : public JsonParamsBase<MotorParams>
 };
 } // namespace json
 
-#endif  // JSON_MOTORPARAMS_H_
+#endif // JSON_MOTORPARAMS_H_

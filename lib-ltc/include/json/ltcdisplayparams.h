@@ -2,7 +2,7 @@
  * @file ltcdisplayparams.h
  *
  */
-/* Copyright (C) 2025 by Arjan van Vught mailto:info@gd32-dmx.org
+/* Copyright (C) 2025-2026 by Arjan van Vught mailto:info@gd32-dmx.org
 *
 * Permission is hereby granted, free of charge, to any person obtaining a copy
 * of this software and associated documentation files (the "Software"), to deal
@@ -31,10 +31,8 @@
 #include "json/json_key.h"
 #include "json/json_params_base.h"
 
-namespace json
-{
-class LtcDisplayParams : public JsonParamsBase<LtcDisplayParams>
-{
+namespace json {
+class LtcDisplayParams : public JsonParamsBase<LtcDisplayParams> {
    public:
     LtcDisplayParams();
 
@@ -45,32 +43,27 @@ class LtcDisplayParams : public JsonParamsBase<LtcDisplayParams>
     LtcDisplayParams& operator=(LtcDisplayParams&&) = delete;
 
     void Load() { JsonParamsBase::Load(LtcDisplayParamsConst::kFileName); }
-    void Store(const char* buffer, uint32_t buffer_size);
+    void Store(std::string_view buffer);
     void Set();
 
    protected:
     void Dump();
 
    private:
-    static void SetOledIntensity(const char* val, uint32_t len);
-    static void SetRotaryFullstep(const char* val, uint32_t len);
-    static void SetMaX7219Type(const char* val, uint32_t len);
-    static void SetMaX7219Intensity(const char* val, uint32_t len);
-#if !defined(CONFIG_LTC_DISABLE_WS28XX)     
-    static void SetPixelType(const char* val, uint32_t len);
-#endif    
-    static void SetInfoMsg(const char* val, uint32_t len);
+    static void SetOledIntensity(std::string_view value);
+    static void SetRotaryFullstep(std::string_view value);
+    static void SetMaX7219Type(std::string_view value);
+    static void SetMaX7219Intensity(std::string_view value);
+    static void SetPixelType(std::string_view value);
+    static void SetInfoMsg(std::string_view value);
 
-    static constexpr json::Key kLtcDisplayKeys[] = 
-    {
-        MakeKey(SetOledIntensity, LtcDisplayParamsConst::kOledIntensity), 
-        MakeKey(SetRotaryFullstep, LtcDisplayParamsConst::kRotaryFullstep),
-        MakeKey(SetMaX7219Type, LtcDisplayParamsConst::kMax7219Type),   
-        MakeKey(SetMaX7219Intensity, LtcDisplayParamsConst::kMax7219Intensity),
-#if !defined(CONFIG_LTC_DISABLE_WS28XX) 
-        MakeKey(SetPixelType, LtcDisplayParamsConst::kPixelType),     
-#endif
-        MakeKey(SetInfoMsg, LtcDisplayParamsConst::kInfoMsg)
+    static constexpr json::Key kLtcDisplayKeys[] = {
+        MakeKey(SetOledIntensity, LtcDisplayParamsConst::kOledIntensity),       //
+        MakeKey(SetRotaryFullstep, LtcDisplayParamsConst::kRotaryFullstep),     //
+        MakeKey(SetMaX7219Type, LtcDisplayParamsConst::kMax7219Type),           //
+        MakeKey(SetMaX7219Intensity, LtcDisplayParamsConst::kMax7219Intensity), //
+        MakeKey(SetPixelType, LtcDisplayParamsConst::kPixelType),               //
+        MakeKey(SetInfoMsg, LtcDisplayParamsConst::kInfoMsg),                   //
     };
 
     inline static common::store::LtcDisplay store_ltcdisplay;
@@ -79,4 +72,4 @@ class LtcDisplayParams : public JsonParamsBase<LtcDisplayParams>
 };
 } // namespace json
 
-#endif  // JSON_LTCDISPLAYPARAMS_H_
+#endif // JSON_LTCDISPLAYPARAMS_H_

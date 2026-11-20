@@ -2,7 +2,7 @@
  * @file midiparams.h
  *
  */
-/* Copyright (C) 2025 by Arjan van Vught mailto:info@gd32-dmx.org
+/* Copyright (C) 2025-2026 by Arjan van Vught mailto:info@gd32-dmx.org
 *
 * Permission is hereby granted, free of charge, to any person obtaining a copy
 * of this software and associated documentation files (the "Software"), to deal
@@ -31,10 +31,8 @@
 #include "json/json_key.h"
 #include "json/json_params_base.h"
 
-namespace json
-{
-class MidiParams : public JsonParamsBase<MidiParams>
-{
+namespace json {
+class MidiParams : public JsonParamsBase<MidiParams> {
    public:
     MidiParams();
 
@@ -45,21 +43,20 @@ class MidiParams : public JsonParamsBase<MidiParams>
     MidiParams& operator=(MidiParams&&) = delete;
 
     void Load() { JsonParamsBase::Load(MidiParamsConst::kFileName); }
-    void Store(const char* buffer, uint32_t buffer_size);
+    void Store(std::string_view buffer);
     void Set();
 
    protected:
     void Dump();
 
    private:
-    static void SetBaudrate(const char* val, uint32_t len);
-    static void SetActiveSense(const char* val, uint32_t len);
+    static void SetBaudrate(std::string_view value);
+    static void SetActiveSense(std::string_view value);
 
-    static constexpr Key kMidiKeys[] = 
-    {
-		MakeKey(SetBaudrate, MidiParamsConst::kBaudrate), 
-		MakeKey(SetActiveSense, MidiParamsConst::kActiveSense)
-	};
+    static constexpr Key kMidiKeys[] = {
+        MakeKey(SetBaudrate, MidiParamsConst::kBaudrate),       //
+        MakeKey(SetActiveSense, MidiParamsConst::kActiveSense), //
+    };
 
     inline static common::store::Midi store_midi;
 
@@ -67,4 +64,4 @@ class MidiParams : public JsonParamsBase<MidiParams>
 };
 } // namespace json
 
-#endif  // JSON_MIDIPARAMS_H_
+#endif // JSON_MIDIPARAMS_H_

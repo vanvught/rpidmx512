@@ -1,4 +1,4 @@
-#if !defined(DISABLE_FS)
+#ifndef DISABLE_FS
 /**
  * @file json_storage_directory.cpp
  */
@@ -25,71 +25,100 @@
 
 #include <cstdio>
 #include <cstdint>
-#include <cassert>
+#include <cstring>
+#include <ctime>
 #include <dirent.h>
-#ifndef NDEBUG
-#include <errno.h>
-#endif
+#include <sys/stat.h>
+#include <string_view>
+
+#include "firmware/debug/debug_config.h"
+#include "common/utils/utils_string.h"
+#include "json/json_jsondoc.h"
+#include "common/utils/utils_print.h"
+
+void DriveSize(const char* path, uint32_t& total_bytes, uint32_t& free_bytes);
 
 namespace json::storage {
-static bool Filter(const char* name) {
+namespace {
+bool Filter(const char* name) {
     return *name == '.';
 }
 
+constexpr char kDirName[] = ".";
+constexpr std::string_view kJsonNoStorage = R"({"label":"No storage"})";
+} // namespace
+
 uint32_t Directory(char* out_buffer, uint32_t out_buffer_size) {
-    const auto kBufferSize = out_buffer_size - 2U;
-#if defined(__linux__) || defined(__APPLE__)
-    auto* dirp = opendir("storage");
-#elif defined(CONFIG_USB_HOST_MSC)
-    auto* dirp = opendir("0:/");
-#else
-    auto* dirp = opendir(".");
-#endif
-#ifndef NDEBUG
-    perror("opendir");
-#endif
+    auto* dirp = opendir(kDirName);
 
-    auto length = static_cast<uint32_t>(snprintf(out_buffer, kBufferSize, "{\"label\":\"%s\",\"files\":[", (dirp != nullptr) ? "storage" : "No storage"));
+    if constexpr (debug::config::kTraceEnabled) {
+        perror("opendir");
+    }
 
-    if (dirp != nullptr) {
-        struct dirent* dp;
-        do {
-            if ((dp = readdir(dirp)) != nullptr) {
-                if (dp->d_type == DT_DIR) {
-                    continue;
-                }
+    if (dirp == nullptr) {
+        constexpr auto kSize = kJsonNoStorage.size();
+        memcpy(out_buffer, kJsonNoStorage.data(), kSize);
+        return kSize;
+    }
 
-                if (Filter(dp->d_name)) {
-                    continue;
-                }
+    uint32_t total_bytes{};
+    uint32_t free_bytes{};
+    DriveSize(kDirName, total_bytes, free_bytes);
 
-                const auto kSize = kBufferSize - length;
-                const auto kCharacters = static_cast<uint32_t>(snprintf(&out_buffer[length], kSize, "\"%s\",", dp->d_name));
+    JsonDoc doc(out_buffer, out_buffer_size);
 
-                if (kCharacters > kSize) {
-                    break;
-                }
+    doc["label"] = "storage";
+    doc["capacity"] = total_bytes;
+    doc["free"] = free_bytes;
 
-                length += kCharacters;
+    doc.BeginArray("files");
 
-                if (length >= kBufferSize) {
+    struct dirent* read_dir{};
+
+    do {
+        read_dir = readdir(dirp);
+        if (read_dir != nullptr) {
+            if (read_dir->d_type == DT_DIR) {
+                continue;
+            }
+
+            if (Filter(read_dir->d_name)) {
+                continue;
+            }
+
+            struct stat buf;
+            const auto kStat = stat(read_dir->d_name, &buf);
+
+            if (kStat == 0) {
+                time_t epoch_time = buf.st_mtime;
+                auto* local_time = localtime(&epoch_time);
+                char date_time[20];
+
+                common::DateTimeToString(*local_time, date_time);
+
+                doc.BeginObject();
+
+                doc["name"] = read_dir->d_name;
+                doc["size"] = static_cast<uint32_t>(buf.st_size);
+                doc["date"] = date_time;
+
+                doc.EndObject();
+
+                if (doc.HasOverflow()) {
+                    ERROR("JsonDoc overflow");
                     break;
                 }
             }
-        } while (dp != nullptr);
-
-        closedir(dirp);
-
-        if (out_buffer[length - 1] == ',') {
-            length--;
         }
-    }
+    } while (read_dir != nullptr);
 
-    out_buffer[length++] = ']';
-    out_buffer[length++] = '}';
+    doc.EndArray();
 
-    assert(length <= out_buffer_size);
-    return length;
+    closedir(dirp);
+
+    doc.End();
+
+    return doc.Ok() ? doc.Size() : 0U;
 }
 } // namespace json::storage
-#endif
+#endif // DISABLE_FS

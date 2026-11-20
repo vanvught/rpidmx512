@@ -33,9 +33,9 @@
 #include "json/json_key.h"
 #include "json/json_params_base.h"
 #include "dmxnode_outputtype.h"
-#if defined(DMXNODE_OUTPUT_DMX)
+#ifdef DMXNODE_OUTPUT_DMX
 #include "dmx.h"
-#endif
+#endif // DMXNODE_OUTPUT_DMX
 
 namespace json {
 class DmxNodeParams : public JsonParamsBase<DmxNodeParams> {
@@ -49,7 +49,7 @@ class DmxNodeParams : public JsonParamsBase<DmxNodeParams> {
     DmxNodeParams& operator=(DmxNodeParams&&) = delete;
 
     void Load() { JsonParamsBase::Load(json::DmxNodeParamsConst::kFileName); }
-    void Store(const char* buffer, uint32_t buffer_size);
+    void Store(std::string_view buffer);
     void Set();
 
    protected:
@@ -57,22 +57,22 @@ class DmxNodeParams : public JsonParamsBase<DmxNodeParams> {
 
    private:
     static_assert(static_cast<uint32_t>(dmxnode::OutputStyle::kDelta) == 0);
-    dmxnode::OutputStyle GetOutputStyleSet(uint8_t mask) const { return (store_dmxnode.output_style & mask) == mask ? dmxnode::OutputStyle::kConstant : dmxnode::OutputStyle::kDelta; }
+    [[nodiscard]] dmxnode::OutputStyle GetOutputStyleSet(uint8_t mask) const { return (store_dmxnode.output_style & mask) == mask ? dmxnode::OutputStyle::kConstant : dmxnode::OutputStyle::kDelta; }
 
-    static void SetNodeName(const char* val, uint32_t len);
-    static void SetFailsafe(const char* val, uint32_t len);
-    static void SetDisableMergeTimeout(const char* val, uint32_t len);
-    static void SetLabelPort(const char* key, uint32_t key_len, const char* val, uint32_t val_len);
-    static void SetUniversePort(const char* key, uint32_t key_len, const char* val, uint32_t val_len);
-    static void SetDirectionPort(const char* key, uint32_t key_len, const char* val, uint32_t val_len);
-    static void SetMergeModePort(const char* key, uint32_t key_len, const char* val, uint32_t val_len);
-    static void SetOutputStylePort(const char* key, uint32_t key_len, const char* val, uint32_t val_len);
+    static void SetNodeName(std::string_view value);
+    static void SetFailsafe(std::string_view value);
+    static void SetDisableMergeTimeout(std::string_view value);
+    static void SetLabelPort(std::string_view key, std::string_view value);
+    static void SetUniversePort(std::string_view key, std::string_view value);
+    static void SetDirectionPort(std::string_view key, std::string_view value);
+    static void SetMergeModePort(std::string_view key, std::string_view value);
+    static void SetOutputStylePort(std::string_view key, std::string_view value);
 
     static constexpr json::Key kDmxNodeKeys[] = {
         MakeKey(SetNodeName, DmxNodeParamsConst::kNodeName),
         MakeKey(SetFailsafe, DmxNodeParamsConst::kFailsafe),
         MakeKey(SetDisableMergeTimeout, DmxNodeParamsConst::kDisableMergeTimeout),
-#if defined(DMX_MAX_PORTS)
+#ifdef DMX_MAX_PORTS
         MakeKey(SetLabelPort, DmxNodeParamsConst::kLabelPort[0]),
         MakeKey(SetUniversePort, DmxNodeParamsConst::kUniversePort[0]),
         MakeKey(SetDirectionPort, DmxNodeParamsConst::kDirectionPort[0]),
@@ -84,22 +84,22 @@ class DmxNodeParams : public JsonParamsBase<DmxNodeParams> {
         MakeKey(SetDirectionPort, DmxNodeParamsConst::kDirectionPort[1]),
         MakeKey(SetMergeModePort, DmxNodeParamsConst::kMergeModePort[1]),
         MakeKey(SetOutputStylePort, DmxNodeParamsConst::kOutputStylePort[1]),
-#endif
+#endif // (DMX_MAX_PORTS > 1)
 #if (DMX_MAX_PORTS > 2)
         MakeKey(SetLabelPort, DmxNodeParamsConst::kLabelPort[2]),
         MakeKey(SetUniversePort, DmxNodeParamsConst::kUniversePort[2]),
         MakeKey(SetDirectionPort, DmxNodeParamsConst::kDirectionPort[2]),
         MakeKey(SetMergeModePort, DmxNodeParamsConst::kMergeModePort[2]),
         MakeKey(SetOutputStylePort, DmxNodeParamsConst::kOutputStylePort[2]),
-#endif
+#endif // (DMX_MAX_PORTS > 2)
 #if (DMX_MAX_PORTS == 4)
         MakeKey(SetLabelPort, DmxNodeParamsConst::kLabelPort[3]),
         MakeKey(SetUniversePort, DmxNodeParamsConst::kUniversePort[3]),
         MakeKey(SetDirectionPort, DmxNodeParamsConst::kDirectionPort[3]),
         MakeKey(SetMergeModePort, DmxNodeParamsConst::kMergeModePort[3]),
         MakeKey(SetOutputStylePort, DmxNodeParamsConst::kOutputStylePort[3]),
-#endif
-#endif
+#endif // (DMX_MAX_PORTS == 4)
+#endif // DMX_MAX_PORTS
     };
 
     inline static common::store::DmxNode store_dmxnode;

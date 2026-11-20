@@ -23,6 +23,7 @@
  */
 
 #include <cstdint>
+#include <string_view>
 #include <cassert>
 
 #include "dmxnode_nodetype.h"
@@ -30,9 +31,9 @@
 #include "json/dmxnodeparams.h"
 #include "json/json_helpers.h"
 #include "dmxnode_outputtype.h"
-#if defined(DMXNODE_OUTPUT_DMX)
+#ifdef DMXNODE_OUTPUT_DMX
 #include "dmx.h"
-#endif
+#endif // DMXNODE_OUTPUT_DMX
 
 namespace json::config {
 uint32_t GetDmxNode(char* buffer, uint32_t length) {
@@ -42,10 +43,10 @@ uint32_t GetDmxNode(char* buffer, uint32_t length) {
     return json::helpers::Serialize(buffer, length, [&](JsonDoc& doc) {
         doc[json::DmxNodeParamsConst::kNodeName.name] = dmx_node->GetLongName();
         doc[json::DmxNodeParamsConst::kFailsafe.name] = dmxnode::GetFailsafe(dmx_node->GetFailSafe());
-        doc[json::DmxNodeParamsConst::kDisableMergeTimeout.name] = dmx_node->GetDisableMergeTimeout() ? 1 : 0;
+        doc[json::DmxNodeParamsConst::kDisableMergeTimeout.name] = dmx_node->GetDisableMergeTimeout();
 
         if constexpr (dmxnode::kConfigPortCount != 0) {
-#if defined(DMX_MAX_PORTS)
+#ifdef DMX_MAX_PORTS
             for (uint32_t config_port_index = 0; config_port_index < dmxnode::kConfigPortCount; config_port_index++) {
                 const auto kPortIndex = config_port_index + dmxnode::kDmxportOffset;
 
@@ -58,21 +59,21 @@ uint32_t GetDmxNode(char* buffer, uint32_t length) {
                 dmx_node->GetUniverse(kPortIndex, universe, kPortDirection);
 
                 doc[json::DmxNodeParamsConst::kLabelPort[config_port_index].name] = dmx_node->GetShortName(kPortIndex);
-                doc[json::DmxNodeParamsConst::kUniversePort[config_port_index].name] = universe;
+                doc[json::DmxNodeParamsConst::kUniversePort[config_port_index].name] = static_cast<uint32_t>(universe);
                 doc[json::DmxNodeParamsConst::kDirectionPort[config_port_index].name] = dmxnode::PortDirection(kPortDirection);
                 doc[json::DmxNodeParamsConst::kMergeModePort[config_port_index].name] = dmxnode::GetMergeMode(dmx_node->GetMergeMode(kPortIndex));
-#if defined(OUTPUT_HAVE_STYLESWITCH)
+#ifdef OUTPUT_HAVE_STYLESWITCH
                 doc[json::DmxNodeParamsConst::kOutputStylePort[config_port_index].name] = dmxnode::GetOutputStyle(dmx_node->GetOutputStyle(kPortIndex));
-#endif
+#endif // OUTPUT_HAVE_STYLESWITCH
             }
-#endif
+#endif // DMX_MAX_PORTS
         }
     });
 }
 
-void SetDmxNode(const char* buffer, uint32_t buffer_size) {
+void SetDmxNode(const char* buffer, uint32_t size) {
     ::json::DmxNodeParams dmxnode_params;
-    dmxnode_params.Store(buffer, buffer_size);
+    dmxnode_params.Store(std::string_view{buffer, size});
     dmxnode_params.Set();
 }
 } // namespace json::config

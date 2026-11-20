@@ -31,9 +31,9 @@ namespace json {
 struct DmxMonitorParamsConst {
     static constexpr char kFileName[] = "monitor.json";
 
-    static constexpr auto kDmxStartAddress = json::MakeSimpleKey("dmx_start_address");
-    static constexpr auto kDmxMaxChannels = json::MakeSimpleKey("dmx_max_channels");
-    static constexpr auto kFormat = json::MakeSimpleKey("format");
+    static constexpr auto kDmxStartAddress = json::MakeKey("dmx_start_address");
+    static constexpr auto kDmxMaxChannels = json::MakeKey("dmx_max_channels");
+    static constexpr auto kFormat = json::MakeKey("format");
 };
 } // namespace json
 

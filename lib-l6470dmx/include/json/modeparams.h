@@ -33,10 +33,8 @@
 #include "json/json_params_base.h"
 #include "json/dmxnodeparamsconst.h"
 
-namespace json
-{
-class ModeParams : public JsonParamsBase<ModeParams>
-{
+namespace json {
+class ModeParams : public JsonParamsBase<ModeParams> {
    public:
     explicit ModeParams(uint32_t motor_index);
 
@@ -46,36 +44,34 @@ class ModeParams : public JsonParamsBase<ModeParams>
     ModeParams(ModeParams&&) = delete;
     ModeParams& operator=(ModeParams&&) = delete;
 
-    void Load()
-    {
-        if (motor_index_ < common::store::l6470dmx::kMaxMotors)
-        {
+    void Load() {
+        if (motor_index_ < common::store::l6470dmx::kMaxMotors) {
             JsonParamsBase::Load(file_name_);
         }
     }
-    void Store(const char* buffer, uint32_t buffer_size);
-    
+    void Store(std::string_view buffer);
+
    protected:
     void Dump();
 
    private:
-    static void SetDmxMode(const char* val, uint32_t len);
-    static void SetDmxStartAddress(const char* val, uint32_t len);
-    static void SetMaxSteps(const char* val, uint32_t len);
-    static void SetSwitchAct(const char* val, uint32_t len);
-    static void SetSwitchDir(const char* val, uint32_t len);
-    static void SetSwitchSps(const char* val, uint32_t len);
-    static void SetSwitch(const char* val, uint32_t len);
+    static void SetDmxMode(std::string_view value);
+    static void SetDmxStartAddress(std::string_view value);
+    static void SetMaxSteps(std::string_view value);
+    static void SetSwitchAct(std::string_view value);
+    static void SetSwitchDir(std::string_view value);
+    static void SetSwitchSps(std::string_view value);
+    static void SetSwitch(std::string_view value);
 
     static constexpr Key kModeKeys[] = {
-		MakeKey(SetDmxMode, ModeParamsConst::kDmxMode), 
-		MakeKey(SetDmxStartAddress, DmxNodeParamsConst::kDmxStartAddress), 
-		MakeKey(SetMaxSteps, ModeParamsConst::kMaxSteps),                                        
-		MakeKey(SetSwitchAct, ModeParamsConst::kSwitchAct),
-		MakeKey(SetSwitchDir, ModeParamsConst::kSwitchDir),
-		MakeKey(SetSwitchSps, ModeParamsConst::kSwitchSps),
-		MakeKey(SetSwitch, ModeParamsConst::kSwitch)
-	};
+        MakeKey(SetDmxMode, ModeParamsConst::kDmxMode),                    //
+        MakeKey(SetDmxStartAddress, DmxNodeParamsConst::kDmxStartAddress), //
+        MakeKey(SetMaxSteps, ModeParamsConst::kMaxSteps),                  //
+        MakeKey(SetSwitchAct, ModeParamsConst::kSwitchAct),                //
+        MakeKey(SetSwitchDir, ModeParamsConst::kSwitchDir),                //
+        MakeKey(SetSwitchSps, ModeParamsConst::kSwitchSps),                //
+        MakeKey(SetSwitch, ModeParamsConst::kSwitch),                      //
+    };
 
     uint32_t motor_index_{common::store::l6470dmx::kMaxMotors};
     char file_name_[16];
@@ -86,4 +82,4 @@ class ModeParams : public JsonParamsBase<ModeParams>
 };
 } // namespace json
 
-#endif  // JSON_MODEPARAMS_H_
+#endif // JSON_MODEPARAMS_H_

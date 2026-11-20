@@ -11,10 +11,8 @@
 #include "json/dmxmonitorparamsconst.h"
 #include "json/json_params_base.h"
 
-namespace json
-{
-class DmxMonitorParams : public JsonParamsBase<DmxMonitorParams>
-{
+namespace json {
+class DmxMonitorParams : public JsonParamsBase<DmxMonitorParams> {
    public:
     DmxMonitorParams();
 
@@ -25,22 +23,21 @@ class DmxMonitorParams : public JsonParamsBase<DmxMonitorParams>
     DmxMonitorParams& operator=(DmxMonitorParams&&) = delete;
 
     void Load() { JsonParamsBase::Load(json::DmxMonitorParamsConst::kFileName); }
-    void Store(const char* buffer, uint32_t buffer_size);
+    void Store(std::string_view buffer);
     void Set();
 
    protected:
     void Dump();
 
    private:
-    static void SetDmxStartAddress(const char* val, uint32_t len);
-    static void SetDmxMaxChannels(const char* val, uint32_t len);
-    static void SetFormat(const char* val, uint32_t len);
+    static void SetDmxStartAddress(std::string_view value);
+    static void SetDmxMaxChannels(std::string_view value);
+    static void SetFormat(std::string_view value);
 
-    static constexpr json::Key kDmxMonitorKeys[] = 
-    {
-		MakeKey(SetDmxStartAddress, DmxMonitorParamsConst::kDmxStartAddress), 
-		MakeKey(SetDmxMaxChannels, DmxMonitorParamsConst::kDmxMaxChannels),
-        MakeKey(SetFormat, DmxMonitorParamsConst::kFormat)
+    static constexpr json::Key kDmxMonitorKeys[] = {
+      MakeKey(SetDmxStartAddress, DmxMonitorParamsConst::kDmxStartAddress), 
+      MakeKey(SetDmxMaxChannels, DmxMonitorParamsConst::kDmxMaxChannels),                                
+      MakeKey(SetFormat, DmxMonitorParamsConst::kFormat),
     };
 
     inline static common::store::DmxMonitor store_dmxmonitor;
@@ -49,4 +46,4 @@ class DmxMonitorParams : public JsonParamsBase<DmxMonitorParams>
 };
 } // namespace json
 
-#endif  // JSON_DMXMONITORPARAMS_H_
+#endif // JSON_DMXMONITORPARAMS_H_

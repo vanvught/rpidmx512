@@ -42,18 +42,17 @@ class Pca9685DmxParams : public JsonParamsBase<Pca9685DmxParams> {
     Pca9685DmxParams& operator=(Pca9685DmxParams&&) = delete;
 
     void Load() { JsonParamsBase::Load(Pca9685DmxParamsConst::kFileName); }
-    void Store(const char* buffer, uint32_t buffer_size);
+    void Store(std::string_view buffer);
     void Set();
 
    protected:
     void Dump();
 
    private:
-    static void SetMode(const char* val, uint32_t len);
+    static void SetMode(std::string_view value);
 
     static constexpr json::Key kPca9685DmxKeys[] = {
         MakeKey(SetMode, Pca9685DmxParamsConst::kMode),
-
     };
 
     inline static common::store::DmxPwm store_dmxpwm;

@@ -30,11 +30,11 @@
 
 namespace json {
 struct MotorParamsConst {
-    static constexpr auto kStepAngel = json::MakeSimpleKey("motor_step_angel");
-    static constexpr auto kVoltage = json::MakeSimpleKey("motor_voltage");
-    static constexpr auto kCurrent = json::MakeSimpleKey("motor_current");
-    static constexpr auto kResistance = json::MakeSimpleKey("motor_resistance");
-    static constexpr auto kInductance = json::MakeSimpleKey("motor_inductance");
+    static constexpr auto kStepAngel = json::MakeKey("motor_step_angel");
+    static constexpr auto kVoltage = json::MakeKey("motor_voltage");
+    static constexpr auto kCurrent = json::MakeKey("motor_current");
+    static constexpr auto kResistance = json::MakeKey("motor_resistance");
+    static constexpr auto kInductance = json::MakeKey("motor_inductance");
 };
 } // namespace json
 

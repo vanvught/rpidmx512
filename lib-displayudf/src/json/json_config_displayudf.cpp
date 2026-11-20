@@ -24,6 +24,7 @@
  */
 
 #include <cstdint>
+#include <string_view>
 
 #include "json/displayudfparams.h"
 #include "json/json_helpers.h"
@@ -38,13 +39,15 @@ uint32_t GetDisplayUdf(char* buffer, uint32_t length) {
     auto& displayudf = *DisplayUdf::Get();
 
     return json::helpers::Serialize(buffer, length, [&](JsonDoc& doc) {
-        doc[DisplayUdfParamsConst::kIntensity.name] = displayudf.GetContrast();
+        doc[DisplayUdfParamsConst::kIntensity.name] = static_cast<uint32_t>(displayudf.GetContrast());
         doc[DisplayUdfParamsConst::kSleepTimeout.name] = displayudf.GetSleepTimeout();
         doc[DisplayUdfParamsConst::kFlipVertically.name] = displayudf.GetFlipVertically();
 
         for (uint32_t i = 0; i < common::ArraySize(DisplayUdfParamsConst::kLabels); ++i) {
-#if !defined(RDM_RESPONDER)
-            if (i == 8) continue;
+#ifndef RDM_RESPONDER
+            if (i == 8) {
+                continue;
+            }
 #endif
             const auto kLabel = displayudf.GetLabel(i);
             if (kLabel > common::ArraySize(DisplayUdfParamsConst::kLabels)) {
@@ -56,9 +59,9 @@ uint32_t GetDisplayUdf(char* buffer, uint32_t length) {
     });
 }
 
-void SetDisplayUdf(const char* buffer, uint32_t buffer_size) {
+void SetDisplayUdf(const char* buffer, uint32_t size) {
     ::json::DisplayUdfParams displayudf_params;
-    displayudf_params.Store(buffer, buffer_size);
+    displayudf_params.Store(std::string_view{buffer, size});
     displayudf_params.SetAndShow();
 }
 } // namespace json::config

@@ -40,6 +40,7 @@
 #include "json/json_parsehelper.h"
 #include "common/utils/utils_flags.h"
 #include "firmware/debug/debug_debug.h"
+#include "l6470dmx_debug.h"
 
 using common::store::l6470dmx::sparkfun::Flags;
 
@@ -59,9 +60,9 @@ SparkFunDmxParams::SparkFunDmxParams(uint32_t motor_index) : motor_index_(motor_
     ConfigStore::Instance().DmxL6470CopySparkFunIndexed(motor_index, &store_sparkfun);
 }
 
-void SparkFunDmxParams::SetPosition(const char* val, uint32_t len) {
-    if (len == 1) {
-        const auto kCh = val[0];
+void SparkFunDmxParams::SetPosition(std::string_view value) {
+    if (value.size() == 1) {
+        const auto kCh = value.front();
 
         if (kCh >= '0' && kCh <= '9') {
             const auto kPosition = static_cast<uint8_t>(kCh - '0');
@@ -76,49 +77,48 @@ void SparkFunDmxParams::SetPosition(const char* val, uint32_t len) {
     store_sparkfun.flags = common::SetFlagValue(store_sparkfun.flags, Flags::Flag::kIsSetPosition, false);
 }
 
-void SparkFunDmxParams::SetSpiCs(const char* val, uint32_t len) {
-    if ((len == 0) || (len > 3)) {
+void SparkFunDmxParams::SetSpiCs(std::string_view value) {
+    if (value.empty() || (value.size() > 3)) {
         store_sparkfun.flags = common::SetFlagValue(store_sparkfun.flags, Flags::Flag::kIsSetSpiCs, false);
         return;
     }
 
-    store_sparkfun.spi_cs = json::ParseValue<uint8_t>(val, len);
+    store_sparkfun.spi_cs = json::ParseValue<uint8_t>(value);
     store_sparkfun.flags = common::SetFlagValue(store_sparkfun.flags, Flags::Flag::kIsSetSpiCs, true);
 }
 
-void SparkFunDmxParams::SetResetPin(const char* val, uint32_t len) {
-    if ((len == 0) || (len > 3)) {
+void SparkFunDmxParams::SetResetPin(std::string_view value) {
+    if (value.empty() || (value.size() > 3)) {
         store_sparkfun.flags = common::SetFlagValue(store_sparkfun.flags, Flags::Flag::kIsSetResetPin, false);
         return;
     }
 
-    store_sparkfun.reset_pin = json::ParseValue<uint8_t>(val, len);
+    store_sparkfun.reset_pin = json::ParseValue<uint8_t>(value);
     store_sparkfun.flags = common::SetFlagValue(store_sparkfun.flags, Flags::Flag::kIsSetResetPin, true);
 }
 
-void SparkFunDmxParams::SetBusyPin(const char* val, uint32_t len) {
-    if ((len == 0) || (len > 3)) {
+void SparkFunDmxParams::SetBusyPin(std::string_view value) {
+    if (value.empty() || (value.size() > 3)) {
         store_sparkfun.flags = common::SetFlagValue(store_sparkfun.flags, Flags::Flag::kIsSetBusyPin, false);
         return;
     }
 
-    store_sparkfun.busy_pin = json::ParseValue<uint8_t>(val, len);
+    store_sparkfun.busy_pin = json::ParseValue<uint8_t>(value);
     store_sparkfun.flags = common::SetFlagValue(store_sparkfun.flags, Flags::Flag::kIsSetBusyPin, true);
 }
 
-void SparkFunDmxParams::Store(const char* buffer, uint32_t buffer_size) {
+void SparkFunDmxParams::Store(std::string_view buffer) {
     store_sparkfun.flags = 0;
 
-    ParseJsonWithTable(buffer, buffer_size, kSparkFunKeys);
+    ParseJsonWithTable(buffer, kSparkFunKeys);
 
     if (motor_index_ >= common::store::l6470dmx::kMaxMotors) {
         ConfigStore::Instance().DmxL6470StoreSparkFunGlobal(&store_sparkfun);
     } else {
         ConfigStore::Instance().DmxL6470StoreSparkFunIndexed(motor_index_, &store_sparkfun);
     }
-#ifndef NDEBUG
+
     Dump();
-#endif
 }
 
 void SparkFunDmxParams::Set(SparkFunDmx* sparkfundmx) {
@@ -153,23 +153,23 @@ void SparkFunDmxParams::Set(SparkFunDmx* sparkfundmx) {
         // #endif
     }
 
-#ifndef NDEBUG
     Dump();
-#endif
 }
 
 void SparkFunDmxParams::Dump() {
-    if (motor_index_ >= common::store::l6470dmx::kMaxMotors) {
-        printf("%s::%s \'%s\' (global settings):\n", __FILE__, __FUNCTION__, SparkFunDmxParamsConst::kFileName);
-    } else {
-        printf("%s::%s \'%s\' :\n", __FILE__, __FUNCTION__, file_name_);
+    if constexpr (kDebugL6470DmxEnabled) {
+        if (motor_index_ >= common::store::l6470dmx::kMaxMotors) {
+            printf("%s::%s \'%s\' (global settings):\n", __FILE__, __FUNCTION__, SparkFunDmxParamsConst::kFileName);
+        } else {
+            printf("%s::%s \'%s\' :\n", __FILE__, __FUNCTION__, file_name_);
+        }
+
+        const auto kFlags = store_sparkfun.flags;
+
+        printf(" %s=%u [%u]\n", SparkFunDmxParamsConst::kPosition.name, static_cast<unsigned>(store_sparkfun.position), static_cast<unsigned>(common::IsFlagSet(kFlags, Flags::Flag::kIsSetPosition)));
+        printf(" %s=%u [%u]\n", SparkFunDmxParamsConst::kSpiCs.name, static_cast<unsigned>(store_sparkfun.spi_cs), static_cast<unsigned>(common::IsFlagSet(kFlags, Flags::Flag::kIsSetSpiCs)));
+        printf(" %s=%u [%u]\n", SparkFunDmxParamsConst::kResetPin.name, static_cast<unsigned>(store_sparkfun.reset_pin), static_cast<unsigned>(common::IsFlagSet(kFlags, Flags::Flag::kIsSetResetPin)));
+        printf(" %s=%u [%u]\n", SparkFunDmxParamsConst::kBusyPin.name, static_cast<unsigned>(store_sparkfun.busy_pin), static_cast<unsigned>(common::IsFlagSet(kFlags, Flags::Flag::kIsSetBusyPin)));
     }
-
-    const auto kFlags = store_sparkfun.flags;
-
-    printf(" %s=%u [%u]\n", SparkFunDmxParamsConst::kPosition.name, static_cast<unsigned>(store_sparkfun.position), static_cast<unsigned>(common::IsFlagSet(kFlags, Flags::Flag::kIsSetPosition)));
-    printf(" %s=%u [%u]\n", SparkFunDmxParamsConst::kSpiCs.name, static_cast<unsigned>(store_sparkfun.spi_cs), static_cast<unsigned>(common::IsFlagSet(kFlags, Flags::Flag::kIsSetSpiCs)));
-    printf(" %s=%u [%u]\n", SparkFunDmxParamsConst::kResetPin.name, static_cast<unsigned>(store_sparkfun.reset_pin), static_cast<unsigned>(common::IsFlagSet(kFlags, Flags::Flag::kIsSetResetPin)));
-    printf(" %s=%u [%u]\n", SparkFunDmxParamsConst::kBusyPin.name, static_cast<unsigned>(store_sparkfun.busy_pin), static_cast<unsigned>(common::IsFlagSet(kFlags, Flags::Flag::kIsSetBusyPin)));
 }
 } // namespace json
