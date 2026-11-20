@@ -1,7 +1,7 @@
 PREFIX ?=
 
-CC=$(PREFIX)gcc-15
-CPP=$(PREFIX)g++-15
+CC=$(PREFIX)gcc-16
+CPP=$(PREFIX)g++-16
 AS=$(CC)
 LD=$(PREFIX)ld
 AR=$(PREFIX)ar

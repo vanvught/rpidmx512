@@ -1,8 +1,8 @@
 PREFIX ?=
 DEF ?= 
 
-CC	= $(PREFIX)gcc-15
-CPP =$(PREFIX)g++-15
+CC=$(PREFIX)gcc-16
+CPP=$(PREFIX)g++-16
 AS	= $(CC)
 LD	= $(PREFIX)ld
 AR	= $(PREFIX)ar
@@ -178,7 +178,7 @@ $(BUILD_DIRS) :
 		
 $(CURR_DIR) : Makefile $(LINKER) $(OBJECTS) $(LIBDEP)
 	$(info $$TARGET [${TARGET}])
-	$(CPP) $(OBJECTS) -o $(CURR_DIR) $(LIB) $(LDLIBS) -llinux $(LGPIOD) -lz
+	$(CPP) $(OBJECTS) -o $(CURR_DIR) $(LIB) $(LDLIBS) $(LGPIOD) -lz
 	$(PREFIX)objdump -d $(TARGET) | $(PREFIX)c++filt > linux.lst
 
 $(foreach bdir,$(SRCDIR),$(eval $(call compile-objects,$(bdir))))
