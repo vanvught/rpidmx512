@@ -26,21 +26,21 @@
 #ifndef I2C_DISPLAY_H_
 #define I2C_DISPLAY_H_
 
-#if defined(CONFIG_DISPLAY_USE_SPI)
+#ifdef CONFIG_DISPLAY_USE_SPI
 #error
-#endif
+#endif // CONFIG_DISPLAY_USE_SPI
 
 #if defined(__GNUC__) && !defined(__clang__)
 #if defined(CONFIG_I2C_LCD_OPTIMIZE_O2) || defined(CONFIG_I2C_LCD_OPTIMIZE_O3)
 #pragma GCC push_options
-#if defined(CONFIG_I2C_LCD_OPTIMIZE_O2)
+#ifdef CONFIG_I2C_LCD_OPTIMIZE_O2
 #pragma GCC optimize("O2")
 #else
 #pragma GCC optimize("O3")
-#endif
+#endif // CONFIG_I2C_LCD_OPTIMIZE_O2
 #pragma GCC optimize("no-tree-loop-distribute-patterns")
-#endif
-#endif
+#endif // defined(CONFIG_I2C_LCD_OPTIMIZE_O2) || defined(CONFIG_I2C_LCD_OPTIMIZE_O3)
+#endif // defined(__GNUC__) && !defined(__clang__)
 
 #include <cstdarg>
 #include <cstdint>
@@ -48,10 +48,10 @@
 #include <cassert>
 
 #include "displayset.h"
-#include "ansi_colour.h"
-#if defined(DISPLAYTIMEOUT_GPIO)
+#include "firmware/ansi_colour.h"
+#ifdef DISPLAYTIMEOUT_GPIO
 #include "gpio.h"
-#endif
+#endif // DISPLAYTIMEOUT_GPIO
 
 namespace display {
 enum class Type { kPcf8574T1602, kPcf8574T2004, kSsd1306, kSsd1311, kUnknown };
@@ -78,7 +78,7 @@ class Display {
 
     void PrintInfo() {
         if (lcd_display_ == nullptr) {
-            puts("No display found");
+            puts("No display found.");
             return;
         }
 
@@ -217,7 +217,7 @@ class Display {
         lcd_display_->SetContrast(contrast);
     }
 
-    uint8_t GetContrast() const { return contrast_; }
+    [[nodiscard]] uint8_t GetContrast() const { return contrast_; }
 
     void SetFlipVertically(bool do_flip_vertically) {
         is_flipped_vertically_ = do_flip_vertically;
@@ -237,9 +237,9 @@ class Display {
         lcd_display_->ClearEndOfLine();
     }
 
-    bool GetFlipVertically() const { return is_flipped_vertically_; }
+    [[nodiscard]] bool GetFlipVertically() const { return is_flipped_vertically_; }
 
-    uint32_t GetColumns() const {
+    [[nodiscard]] uint32_t GetColumns() const {
         if (lcd_display_ == nullptr) {
             return 0;
         }
@@ -247,7 +247,7 @@ class Display {
         return lcd_display_->GetColumns();
     }
 
-    uint32_t GetRows() const {
+    [[nodiscard]] uint32_t GetRows() const {
         if (lcd_display_ == nullptr) {
             return 0;
         }
@@ -281,14 +281,14 @@ class Display {
         }
     }
 
-    bool IsSleep() const { return is_sleep_; }
+    [[nodiscard]] bool IsSleep() const { return is_sleep_; }
 
     void SetSleepTimeout(uint32_t sleep_timeout = display::Defaults::kSleepTimeout) {
         sleep_timeout_ = 1000U * 60U * sleep_timeout;
         SetSleepTimer(sleep_timeout_ != 0);
     }
 
-    uint32_t GetSleepTimeout() const { return sleep_timeout_ / 1000U / 60U; }
+    [[nodiscard]] uint32_t GetSleepTimeout() const { return sleep_timeout_ / 1000U / 60U; }
 
     void Run() {
         if (sleep_timeout_ == 0) {
@@ -296,11 +296,11 @@ class Display {
         }
 
         if (is_sleep_) {
-#if defined(DISPLAYTIMEOUT_GPIO)
+#ifdef DISPLAYTIMEOUT_GPIO
             if (__builtin_expect(((gpio::Lev(DISPLAYTIMEOUT_GPIO) == 0)), 0)) {
                 SetSleep(false);
             }
-#endif
+#endif // DISPLAYTIMEOUT_GPIO
         }
     }
 
@@ -314,7 +314,6 @@ class Display {
     void Detect(uint32_t rows);
     void SetSleepTimer(bool active);
 
-   private:
     display::Type type_{display::Type::kUnknown};
     uint32_t sleep_timeout_{1000 * 60 * display::Defaults::kSleepTimeout};
     uint8_t contrast_{0x7F};
@@ -327,9 +326,9 @@ class Display {
 };
 
 #if defined(__GNUC__) && !defined(__clang__)
-#if defined(CONFIG_I2C_LCD_OPTIMIZE)
+#ifdef CONFIG_I2C_LCD_OPTIMIZE
 #pragma GCC pop_options
-#endif
-#endif
+#endif // CONFIG_I2C_LCD_OPTIMIZE
+#endif // defined(__GNUC__) && !defined(__clang__)
 
 #endif // I2C_DISPLAY_H_
