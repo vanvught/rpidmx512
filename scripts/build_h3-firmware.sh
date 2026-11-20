@@ -1,57 +1,93 @@
-#!/bin/bash
+#!/usr/bin/env bash
 
 SECONDS=0
 
-cd ..
+maxsize=139264
 
-find . -name "*.uImage" | xargs ls -al | wc -l
-find . -name "*.uImage" | xargs rm
+do_check()
+{
+    local file="$1"
+    local filesize
 
-cd -
+    filesize=$(wc -c < "$file")
 
-array=('PLATFORM=ORANGE_PI' 'PLATFORM=ORANGE_PI NO_EXT_LED=1' 'PLATFORM=ORANGE_PI_ONE CONSOLE=CONSOLE_FB')
+    if (( filesize > maxsize )); then
+        printf '\033[33m[%s is too big for SPI Flash -> %s]\033[0m\n' \
+            "$file" "$filesize"
+
+        if [[ ! -f "$file.gz" ]]; then
+            printf '\033[31m[Error: %s.gz does not exist]\033[0m\n' \
+                "$file"
+            return 1
+        fi
+
+        filesize=$(wc -c < "$file.gz")
+
+        if (( filesize > maxsize )); then
+            printf '\033[31m[Error: %s.gz is too big for SPI Flash -> %s]\033[0m\n' \
+                "$file" "$filesize"
+            return 1
+        fi
+
+        rm -f -- "$file"
+        ls -al -- "$file.gz"
+    else
+        ls -al -- "$file"
+    fi
+}
+
+# Remove existing firmware images
+cd .. || exit 1
+
+find . -type f -name '*.uImage' | wc -l
+find . -type f -name '*.uImage' -exec rm -f -- {} +
+
+cd - > /dev/null || exit 1
+
+# Build configurations
+array=(
+    'PLATFORM=ORANGE_PI'
+    'PLATFORM=ORANGE_PI NO_EXT_LED=1'
+    'PLATFORM=ORANGE_PI_ONE CONSOLE=CONSOLE_FB'
+)
 
 #array=('PLATFORM=ORANGE_PI')
 #array=('PLATFORM=ORANGE_PI NO_EXT_LED=1')
 #array=('PLATFORM=ORANGE_PI_ONE CONSOLE=CONSOLE_FB')
 #array=('PLATFORM=ORANGE_PI_ONE NO_EXT_LED=1')
 
-do_check()
-{
-	maxsize=139264
-	filesize=$(stat -c%s "$1")
-    if (( filesize > maxsize )); then
-    	echo -e "\e[33m[$1 is too big for SPI Flash -> $filesize]\e[0m"
-        rm -rf $1
-        ls -al "$1.gz"
-        filesize=$(stat -c%s "$1.gz")
-        if (( filesize > maxsize )); then
-    		echo -e "\e[31m[Error: $1.gz is too big for SPI Flash -> $filesize]\e[0m"
-    	fi
-	else
-		ls -al "$1"
-	fi	
-}
+for i in "${array[@]}"; do
+    echo "$i"
 
-export -f do_check
+    read -r -a args <<< "$i"
 
-for i in "${array[@]}"
-do
-	echo $i
-	./makeall_firmware_h3.sh $i
-	retVal=$?
-	if [ $retVal -ne 0 ]; then
-    	echo "Error"
-		exit $retVal
-	fi
+    ./makeall_firmware_h3.sh "${args[@]}"
+
+    retVal=$?
+
+    if (( retVal != 0 )); then
+        echo "Error"
+        exit "$retVal"
+    fi
 done
 
-cd ..
+# Check generated firmware images
+cd .. || exit 1
 
-find . -name sofware_version_id.h -delete
-find . -name "*.uImage" | xargs ls -al | wc -l
-find . -name "*.uImage" | sort | xargs -I{} bash -c "do_check {}"
-find . -name "*.uImage" | xargs ls -al | wc -l
+find . -type f -name 'sofware_version_id.h' -delete
 
-cd -
-echo $SECONDS
+find . -type f -name '*.uImage' | wc -l
+
+errors=0
+
+while IFS= read -r -d '' file; do
+    do_check "$file" || errors=1
+done < <(find . -type f -name '*.uImage' -print0)
+
+find . -type f -name '*.uImage' | wc -l
+
+cd - > /dev/null || exit 1
+
+echo "$SECONDS"
+
+exit "$errors"

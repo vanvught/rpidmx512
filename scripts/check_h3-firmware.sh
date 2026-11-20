@@ -1,29 +1,42 @@
-#!/bin/bash
+#!/usr/bin/env bash
 
 do_check()
 {
-	maxsize=139264
-	filesize=$(stat -c%s "$1")
+    local maxsize=139264
+    local filesize
+
+    filesize=$(wc -c < "$1")
+
     if (( filesize > maxsize )); then
-    	echo -e "\e[33m[$1 is too big for SPI Flash -> $filesize]\e[0m"
-        rm -rf $1
-        ls -al "$1.gz"
-        filesize=$(stat -c%s "$1.gz")
+        printf '\033[33m[%s is too big for SPI Flash -> %s]\033[0m\n' "$1" "$filesize"
+
+        rm -f -- "$1"
+        ls -al -- "$1.gz"
+
+        if [[ ! -f "$1.gz" ]]; then
+            printf '\033[31m[Error: %s.gz does not exist]\033[0m\n' "$1"
+            return 1
+        fi
+
+        filesize=$(wc -c < "$1.gz")
+
         if (( filesize > maxsize )); then
-    		echo -e "\e[31m[Error: $1.gz is too big for SPI Flash -> $filesize]\e[0m"
-    	fi
-	else
-		ls -al "$1"
-	fi	
+            printf '\033[31m[Error: %s.gz is too big for SPI Flash -> %s]\033[0m\n' "$1" "$filesize"
+        fi
+    else
+        ls -al -- "$1"
+    fi
 }
 
-export -f do_check
+cd .. || exit 1
 
-cd ..
+find . -name '*.uImage' -type f | wc -l
 
-find . -name "*.uImage" | xargs ls -al | wc -l
-find . -name "*.uImage" | sort | xargs -I{} bash -c "do_check {}"
-find . -name "*.uImage" | xargs ls -al | wc -l
+while IFS= read -r -d '' file; do
+    do_check "$file"
+done < <(find . -name '*.uImage' -type f -print0 | sort -z)
 
-cd -
+find . -name '*.uImage' -type f | wc -l
+
+cd - > /dev/null || exit 1
 
