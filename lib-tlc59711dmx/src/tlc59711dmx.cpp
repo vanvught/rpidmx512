@@ -56,7 +56,7 @@ TLC59711Dmx::~TLC59711Dmx() {
         delete[] m_ArrayMaxValue;
         m_ArrayMaxValue = nullptr;
     }
-#endif
+#endif // CONFIG_TLC59711DMX_ENABLE_PCT
 
     DEBUG_EXIT();
 }
@@ -97,7 +97,7 @@ void TLC59711Dmx::Initialize() {
     for (uint32_t nIndex = 0; nIndex < dmx_footprint_; nIndex++) {
         m_ArrayMaxValue[nIndex] = UINT16_MAX;
     }
-#endif
+#endif // CONFIG_TLC59711DMX_ENABLE_PCT
 
     tlc59711_->Dump();
 }
@@ -140,9 +140,9 @@ void TLC59711Dmx::SetMaxPct(uint32_t nIndexLed, uint32_t nPct) {
 			puts("");
 		}
 	}
-#endif
+#endif // 0
 }
-#endif
+#endif // CONFIG_TLC59711DMX_ENABLE_PCT
 
 template <bool doUpdate>
 void TLC59711Dmx::SetData([[maybe_unused]] uint32_t port_index, const uint8_t* data, uint32_t length) {
@@ -167,7 +167,7 @@ void TLC59711Dmx::SetData([[maybe_unused]] uint32_t port_index, const uint8_t* d
         if (value > m_ArrayMaxValue[i]) {
             value = m_ArrayMaxValue[i];
         }
-#endif
+#endif // CONFIG_TLC59711DMX_ENABLE_PCT
         tlc59711_->Set(i, value); // NOLINT(clang-analyzer-core.CallAndMessage): Start() ensures m_pTLC59711 is not nullptr
 
         p++;

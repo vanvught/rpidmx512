@@ -29,7 +29,7 @@
 
 #ifndef _TIME_STAMP_
 #define _TIME_STAMP_ 0
-#endif
+#endif // _TIME_STAMP_
 
 namespace rdm::device {
 static constexpr char kRootLabel[] =

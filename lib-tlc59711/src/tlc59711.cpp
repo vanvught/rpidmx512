@@ -25,7 +25,7 @@
 
 #if !defined(NDEBUG) || defined(__linux__)
 #include <cstdio>
-#endif
+#endif // !defined(NDEBUG) || defined(__linux__)
 #include <cstring>
 #include <cassert>
 #include <cstdint>
@@ -129,7 +129,7 @@ void TLC59711::Set(uint32_t channel, uint16_t value) {
     else {
         printf("\t\tm_nBoards=%d, nBoardIndex=%d, channel=%d\n", static_cast<int>(boards_), static_cast<int>(nBoardIndex), static_cast<int>(channel));
     }
-#endif
+#endif // NDEBUG
 }
 
 bool TLC59711::GetRgb(uint8_t out, uint16_t& red, uint16_t& green, uint16_t& blue) {
@@ -157,7 +157,7 @@ void TLC59711::Set(uint32_t channel, uint8_t value) {
     else {
         printf("\t\tm_nBoards=%d, nBoardIndex=%d, channel=%d\n", static_cast<int>(boards_), static_cast<int>(nBoardIndex), static_cast<int>(channel));
     }
-#endif
+#endif // NDEBUG
 }
 
 void TLC59711::SetRgb(uint8_t out, uint16_t red, uint16_t green, uint16_t blue) {
@@ -173,7 +173,7 @@ void TLC59711::SetRgb(uint8_t out, uint16_t red, uint16_t green, uint16_t blue) 
     else {
         printf("boards_=%d, nBoardIndex=%d, nOut=%d\n", static_cast<int>(boards_), static_cast<int>(nBoardIndex), static_cast<int>(nOut));
     }
-#endif
+#endif // NDEBUG
 }
 
 void TLC59711::SetRgb(uint8_t out, uint8_t red, uint8_t green, uint8_t blue) {
@@ -189,7 +189,7 @@ void TLC59711::SetRgb(uint8_t out, uint8_t red, uint8_t green, uint8_t blue) {
     else {
         printf("boards_=%d, nBoardIndex=%d, nOut=%d\n", static_cast<int>(boards_), static_cast<int>(nBoardIndex), static_cast<int>(nOut));
     }
-#endif
+#endif // NDEBUG
 }
 
 int TLC59711::GetBlank() const {
@@ -339,7 +339,7 @@ void TLC59711::Dump() {
     }
 
     puts("");
-#endif
+#endif // NDEBUG
 }
 
 void TLC59711::Update() {

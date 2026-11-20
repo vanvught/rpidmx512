@@ -80,7 +80,7 @@ void Tlc59711DmxParams::Set() {
 #ifndef NDEBUG
     tcl59711dmx.Print();
     Dump();
-#endif
+#endif // NDEBUG
 }
 
 void Tlc59711DmxParams::Dump() {

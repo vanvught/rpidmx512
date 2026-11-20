@@ -32,7 +32,7 @@
 #include "tlc59711.h"
 #if !defined(OUTPUT_DMX_TLC59711)
 #error
-#endif
+#endif // OUTPUT_DMX_TLC59711
 
 using E120_MANUFACTURER_PIXEL_TYPE = rdmhandler::ManufacturerPid<0x8500>;
 using E120_MANUFACTURER_PIXEL_COUNT = rdmhandler::ManufacturerPid<0x8501>;
