@@ -318,9 +318,11 @@ void ArtNetNode::SetLongName(const char* long_name) {
 }
 
 void ArtNetNode::SetShortName(uint32_t port_index, const char* name) {
-    DmxNode::Instance().SetShortName(port_index, name);
+    auto& node = DmxNode::Instance();
 
-    const auto* label = DmxNode::Instance().GetPortName(port_index);
+    node.SetShortName(port_index, name != nullptr ? std::string_view{name} : std::string_view{});
+
+    const auto* label = node.GetPortName(port_index);
 
     if (state_.status == artnet::Status::kOn) {
         artnet::store::SaveShortName(port_index, label);
